@@ -10,7 +10,8 @@ const root = document.body.dataset.root || '';
 
 // Regels als HTML; wordt ook op de bedanktpagina gebruikt.
 // total: het totaal van de regels; korting: { code, procent, bedrag } van de functie, dan staat het totaal na korting eronder.
-export function linesHtml(lines, total, korting) {
+// verzending: { label, bedrag } (afrekenen en bedankt): dan staat er een verzendregel en is het totaal inclusief verzending.
+export function linesHtml(lines, total, korting, verzending) {
 	return '<ul class="checkout-line-list">' + lines.map(function (line) {
 		return '<li class="checkout-line">'
 			+ '<img src="' + root + esc(line.image) + '" alt="" width="56" height="70" loading="lazy">'
@@ -24,7 +25,20 @@ export function linesHtml(lines, total, korting) {
 			? '<div class="checkout-item"><span>Subtotaal</span><span>' + euro(total) + '</span></div>'
 				+ '<div class="checkout-item checkout-item-korting"><span>Korting ' + korting.procent + '% (' + esc(korting.code) + ')</span><span>−' + euro(korting.bedrag) + '</span></div>'
 			: '')
-		+ '<div class="checkout-item checkout-item-total"><strong>Totaal</strong><strong>' + euro(korting ? Math.round((total - korting.bedrag) * 100) / 100 : total) + '</strong></div>';
+		+ (verzending && !korting ? '<div class="checkout-item"><span>Producten</span><span>' + euro(total) + '</span></div>' : '')
+		+ (verzending ? '<div class="checkout-item checkout-item-verzending"><span>' + esc(verzending.label) + '</span><span>' + (verzending.bedrag ? euro(verzending.bedrag) : 'gratis') + '</span></div>' : '')
+		+ '<div class="checkout-item checkout-item-total"><strong>Totaal</strong><strong>' + euro(Math.round(((korting ? total - korting.bedrag : total) + (verzending ? verzending.bedrag : 0)) * 100) / 100) + '</strong></div>'
+		+ (verzending && verzending.bedrag ? '<p class="checkout-item-noot">Het definitieve bedrag hoor je van mij voordat je betaalt.</p>' : '');
+}
+
+// Verzendkosten volgens shop.json > shipping.tarieven (via data-verzend op het formulier): alleen producten die door de
+// brievenbus passen, zoals sleutelhangers, gaan als brievenbuspakje; anders is het een pakket. Ophalen is gratis.
+export function verzendKosten(lines, levering, data) {
+	if (!data || !data.tarieven || !lines.length) return null;
+	if (levering === 'Ophalen') return { label: 'Zelf ophalen in Kerkrade', bedrag: 0 };
+	const alleBrievenbus = lines.every(function (line) { return data.labels[line.id] === 'brievenbus'; });
+	const tarief = data.tarieven[alleBrievenbus ? 'brievenbus' : data.standaard] || data.tarieven[data.standaard];
+	return tarief ? { label: 'Verzenden (' + tarief.label.toLowerCase() + ')', bedrag: tarief.prijs } : null;
 }
 
 // De regels zoals de functie ze narekent (alleen id, variant, aantal en een eventuele tekst)
@@ -84,12 +98,14 @@ export function initCheckout() {
 		});
 	}
 
+	let verzendData = null;
+	try { verzendData = JSON.parse(form.dataset.verzend || 'null'); } catch (e) { verzendData = null; }
 	function render() {
 		if (sending) return; // tijdens het versturen wordt de wagen geleegd; laat de pagina dan met rust
 		const lines = cart.getLines();
 		layout.hidden = lines.length === 0;
 		empty.hidden = lines.length !== 0;
-		summary.innerHTML = linesHtml(lines, cart.total(), korting);
+		summary.innerHTML = linesHtml(lines, cart.total(), korting, verzendKosten(lines, form.elements.delivery.value, verzendData));
 	}
 
 	cart.subscribe(render);
@@ -107,11 +123,15 @@ export function initCheckout() {
 
 	// Wie komt ophalen hoeft geen adres in te vullen. Een uitgeschakeld fieldset telt niet mee bij validatie en verzenden.
 	const addressFields = form.querySelector('[data-address]');
-	function syncDelivery() {
+	function syncAddress() {
 		const pickup = form.elements.delivery.value === 'Ophalen';
 		addressFields.hidden = pickup;
 		addressFields.disabled = pickup;
+	}
+	function syncDelivery() {
+		syncAddress();
 		syncMinimum();
+		render();
 	}
 
 	// Verzenden kan vanaf een minimumbedrag aan producten (shop.json > shipping.minimum); zelf ophalen kan altijd.
@@ -121,13 +141,24 @@ export function initCheckout() {
 	function tekortVoorVerzenden() {
 		return form.elements.delivery.value === 'Verzenden' ? Math.max(0, Math.round((MINIMUM - cart.total()) * 100) / 100) : 0;
 	}
+	// Onder het minimum kan Verzenden niet: die keuze staat dan uit en Ophalen staat aan, met erbij wat er nog bij moet
+	// (27-11-2026; eerder stond Verzenden aan en kwam de weigering pas na het invullen van het adres).
+	const verzendKeuze = form.querySelector('input[name="delivery"][value="Verzenden"]');
+	const ophaalKeuze = form.querySelector('input[name="delivery"][value="Ophalen"]');
 	function syncMinimum() {
-		const tekort = tekortVoorVerzenden();
+		const tekort = MINIMUM ? Math.max(0, Math.round((MINIMUM - cart.total()) * 100) / 100) : 0;
+		verzendKeuze.disabled = tekort > 0;
+		if (tekort > 0 && verzendKeuze.checked) { ophaalKeuze.checked = true; syncAddress(); render(); }
 		verzendMelding.hidden = !tekort;
-		if (tekort) verzendMelding.textContent = 'Verzenden kan vanaf ' + euro(MINIMUM) + ' aan producten (exclusief verzendkosten). Voeg nog ' + euro(tekort) + ' toe, of kies Zelf ophalen: dat kan bij elk bedrag.';
+		if (tekort) verzendMelding.textContent = 'Verzenden kan bij een bestelling vanaf ' + euro(MINIMUM) + '. Voeg nog ' + euro(tekort) + ' toe, of haal je bestelling op in Kerkrade: dat kan bij elk bedrag.';
 	}
 	cart.subscribe(syncMinimum);
-	form.addEventListener('change', function (event) { if (event.target.name === 'delivery') syncDelivery(); });
+	form.addEventListener('change', function (event) {
+		if (event.target.name !== 'delivery') return;
+		// Een oude melding over het minimum hoort niet meer bij de nieuwe keuze
+		if (message.classList.contains('checkout-msg-error')) { message.textContent = ''; message.className = 'checkout-msg'; }
+		syncDelivery();
+	});
 	syncDelivery();
 
 	if (cart.count() > 0) {
@@ -181,7 +212,7 @@ export function initCheckout() {
 			}
 		}).then(function (antwoord) {
 			try {
-				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, total: total, tracked: false }));
+				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, total: total, verzending: verzendKosten(lines, values.delivery, verzendData), tracked: false }));
 			} catch (e) { /* zonder sessionStorage toont de bedanktpagina alleen de algemene tekst */ }
 			cart.clear();
 			location.href = form.dataset.thanks;
@@ -228,7 +259,7 @@ export function initThanks() {
 		if (form) form.remove();
 	}
 
-	document.getElementById('thanks-lines').innerHTML = linesHtml(order.lines, order.total, korting);
+	document.getElementById('thanks-lines').innerHTML = linesHtml(order.lines, order.total, korting, order.verzending || null);
 	box.hidden = false;
 	// Bestelnummer, en alleen als de ontvangstbevestiging echt is verstuurd ook dat het in je mail staat
 	const number = document.getElementById('thanks-number');

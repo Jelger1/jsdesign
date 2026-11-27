@@ -63,7 +63,7 @@ function zakelijkPage(ctx) {
 	const winkels = site.verkooppunten || [];
 	const product = function (id, label) { return byId[id] ? '<a href="' + h.productUrl(byId[id]) + '">' + h.esc(label || byId[id].name) + '</a>' : h.esc(label); };
 	const project = function (id, label) { return projecten[id] ? '<a href="' + h.projectUrl(projecten[id]) + '">' + h.esc(label) + '</a>' : h.esc(label); };
-	const geleverd = site.geprint && site.geprint.aanWinkels ? ' Dit jaar leverde ik al ' + h.aantalTekst(site.geprint.aanWinkels) + ' stuks aan winkels.' : '';
+	const geleverd = site.geprint && site.geprint.aanWinkels ? ' In ' + site.geprint.jaar + ' leverde ik al ' + h.aantalTekst(site.geprint.aanWinkels) + ' stuks aan winkels.' : '';
 	const stap = function (i, kop, tekst) {
 		return '\t<li style="--i:' + i + '"><span class="trap-nr" aria-hidden="true">' + (i + 1) + '</span><span class="trap-lijn" aria-hidden="true"></span><span class="trap-schuin" aria-hidden="true"></span><h3>' + kop + '</h3><p>' + tekst + '</p></li>';
 	};

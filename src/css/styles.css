@@ -95,7 +95,7 @@ em, i{font-style:italic}
 
 /* Badges */
 .badge{position:absolute;top:12px;left:12px;padding:6px 12px;border-radius:4px;font-size:0.8rem;font-weight:600;text-transform:uppercase;z-index:1;color:white;box-shadow:var(--shadow-md)}
-.badge-sale{background:#e74c3c}
+.badge-sale{background:var(--danger)}
 .badge-promo{background:var(--raspberry);color:var(--dark)}
 
 
@@ -105,7 +105,7 @@ em, i{font-style:italic}
 .checkout-item-total{border-top:2px solid var(--brand);margin-top:0.5rem;padding-top:0.6rem;font-size:1.05rem;color:var(--soft)}
 .checkout-form .form-group{margin-bottom:1.15rem}
 .checkout-form label{display:block;margin-bottom:0.35rem;font-weight:600;font-size:0.9rem;color:var(--soft);letter-spacing:0.02em}
-.checkout-form input,.checkout-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.95rem;font-family:inherit;transition:border-color 0.2s, background 0.2s, box-shadow 0.2s;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
+.checkout-form input,.checkout-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;transition:border-color 0.2s, background 0.2s, box-shadow 0.2s;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
 .checkout-form input:focus,.checkout-form textarea:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
 .checkout-form input::placeholder,.checkout-form textarea::placeholder{color:var(--fg-muted)}
 .checkout-form textarea{resize:vertical}
@@ -151,7 +151,7 @@ em, i{font-style:italic}
 .input-wrap{position:relative;display:flex;align-items:center}
 .input-icon{position:absolute;left:0.85rem;width:18px;height:18px;color:var(--fg-muted);pointer-events:none;flex-shrink:0}
 .input-wrap input{padding-left:2.75rem !important}
-.contact-form input,.contact-form textarea,.contact-form select{width:100%;padding:0.8rem 1rem;border-radius:var(--radius);border:1px solid var(--border-strong);background:var(--dark-secondary);color:var(--soft);margin-top:0;transition:border-color 0.2s, background 0.2s, box-shadow 0.2s;font-size:0.95rem;font-family:inherit;box-sizing:border-box}
+.contact-form input,.contact-form textarea,.contact-form select{width:100%;padding:0.8rem 1rem;border-radius:var(--radius);border:1px solid var(--border-strong);background:var(--dark-secondary);color:var(--soft);margin-top:0;transition:border-color 0.2s, background 0.2s, box-shadow 0.2s;font-size:max(1rem, 16px);font-family:inherit;box-sizing:border-box}
 .contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
 .contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--fg-muted)}
 .contact-form textarea{resize:vertical;min-height:120px}

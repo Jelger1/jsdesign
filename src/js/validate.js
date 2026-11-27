@@ -13,7 +13,10 @@ const RULES = {
 	},
 	city: function (value) { return !value ? 'Vul je woonplaats in.' : ''; },
 	text: function (value) { return value.length < 5 ? 'Vertel kort wat je wilt laten maken.' : ''; },
-	message: function (value) { return value.length < 5 ? 'Vertel kort waar je vraag of idee over gaat.' : ''; },
+	// Op contact is het bericht verplicht; op websitecheck niet ("niet verplicht" in het label): leeg mag daar
+	message: function (value, input) { if (!input.required && !value) return ''; return value.length < 5 ? 'Vertel kort waar je vraag of idee over gaat.' : ''; },
+	// Websitecheck: zonder adres valt er niets te checken (audit 27-11-2026: dit veld werd niet gecontroleerd)
+	website: function (value) { return !value ? 'Vul het adres van je website in.' : (!/^[^\s.]+\.[^\s]{2,}/.test(value.replace(/^https?:\/\//i, '')) ? 'Dat lijkt geen webadres. Bijvoorbeeld: jouwbedrijf.nl' : ''); },
 	review: function (value) { return value.length < 5 ? 'Schrijf een paar woorden over wat je ervan vindt.' : ''; },
 	bestelling: function (value) { return !value ? 'Vul je bestelnummer in, of de datum waarop je bestelde.' : ''; },
 	privacy: function (value, input) { return input.checked ? '' : 'Vink dit aan om het formulier te kunnen versturen.'; }

@@ -91,13 +91,12 @@
 	],
 	"productUsps": [
 		"Speciaal voor jou geprint, binnen ongeveer 1 week klaar",
-		"Verzenden bij een bestelling vanaf {minimum} of zelf ophalen in Kerkrade",
 		"Je betaalt pas na bevestiging"
 	],
 	"delivery": {
 		"leadTime": "Binnen ongeveer 1 week klaar",
 		"leadTimeLong": "Elk product wordt speciaal voor jou geprint. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade.",
-		"shipping": "Vanaf {minimum} aan producten. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
+		"shipping": "Ik verzend bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
 		"pickup": "Zelf ophalen in Kerkrade kan ook, dan betaal je geen verzendkosten."
 	},
 	"deadlines": [
@@ -206,11 +205,11 @@
 		},
 		{
 			"q": "Kun je ook iets op maat maken?",
-			"a": "Zeker. Van een lightbox met jouw logo tot een sleutelhanger met je eigen plaatsnaam of een compleet nieuw ontwerp. Stuur een bericht met je idee, dan denk ik met je mee."
+			"a": "Ja. De Custom Lightbox met je logo en een sleutelhanger met je eigen plaats- of straatnaam kan iedereen bestellen. Een nieuw ontwerp maak ik voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). Stuur een bericht met je idee."
 		},
 		{
 			"q": "Verkoop je ook aan winkels en bedrijven?",
-			"a": "Ja. Musea, een brouwerij, een boekhandel en Visit Zuid-Limburg verkopen mijn ontwerpen al. Vanaf 10 stuks maak ik een zakelijke prijs, ook voor relatiegeschenken in je eigen kleur of met je logo. Kijk op de pagina Voor winkels en bedrijven."
+			"a": "Ja. Musea, een brouwerij, een boekhandel en Visit Zuid-Limburg verkopen mijn ontwerpen al. Vanaf 10 stuks maak ik een zakelijke prijs, ook voor relatiegeschenken in je eigen kleur of met je logo. Kijk op de pagina Relatiegeschenken en winkels."
 		}
 	],
 	"pickupLocation": "Kerkrade",
@@ -485,7 +484,7 @@
 				},
 				{
 					"q": "Wat kost het verzenden van een sleutelhanger?",
-					"a": "Dat hoor je van mij voordat je betaalt. Een sleutelhanger past door de brievenbus, dus duur is het niet. Ophalen in Kerkrade kan ook."
+					"a": "Een sleutelhanger past door de brievenbus, dus verzenden kost {brievenbus}. Ik verzend bij een bestelling vanaf {minimum}; ophalen in Kerkrade kan altijd en is gratis."
 				},
 				{
 					"q": "Waar zijn ze van gemaakt?",
@@ -573,7 +572,7 @@
 		"formats": "STL en 3MF",
 		"material": "PLA (bioplastic op plantaardige basis), één kleur per print",
 		"printers": "een Bambu Lab P1S en een H2C",
-		"maxSize": "tot ongeveer 25 × 25 × 25 cm op de P1S; grotere stukken in overleg"
+		"maxSize": "tot 330 × 320 × 325 mm per print; grotere stukken in overleg"
 	},
 	"newsletterPage": {
 		"products": [

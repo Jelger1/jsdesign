@@ -57,7 +57,7 @@ input,textarea{transition:border-color 0.2s ease, background-color 0.2s ease, bo
 }
 .product-price{font-size:1.15rem;font-weight:700;color:var(--soft);margin:0;font-family:var(--font-display)}
 .product-price-muted{color:var(--fg-muted);font-size:0.95rem}
-.price-from{display:block;font-family:var(--font-body);font-size:0.68rem;font-weight:500;text-transform:uppercase;letter-spacing:0.12em;color:var(--fg-muted);line-height:1.2}
+.price-from{display:block;font-family:var(--font-body);font-size:var(--text-xs);font-weight:500;text-transform:uppercase;letter-spacing:0.12em;color:var(--fg-muted);line-height:1.2}
 .badge{z-index:2}
 /* Het label op een productkaart in de vorm van het blokje, net als in de etalage en de header (shop.css > .etalage-label) */
 .product-card .badge-promo{--tag-h:24px;--tl:calc(var(--tag-h) * 0.808);--bl:calc(var(--tag-h) * 0.818);display:inline-flex;align-items:center;height:var(--tag-h);
@@ -101,10 +101,10 @@ input,textarea{transition:border-color 0.2s ease, background-color 0.2s ease, bo
 .cart-item-variant{margin:0.15rem 0 0;font-size:0.82rem;color:var(--fg-muted)}
 .cart-item-row{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-top:0.6rem}
 .cart-item-price{font-weight:700;color:var(--soft);margin:0;font-size:0.95rem}
-.cart-item-remove{background:transparent;border:0;color:var(--fg-muted);cursor:pointer;width:32px;height:32px;border-radius:50%;font-size:0.9rem;flex-shrink:0}
+.cart-item-remove{background:transparent;border:0;color:var(--fg-muted);cursor:pointer;width:44px;height:44px;border-radius:50%;font-size:0.9rem;flex-shrink:0}
 .cart-item-remove:hover{color:var(--danger);background:var(--dark)}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--dark)}
-.qty-btn{width:32px;height:32px;border:0;background:transparent;color:var(--soft);font-size:1.1rem;cursor:pointer;border-radius:50%;line-height:1}
+.qty-btn{width:44px;height:44px;border:0;background:transparent;color:var(--soft);font-size:1.1rem;cursor:pointer;border-radius:50%;line-height:1}
 .qty-btn:hover{color:var(--brand)}
 .qty-value{min-width:1.75rem;text-align:center;font-weight:600;font-size:0.9rem}
 .cart-empty{text-align:center;padding:3rem 1rem;color:var(--fg-muted)}
@@ -205,3 +205,10 @@ input,textarea{transition:border-color 0.2s ease, background-color 0.2s ease, bo
 .wagen-terug-sluit{flex:none;width:32px;height:32px;border:0;background:transparent;color:var(--fg-muted);font-size:0.95rem;cursor:pointer;border-radius:50%}
 .wagen-terug-sluit:hover{color:var(--fg)}
 @media (max-width:640px){.wagen-terug{right:max(1rem, env(safe-area-inset-right, 0px));max-width:none;bottom:calc(1rem + env(safe-area-inset-bottom, 0px) + var(--koopbalk-hoogte, 0px) + 76px)}}
+/* Smalle telefoons (audit 27-11-2026): lange productnamen en koppen breken af in plaats van uit hun vak te lopen,
+   en de kaartknop krijgt minder binnenruimte */
+.product-title,.product-kicker{overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:400px){
+	h1,h2{overflow-wrap:break-word;hyphens:auto}
+	.product-card .btn{padding-inline:0.75rem}
+}

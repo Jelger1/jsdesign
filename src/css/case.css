@@ -27,7 +27,7 @@
 	border:1px solid rgba(8,10,13,0.35);box-shadow:0 24px 60px rgba(8,10,13,0.35)}
 .case-cover img{display:block;width:100%;height:auto}
 .case-cover--staand{display:flex;justify-content:center;padding:clamp(1rem, 3vw, 1.75rem)}
-.case-cover--staand img{width:auto;max-width:100%;max-height:min(70vh, 620px);border-radius:var(--radius)}
+.case-cover--staand img{height:min(70vh, 620px);width:auto;max-width:100%;object-fit:contain;border-radius:var(--radius)} /* vaste hoogte: de breedte volgt uit width/height, dus geen verspringing (audit 27-11-2026) */
 
 /* Specificaties: een rustige tabel met haarlijnen */
 .case-spec{margin:0;padding:0}
@@ -57,7 +57,7 @@
 .case-stap{display:grid;grid-template-columns:minmax(0, 1fr);gap:2rem;margin-top:clamp(2.75rem, 7vw, 4.5rem);padding-top:clamp(1.5rem, 3vw, 2rem);border-top:1px solid var(--border)}
 .case-stap-romp,.case-stap-lijf{display:grid;grid-template-columns:minmax(0, 1fr);gap:1.25rem;min-width:0}
 .case-stap h2{font-size:var(--text-xl);line-height:1.15;margin:0}
-.case-stap-tekst > p{margin:0 0 1rem;max-width:62ch;font-size:var(--text-md);line-height:var(--leading);color:var(--fg-body, #c9d3d2)}
+.case-stap-tekst > p{margin:0 0 1rem;max-width:36em;font-size:var(--text-md);line-height:var(--leading);color:var(--fg-body, #c9d3d2)}
 .case-stap-tekst > :last-child{margin-bottom:0}
 
 /* Details achter "Lees meer": het blokje uit het teken als knop, de tekst klapt uit langs een lijn (home.css > .uitklap) */

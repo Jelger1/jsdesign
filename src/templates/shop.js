@@ -85,11 +85,14 @@ function etalageStukken(winkel, ctx) {
 	const stukken = items.map(function (item, i) {
 		const p = ctx.byId[item.id];
 		const foto = item.foto || p.images[0].file;
+		const beeld = p.images.find(function (b) { return b.file === foto; }) || {};
 		const label = reden(item, p);
 		return '\t\t\t\t<li class="etalage-stuk' + (i === 0 ? ' etalage-stuk--groot' : '') + '" data-productfoto="' + h.esc(p.id) + '">'
 			+ '<a href="' + h.productUrl(p) + '" data-rand>'
 			+ h.img(ctx.images, foto, { alt: '', sizes: i === 0 ? '(max-width: 899px) 52vw, 330px' : '(max-width: 899px) 40vw, 250px', crop: true, eager: true })
 			+ (label ? '<span class="etalage-label">' + h.esc(label) + '</span>' : '')
+			// Een render is ook in de etalage herkenbaar als 3D-weergave (audit 27-11-2026)
+			+ (beeld.weergave === '3d' ? '<span class="product-weergave etalage-weergave">3D-weergave</span>' : '')
 			+ '<span class="etalage-naam"><strong>' + h.esc(p.name) + '</strong> <span class="etalage-prijs">' + h.priceLabel(p) + '</span></span>'
 			+ '</a></li>';
 	}).join('\n');
@@ -120,7 +123,7 @@ function ingangen(winkel, ctx) {
 // geprint), in hoeveel winkels het ook ligt (shop.json > verkooppunten) en hoe snel het klaar is
 function feiten(site) {
 	const lijst = [];
-	if (site.geprint && site.geprint.totaal) lijst.push('Dit jaar al ' + h.aantalTekst(site.geprint.totaal) + ' ontwerpen de deur uit');
+	if (site.geprint && site.geprint.totaal) lijst.push('In ' + site.geprint.jaar + ' al ' + h.aantalTekst(site.geprint.totaal) + ' ontwerpen de deur uit');
 	const winkels = site.verkooppunten || [];
 	if (winkels.length) lijst.push('Ook te koop bij ' + winkels.length + ' winkels in Zuid-Limburg');
 	if (site.delivery && site.delivery.leadTime) lijst.push(site.delivery.leadTime);

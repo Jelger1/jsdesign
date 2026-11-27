@@ -53,7 +53,7 @@
 /* Op de kleine tegels een smal balkje, zodat het product zichtbaar blijft */
 .etalage-stuk:not(.etalage-stuk--groot) .etalage-naam{left:0.4rem;right:0.4rem;bottom:0.4rem;padding:0.4rem 0.6rem;font-size:0.78rem;border-radius:8px}
 .etalage-stuk:not(.etalage-stuk--groot) .etalage-prijs{font-size:0.78rem}
-.etalage-stuk:not(.etalage-stuk--groot) .etalage-label{--tag-h:22px;top:0.5rem;left:0.5rem;font-size:0.6rem}
+.etalage-stuk:not(.etalage-stuk--groot) .etalage-label{--tag-h:22px;top:0.5rem;left:0.5rem;font-size:var(--text-xs)}
 .etalage-stuk--groot .etalage-naam{left:0.75rem;right:0.75rem;bottom:0.75rem;padding:0.75rem 1rem;font-size:1rem}
 .etalage-stuk--groot .etalage-prijs{font-size:1rem}
 /* Jouw idee: gestippeld is in de huisstijl "nog niet"; bij aanwijzen wordt de rand vol ("hier") */
@@ -145,7 +145,7 @@
 .shop-count{margin:0;color:var(--fg-muted);font-size:0.95rem}
 .shop-count strong{color:var(--soft)}
 .shop-sort{display:inline-flex;align-items:center;gap:0.6rem;font-size:0.88rem;color:var(--fg-muted);margin-left:auto}
-.shop-sort select{appearance:none;-webkit-appearance:none;background:var(--dark-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%237c838f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.9rem center;border:1px solid var(--border);border-radius:var(--radius-full);color:var(--soft);font:inherit;padding:0.5rem 2.4rem 0.5rem 1rem;cursor:pointer}
+.shop-sort select{appearance:none;-webkit-appearance:none;background:var(--dark-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%237c838f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.9rem center;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--soft);font:inherit;padding:0.5rem 2.4rem 0.5rem 1rem;cursor:pointer}
 .shop-sort select:hover,.shop-sort select:focus-visible{border-color:var(--brand);outline:none}
 
 .shop-active{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin-bottom:1.25rem}
@@ -194,3 +194,7 @@
 .cart-suggest-item span{font-size:0.85rem;color:var(--fg-muted)}
 .cart-suggest-add{width:36px;height:36px;border-radius:50%;border:1px solid var(--brand);background:transparent;color:var(--brand);font-size:1.25rem;line-height:1;cursor:pointer}
 .cart-suggest-add:hover{background:var(--brand);color:var(--dark)}
+/* In de etalage staat het label 3D-weergave rechtsboven, want onderaan staan naam en prijs (audit 27-11-2026) */
+.etalage-weergave{left:auto;right:0.5rem;top:0.5rem;bottom:auto}
+/* Op de smalste telefoons (320 px) werd "In winkelwagen" in twee kolommen afgekapt: daar één kaart per rij */
+@media (max-width:359px){.grid-products{grid-template-columns:minmax(0, 1fr)}}

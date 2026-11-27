@@ -95,3 +95,6 @@
 	.chat-typt span{animation:none;opacity:0.8}
 }
 @media print{.chat{display:none}}
+/* Staat er een paneel open (winkelwagen, menu, filters, lightbox: dialog.js zet body.is-locked), dan wijkt de chatknop,
+   zodat hij geen knop in dat paneel afdekt, zoals "Toon N producten" in de filters op een telefoon (27-11-2026) */
+body.is-locked .chat{display:none}

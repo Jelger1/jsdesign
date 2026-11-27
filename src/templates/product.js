@@ -39,7 +39,7 @@ function gallery(product, ctx, root) {
 	if (product.images.length > 1) {
 		thumbs = '\t\t<ul class="pdp-thumbs" aria-label="Kies een foto">\n'
 			+ product.images.map(function (image, i) {
-				return '\t\t\t<li><button type="button" class="pdp-thumb' + (i === 0 ? ' is-active' : '') + '" data-slide="' + i + '" aria-label="Toon foto ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '>'
+				return '\t\t\t<li><button type="button" class="pdp-thumb' + (i === 0 ? ' is-active' : '') + '" data-slide="' + i + '" tabindex="-1" aria-label="Toon foto ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '>'
 					+ h.img(ctx.images, image.file, { alt: '', sizes: '72px', root: root, crop: true }) + '</button></li>';
 			}).join('\n') + '\n\t\t</ul>\n';
 	}
@@ -72,9 +72,9 @@ function keychainBuyBox(product, ctx, root) {
 		+ '\t\t\t</div>\n'
 		+ '\t\t\t<div class="keychain-actions">\n'
 		+ '\t\t\t\t<button type="submit" class="btn btn-primary pdp-add" data-keychain-needs-text>In winkelwagen</button>\n'
-		+ '\t\t\t\t<button type="button" class="btn outline" data-keychain-download data-keychain-needs-text>Download preview (.png)</button>\n'
+		+ '\t\t\t\t<button type="button" class="btn outline" data-keychain-download data-keychain-needs-text>Download voorbeeld (.png)</button>\n'
 		// Het adres staat gecodeerd in de HTML (tegen spamrobots); keychain.js maakt de mailto-link
-		+ '\t\t\t\t<a class="btn outline" href="' + root + '#contact" data-keychain-mail="' + h.mailCode(ctx.site.email) + '" data-keychain-needs-text>Bestel per mail</a>\n'
+		+ '\t\t\t\t<a class="btn outline" href="' + root + 'contact.html" data-keychain-mail="' + h.mailCode(ctx.site.email) + '" data-keychain-needs-text>Bestel per mail</a>\n'
 		+ '\t\t\t</div>\n'
 		+ '\t\t</form>\n'
 		+ '\t\t<p class="keychain-note">Het voorbeeld laat zien hoe je tekst op het bord komt. De echte sleutelhanger wordt laag voor laag geprint; kleur en letters kunnen daardoor licht afwijken.</p>\n'
@@ -406,8 +406,13 @@ function productPage(product, ctx) {
 		+ site.productUsps.map(function (usp) { return '\t\t\t<li>' + h.esc(usp) + '</li>'; }).join('\n') + '\n'
 		+ '\t\t</ul>\n'
 		+ (product.sale === 'cart'
-			? '\t\t<details class="pdp-delivery">\n\t\t\t<summary>Levering en verzendkosten</summary>\n'
-				+ '\t\t\t<p>' + h.esc(site.delivery.leadTimeLong) + '</p>\n\t\t\t<p>' + h.esc(site.delivery.shipping) + ' ' + h.esc(site.delivery.pickup) + '</p>\n\t\t</details>\n'
+			? '\t\t<details class="pdp-delivery">\n\t\t\t<summary>Levering, verzendkosten en retour</summary>\n'
+				+ '\t\t\t<p>' + h.esc(site.delivery.leadTimeLong) + '</p>\n\t\t\t<p>' + h.esc(site.delivery.shipping) + ' ' + h.esc(site.delivery.pickup) + '</p>\n'
+				// Bedenktijd volgens de voorwaarden (art. 6); bij maatwerk met een eigen tekst staat de uitzondering al bij de tool
+				+ '\t\t\t<p>' + (product.personalize
+					? 'Deze sleutelhanger wordt met jouw tekst gemaakt en kan daarom niet retour.'
+					: 'Niet tevreden? Je kunt een standaardproduct binnen 14 dagen na ontvangst terugsturen.')
+				+ ' <a href="' + root + 'voorwaarden.html#herroepingsrecht">Lees de voorwaarden</a></p>\n\t\t</details>\n'
 			: '')
 		+ makerBlock(product, ctx, root)
 		+ '\t</div>\n'

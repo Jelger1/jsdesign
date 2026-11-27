@@ -97,6 +97,10 @@ export function initUpload(form) {
 			soort: form.dataset.request,
 			bestanden: bestanden.map(function (file) { return { naam: file.name, grootte: file.size }; })
 		}).then(function (antwoord) {
+			// Een onverwacht antwoord gaf hier eerder de ruwe fout "Cannot read properties of undefined" (audit 27-11-2026)
+			if (!antwoord || !Array.isArray(antwoord.bestanden) || antwoord.bestanden.length !== bestanden.length) {
+				throw new Error('Uploaden lukte niet. Probeer het opnieuw, of stuur je bestand via de contactpagina.');
+			}
 			return Promise.all(antwoord.bestanden.map(function (adres, i) {
 				return put(adres.url, bestanden[i], function (bytes) {
 					geladen[i] = bytes;

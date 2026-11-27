@@ -11,6 +11,7 @@ function field(opts) {
 			+ (required ? ' required' : '')
 			+ (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : '')
 			+ (opts.inputmode ? ' inputmode="' + opts.inputmode + '"' : '')
+			+ (opts.autocapitalize ? ' autocapitalize="' + opts.autocapitalize + '"' : '')
 			+ (opts.placeholder ? ' placeholder="' + h.esc(opts.placeholder) + '"' : '')
 			+ ' aria-describedby="' + id + '-error">';
 	return '<div class="form-group' + (opts.className ? ' ' + opts.className : '') + '">\n'
@@ -37,6 +38,20 @@ function steps(active) {
 	}).join('\n') + '\n\t</ol>';
 }
 
+// Verzendkosten voor het overzicht bij afrekenen (src/js/checkout.js): de tarieven uit shop.json > shipping.tarieven en
+// per product het tarief (brievenbus voor de types die erbij staan, anders pakket)
+function verzendData(ctx) {
+	const tarieven = (ctx.site.shipping && ctx.site.shipping.tarieven) || {};
+	const labels = {};
+	ctx.products.forEach(function (p) {
+		const k = Object.keys(tarieven).find(function (t) { return (tarieven[t].types || []).indexOf(p.type) > -1; });
+		if (k) labels[p.id] = k;
+	});
+	const prijzen = {};
+	Object.keys(tarieven).forEach(function (t) { prijzen[t] = { prijs: tarieven[t].prijs, label: tarieven[t].label }; });
+	return { tarieven: prijzen, standaard: 'pakket', labels: labels };
+}
+
 function checkoutPage(ctx) {
 	const site = ctx.site;
 	const korting = site.nieuwsbriefKorting;
@@ -49,7 +64,7 @@ function checkoutPage(ctx) {
 		+ '\t\t<p><a class="btn btn-primary" href="webshop.html">Bekijk de webshop</a></p>\n'
 		+ '\t</div>\n'
 		+ '\t<div class="checkout-layout" id="checkout-layout">\n'
-		+ '\t\t<form id="checkout-form" class="checkout-form" novalidate data-thanks="bedankt.html" data-verzend-minimum="' + (site.shipping.minimum || 0) + '">\n'
+		+ '\t\t<form id="checkout-form" class="checkout-form" novalidate data-thanks="bedankt.html" data-verzend-minimum="' + (site.shipping.minimum || 0) + '" data-verzend="' + h.esc(JSON.stringify(verzendData(ctx))) + '">\n'
 		+ '\t\t\t<fieldset>\n'
 		+ '\t\t\t\t<legend>Jouw gegevens</legend>\n'
 		+ '\t\t\t\t' + field({ name: 'name', label: 'Naam', autocomplete: 'name', placeholder: 'Je volledige naam' }) + '\n'
@@ -69,7 +84,7 @@ function checkoutPage(ctx) {
 		+ '\t\t\t\t<legend>Bezorgadres</legend>\n'
 		+ '\t\t\t\t' + field({ name: 'address', label: 'Straat en huisnummer', autocomplete: 'street-address', placeholder: 'Straat 12' }) + '\n'
 		+ '\t\t\t\t<div class="form-row">\n'
-		+ '\t\t\t\t' + field({ name: 'postcode', label: 'Postcode', autocomplete: 'postal-code', placeholder: '1234 AB', className: 'form-group-narrow' }) + '\n'
+		+ '\t\t\t\t' + field({ name: 'postcode', label: 'Postcode', autocomplete: 'postal-code', placeholder: '1234 AB', className: 'form-group-narrow', autocapitalize: 'characters' }) + '\n'
 		+ '\t\t\t\t' + field({ name: 'city', label: 'Plaats', autocomplete: 'address-level2', placeholder: 'Woonplaats' }) + '\n'
 		+ '\t\t\t\t</div>\n'
 		// Jelger levert alleen in Nederland (keuzepagina, 25-10-2026): geen landkeuze, wel de controle op een Nederlandse
@@ -131,7 +146,7 @@ function thanksPage(ctx) {
 	const main = '<div class="container checkout-page thanks-page">\n'
 		+ '\t<div class="success-icon" aria-hidden="true">✓</div>\n'
 		+ '\t<h1>Bedankt voor je aanvraag!</h1>\n'
-		+ '\t<p class="thanks-intro">Je bestelling is bij mij binnengekomen. Ik neem zo snel mogelijk <strong>persoonlijk contact</strong> met je op om kleur, details en verzending door te spreken.</p>\n'
+		+ '\t<p class="thanks-intro">Je bestelling is bij mij binnengekomen. Ik neem meestal binnen 3 tot 4 werkdagen <strong>persoonlijk contact</strong> met je op om kleur, details en verzending door te spreken.</p>\n'
 		+ '\t<p class="thanks-intro" id="thanks-number" hidden></p>\n'
 		+ '\t' + steps(1) + '\n'
 		+ '\t<section class="checkout-aside thanks-order" id="thanks-order" aria-labelledby="thanks-heading" hidden>\n'

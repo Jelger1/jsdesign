@@ -13,6 +13,13 @@ export function initBevestig() {
 	const acties = pagina.querySelector('[data-bevestig-acties]');
 	const code = new URLSearchParams(location.hash.slice(1));
 	if (pagina.dataset.bevestig === 'bevestig' && !code.get('t')) return; // gewoon de aanmeldpagina
+	// Zonder code in het adres valt er niets te bevestigen: dan ook niet naar de functie (audit 27-11-2026)
+	if (!location.hash || !Array.from(code.keys()).length) {
+		titel.textContent = 'Deze link is niet compleet';
+		tekst.textContent = 'Open de link uit de mail opnieuw. Werkt dat niet, kopieer dan het hele adres uit de mail.';
+		tekst.hidden = false;
+		return;
+	}
 	if (location.hash) history.replaceState(null, '', location.pathname);
 
 	// Bevestigen: het aanmeldgedeelte weg, de status in beeld

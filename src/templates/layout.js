@@ -182,8 +182,12 @@ function layout(page, ctx) {
 		instagram: h.esc(socials.instagram || site.instagram),
 		linkedin: h.esc(socials.linkedin || ''),
 		github: h.esc(socials.github || ''),
-		// Aanmelden voor de nieuwsbrief, behalve waar de pagina dat zelf al vraagt (bedankt) of net bevestigt
-		newsletter: page.name === 'thanks' || page.name === 'confirm' ? '' : '<section class="footer-newsletter" aria-labelledby="footer-newsletter-heading">'
+		// Aanmelden voor de nieuwsbrief, behalve waar de pagina dat zelf al vraagt (bedankt, de nieuwsbriefpagina, en het
+		// vinkje bij afrekenen, contact en websitecheck), net bevestigt, of waar een tweede e-mailveld afleidt van wat de
+		// bezoeker komt doen: herroepen, een review schrijven, de voorwaarden en de privacyverklaring (audit 27-11-2026)
+		newsletter: ['thanks', 'confirm', 'checkout', 'contact'].indexOf(page.name) > -1
+			|| ['websitecheck.html', 'nieuwsbrief.html', 'herroepen.html', 'review.html', 'voorwaarden.html', 'privacy.html'].indexOf(page.path) > -1
+			? '' : '<section class="footer-newsletter" aria-labelledby="footer-newsletter-heading">'
 			+ '<div class="footer-newsletter-text"><h2 id="footer-newsletter-heading">Als eerste horen over nieuwe ontwerpen?</h2>'
 			+ '<p>Laat je e-mailadres achter. Je krijgt alleen een mail als er iets nieuws is, en afmelden kan altijd.</p></div>'
 			+ h.nieuwsbriefForm('footer', root)

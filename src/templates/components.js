@@ -8,10 +8,10 @@ const CARD_SIZES = '(max-width: 600px) 90vw, (max-width: 900px) 45vw, 320px';
 // Browserbalk boven een website (portfolio en casepagina's), met de drie kleuren van het teken als knopjes
 const BROWSERBALK = '<span class="project-browser" aria-hidden="true"><i></i><i></i><i></i></span>';
 
-function kicker(product, ctx) {
+function kicker(product, ctx, alleenCollectie) {
 	const type = ctx.site.types[product.type];
 	const collection = ctx.site.collections[product.collection];
-	return h.esc(type.singular) + ' · ' + h.esc(collection.label);
+	return alleenCollectie ? h.esc(collection.label) : h.esc(type.singular) + ' · ' + h.esc(collection.label);
 }
 
 // De actie onderaan een kaart hangt af van hoe het product verkocht wordt. Een schermlezer hoort ook welk product het
@@ -64,7 +64,7 @@ function productCard(product, ctx, opts) {
 		+ (first.weergave === '3d' ? '<span class="product-weergave">3D-weergave</span>' : '')
 		+ '</a>\n'
 		+ '\t<div class="product-info">\n'
-		+ (opts.zonderKicker ? '' : '\t\t<p class="product-kicker">' + kicker(product, ctx) + '</p>\n')
+		+ (opts.zonderKicker ? '' : '\t\t<p class="product-kicker">' + kicker(product, ctx, opts.alleenCollectie) + '</p>\n')
 		+ '\t\t<' + heading + ' class="product-title"><a href="' + url + '">' + h.esc(product.name) + '</a></' + heading + '>\n'
 		+ '\t\t<p class="muted">' + h.esc(product.tagline) + '</p>\n'
 		+ '\t\t<div class="product-card-foot">\n'

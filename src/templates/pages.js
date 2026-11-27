@@ -210,7 +210,7 @@ function winactiePage(ctx, template) {
 		title: 'Actievoorwaarden giveaway | ' + site.name,
 		description: 'Win een Mijnwerkerslamp van ' + site.name + ': zo doe je mee, wanneer de winnaar wordt gekozen en wat er met je gegevens gebeurt.',
 		ogImage: ctx.images[site.defaultOgImage].og,
-		main: '<div class="container text-page">\n' + h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), legalValues(site, '2026-11-04')) + '\n</div>'
+		main: '<div class="container text-page">\n' + h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), legalValues(site, '2026-11-15')) + '\n</div>' // laatst gewijzigd: verlengd tot 4 december (ed4d218)
 	};
 }
 

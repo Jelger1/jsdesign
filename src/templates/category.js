@@ -71,7 +71,7 @@ function verkooppuntenSectie(page, site) {
 	const lijst = site.verkooppunten || [];
 	if (!page.verkooppunten || !lijst.length) return '';
 	const geprint = site.geprint && site.geprint.totaal
-		? ' Dit jaar gingen er al ' + h.aantalTekst(site.geprint.totaal) + ' ontwerpen de deur uit.'
+		? ' In ' + site.geprint.jaar + ' gingen er al ' + h.aantalTekst(site.geprint.totaal) + ' ontwerpen de deur uit.'
 		: '';
 	return '\t<section class="category-text" aria-labelledby="ook-in-de-winkel">\n'
 		+ '\t\t<h2 id="ook-in-de-winkel">Ook in de winkel</h2>\n'
@@ -91,7 +91,10 @@ function categoryPage(page, ctx) {
 	];
 	const others = site.categoryPages.filter(function (other) { return other.slug !== page.slug; });
 	// Zegt elke kaart hetzelfde boven de naam ("Vaas · Design collectie" op Vazen), dan zegt de pagina dat al: weg ermee
-	const kickers = products.map(function (p) { return c.kicker(p, ctx); });
+	// Filtert de pagina op type (Lampen, Vazen), dan staat het type al in de h1: dan alleen de collectie (audit 27-11-2026:
+	// op Lampen stond zeven keer "Lamp · Design collectie" onder "3D-geprinte designlampen")
+	const alleenCollectie = Boolean(page.filter && page.filter.type);
+	const kickers = products.map(function (p) { return c.kicker(p, ctx, alleenCollectie); });
 	const zonderKicker = kickers.every(function (k) { return k === kickers[0]; });
 
 	const main = '<div class="container">\n'
@@ -102,7 +105,7 @@ function categoryPage(page, ctx) {
 		+ '\t</header>\n'
 		+ '\t<section aria-label="' + h.esc(page.label) + '">\n'
 		+ '\t\t<div class="grid grid-products products">\n'
-		+ products.map(function (p, i) { return c.productCard(p, ctx, { eager: i < 4, heading: 'h2', zonderKicker: zonderKicker }); }).join('\n') + '\n'
+		+ products.map(function (p, i) { return c.productCard(p, ctx, { eager: i < 4, heading: 'h2', zonderKicker: zonderKicker, alleenCollectie: alleenCollectie }); }).join('\n') + '\n'
 		+ '\t\t</div>\n'
 		+ '\t</section>\n'
 		+ (page.compare ? compareTable(page, products) : '')

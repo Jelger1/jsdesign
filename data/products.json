@@ -21,6 +21,11 @@
 			{ "label": "Kleuren", "value": "1 of 3 kleuren naar keuze, af te stemmen na je bestelling" },
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, 3D-geprint in Limburg" }
 		],
+		"wish": {
+			"label": "Jouw kleurwens (optioneel)",
+			"placeholder": "Bijv. één kleur, of drie kleuren voor de vlakken",
+			"hint": "Ik stem je kleuren met je af voordat ik ga printen."
+		},
 		"variants": [
 			{ "id": "standaard", "label": "", "price": 34.95 }
 		],
@@ -58,6 +63,11 @@
 			{ "label": "Kleur", "value": "Naar keuze, af te stemmen na je bestelling" },
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, 3D-geprint in Limburg" }
 		],
+		"wish": {
+			"label": "Jouw kleurwens (optioneel)",
+			"placeholder": "Bijv. zwart of zandkleur",
+			"hint": "Ik stem je kleur met je af voordat ik ga printen."
+		},
 		"variants": [
 			{ "id": "standaard", "label": "", "price": 34.95 }
 		],
@@ -80,7 +90,7 @@
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": false,
-		"tagline": "Stoer, opvallend en uniek. Een vaas die een statement maakt in elke ruimte.",
+		"tagline": "Een smalle taille, een brede voet en fijne ribbels over de hele vaas. Waterdicht en in jouw kleur.",
 		"description": [
 			"Een smalle taille, een brede voet en een hals die zich opent als een kelk. De Bold Vase is getekend met één zelfverzekerde lijn. Fijne ribbels lopen over het hele oppervlak en geven hem een bijna textiele huid, mat en diep van kleur.",
 			"Hij is waterdicht en verkrijgbaar in jouw kleur. In zwart is hij sculpturaal en grafisch, in een lichte tint juist zacht en rustig. Eén tak is genoeg. Meer heeft hij niet nodig."
@@ -95,6 +105,11 @@
 			{ "label": "Kleur", "value": "Naar keuze, af te stemmen na je bestelling" },
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, 3D-geprint in Limburg" }
 		],
+		"wish": {
+			"label": "Jouw kleurwens (optioneel)",
+			"placeholder": "Bijv. zwart of zandkleur",
+			"hint": "Ik stem je kleur met je af voordat ik ga printen."
+		},
 		"variants": [
 			{ "id": "standaard", "label": "", "price": 34.95 }
 		],
@@ -114,7 +129,7 @@
 		"name": "Helio Lamp",
 		"type": "lamp",
 		"collection": "design",
-		"material": "PLA, bioplastic op plantaardige basis",
+		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": true,
 		"tagline": "Een kleine zon voor op je kast. Volledig eigen ontwerp, in meerdere kleuren.",
@@ -260,7 +275,7 @@
 		"name": "Swirl Lamp",
 		"type": "lamp",
 		"collection": "design",
-		"material": "PLA, bioplastic op plantaardige basis",
+		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "Vijf gedraaide bladen met fijne ribbels. Brandt hij, dan wordt elke ribbel een dun lijntje licht.",
 		"description": [
@@ -388,7 +403,7 @@
 		"name": "Kolk Lamp",
 		"type": "lamp",
 		"collection": "design",
-		"material": "PLA, bioplastic op plantaardige basis",
+		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "Een grote bol met zes gedraaide bladen. De draaiing begint al in de sokkel.",
 		"description": [
@@ -516,7 +531,7 @@
 		"name": "Meander Lamp",
 		"type": "lamp",
 		"collection": "design",
-		"material": "PLA, bioplastic op plantaardige basis",
+		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "34 groeven die heen en weer slingeren, van de sokkel tot de bovenrand.",
 		"description": [
@@ -644,7 +659,7 @@
 		"name": "Trekzak Lamp",
 		"type": "lamp",
 		"collection": "design",
-		"material": "PLA, bioplastic op plantaardige basis",
+		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "Een geplooide kap die onderaan uitwaaiert, als de balg van een trekzak.",
 		"description": [
@@ -773,7 +788,7 @@
 		"name": "Paddenstoel Lamp",
 		"type": "lamp",
 		"collection": "design",
-		"material": "PLA, bioplastic op plantaardige basis",
+		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "Een brede hoed met een golvende wand, op een lage geschulpte voet.",
 		"description": [
@@ -1073,10 +1088,10 @@
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": true,
-		"tagline": "Een stijlvol eerbetoon aan Limburgse geschiedenis, perfect als cadeau of decorstuk.",
+		"tagline": "Schacht Nulland van de Domaniale Mijn in Kerkrade, met de naam gegraveerd in de sokkel.",
 		"description": [
 			"Schacht Nulland in Kerkrade is een van de laatste tastbare herinneringen aan de Domaniale Mijn. Generaties koempels verdienden in deze mijn hun brood. Het gebouw staat er nog, en met dit model staat het ook bij jou: de bogen, de toren en de details, laag voor laag opgebouwd.",
-			"Het is geen souvenir maar een eerbetoon. Voor op de kast van iemand wiens vader of opa ondergronds werkte, of voor iedereen die vindt dat dit verhaal verteld moet blijven worden. In de sokkel staat \"Schacht Nulland\" gegraveerd. Verkrijgbaar in twee formaten: 15 of 25 cm breed."
+			"Voor op de kast van iemand wiens vader of opa ondergronds werkte, of voor iedereen die vindt dat dit verhaal verteld moet blijven worden. In de sokkel staat \"Schacht Nulland\" gegraveerd. Verkrijgbaar in twee formaten: 15 of 25 cm breed."
 		],
 		"highlights": [
 			"Gedetailleerd model van Schacht Nulland, Kerkrade",
@@ -1092,7 +1107,7 @@
 			{ "id": "25cm", "label": "25 cm breed", "price": 34.95 }
 		],
 		"images": [
-			{ "weergave": "3d", "file": "Schacht-Nulland1.jpg", "subject": [4, 28, 94, 77], "alt": "3D-geprint model van Mijnschacht Nulland schuin van voren tegen een donkere achtergrond, met de hoge schoorsteen, de ronde uitbouw en de lage machinehal" },
+			{ "weergave": "3d", "file": "Schacht-Nulland1.jpg", "subject": [4, 28, 94, 77], "alt": "3D-weergave van het model van Mijnschacht Nulland schuin van voren tegen een donkere achtergrond, met de hoge schoorsteen, de ronde uitbouw en de lage machinehal" },
 			{ "weergave": "3d", "file": "schacht-nulland-3d-04-ventilator.jpg", "subject": [8, 22, 98, 76], "alt": "Het model van de andere kant, met het ventilatorwiel en de ronde schoorsteen naast de lage hal" },
 			{ "weergave": "3d", "file": "schacht-nulland-3d-02-uitbouw.jpg", "subject": [0, 10, 100, 90], "alt": "Close-up van de ronde uitbouw met balkon en de schoorsteen, met \"Schacht Nulland\" in de sokkel gegraveerd" },
 			{ "weergave": "3d", "file": "schacht-nulland-3d-03-steunberen-schachtwielen.jpg", "subject": [0, 29, 94, 94], "alt": "Zijaanzicht met de steunberen en de schachtwielen in de schuine gevel, met de gegraveerde sokkel op de voorgrond" },
@@ -1287,7 +1302,7 @@
 		"featured": true,
 		"badge": "Meest verkocht",
 		"geprint": 592,
-		"tagline": "Modern icoon van Limburgse trots, het perfecte cadeau of eyecatcher op je bureau.",
+		"tagline": "Een badeend met een mijnwerkershelm en een lamp in de vleugel. Koempel is Limburgs voor mijnwerker.",
 		"description": [
 			"Een badeend met een mijnwerkershelm en een lamp in de vleugel. Meer uitleg heeft de Koempel-eend niet nodig. Koempel is Limburgs voor mijnwerker, en deze kleine kameraad draagt dat verleden met een knipoog.",
 			"Hij is het cadeau dat altijd werkt: voor de collega die Limburg verliet, voor opa die het allemaal nog weet, of gewoon voor op je eigen bureau. Klein van stuk, groot in karakter."
@@ -1461,14 +1476,14 @@
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": false,
-		"tagline": "Jouw stad, jouw sleutelhanger! Custom namen mogelijk.",
+		"tagline": "Het blauwe plaatsnaambord van Kirchroa. Een andere plaatsnaam kan ook.",
 		"description": [
 			"Een plaatsnaambord in het klein, met de naam zoals je hem thuis uitspreekt: Kirchroa. Blauw met witte letters, net als het echte bord aan de rand van de stad.",
-			"Kom je ergens anders vandaan? Custom namen zijn mogelijk. Zet je eigen plaats, wijk of bijnaam in het opmerkingenveld bij je bestelling, dan maak ik hem voor jou."
+			"Kom je ergens anders vandaan? Dan kan een andere naam ook. Zet je eigen plaats, wijk of bijnaam in het opmerkingenveld bij je bestelling, dan maak ik hem voor jou."
 		],
 		"highlights": [
 			"In de stijl van een plaatsnaambord",
-			"Custom namen mogelijk"
+			"Een andere plaatsnaam kan ook"
 		],
 		"specs": [
 			{ "label": "Personalisatie", "value": "Eigen (plaats)naam mogelijk, vermeld dit bij je bestelling" }

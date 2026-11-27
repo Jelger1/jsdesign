@@ -5,8 +5,8 @@
    gekleurde vlakken onderaan), zet de afgeleide tokens daar dus opnieuw.
    Breakpoints (media queries kennen geen tokens): 1100 / 900 / 600 / 420 px, plus (hover:hover) en (hover:none).
    Contrast: zie de waarden bij de kleuren (WCAG 2.2 AA: tekst 4,5:1, randen en grafische delen 3:1).
-   Bekende uitzonderingen, tot fase 4 (de shop blijft tot de visuele regressietest 1-op-1): de shopvelden (.checkout-form,
-   .request-form, .shop-sort select, .upload-drop) hebben nog --border (1,2:1) in plaats van --border-strong, shoplabels
+   Bekende uitzonderingen, tot fase 4 (de shop blijft tot de visuele regressietest 1-op-1): sinds de audit van 27-11-2026 hebben
+   de shopvelden (.checkout-form, .request-form, .shop-sort select, .keychain-input) wel --border-strong; .upload-drop nog niet, shoplabels
    zijn soms kleiner dan --text-xs, de shop gebruikt nog losse status-hexwaarden in plaats van --ok/--danger/--warning, en
    de codemod voor de aliassen moet nog draaien. Ook nog open (§5.1): de metrisch aangepaste fallback-@font-face's voor
    Saira en DM Sans in fonts.css. */

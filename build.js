@@ -57,6 +57,12 @@ function readJson(file) {
 
 function read(file) { return fs.readFileSync(path.join(ROOT, file), 'utf8'); }
 
+// HTML-commentaar (bouwnotities en uitleg uit de templates) hoort niet in de gepubliceerde pagina's (audit 27-11-2026);
+// de bronnen houden het. Wat in een <script> of <style> staat, blijft ongemoeid.
+function zonderCommentaar(html) {
+	return html.replace(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)|<!--[\s\S]*?-->\n?/gi, function (m, blok) { return blok || ''; });
+}
+
 function write(file, content) {
 	const target = path.join(DIST, file);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -535,6 +541,18 @@ async function buildBrandImages() {
 		if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(tegelPad).mtimeMs) continue;
 		await sharp(job.input, { density: 300 }).resize(job.size, job.size).png({ compressionLevel: 9 }).toFile(out);
 	}
+	// /favicon.ico in de root: feedlezers en sommige crawlers vragen dat adres zonder naar de <link> te kijken (audit
+	// 27-11-2026: gaf een 404). Een ICO-bestand mag één PNG bevatten: kop van 6 bytes, één item van 16 bytes, dan de PNG.
+	const ico = path.join(DIST, 'favicon.ico');
+	if (!fs.existsSync(ico) || fs.statSync(ico).mtimeMs < fs.statSync(tegelPad).mtimeMs) {
+		const png = await sharp(Buffer.from(tegel), { density: 300 }).resize(48, 48).png({ compressionLevel: 9 }).toBuffer();
+		const kop = Buffer.alloc(22);
+		kop.writeUInt16LE(0, 0); kop.writeUInt16LE(1, 2); kop.writeUInt16LE(1, 4); // gereserveerd, type icoon, 1 beeld
+		kop.writeUInt8(48, 6); kop.writeUInt8(48, 7); kop.writeUInt8(0, 8); kop.writeUInt8(0, 9); // 48×48, geen palet
+		kop.writeUInt16LE(1, 10); kop.writeUInt16LE(32, 12); // kleurvlakken, bits per pixel
+		kop.writeUInt32LE(png.length, 14); kop.writeUInt32LE(22, 18); // grootte en begin van de PNG
+		fs.writeFileSync(ico, Buffer.concat([kop, png]));
+	}
 }
 
 // Productfeed voor Google Merchant Center (dist/feed.xml): één regel per bestelbare variant.
@@ -789,7 +807,7 @@ async function build() {
 	pages.forEach(function (page) {
 		if (seen.has(page.path)) throw new Error('Twee pagina\'s met hetzelfde pad: ' + page.path);
 		seen.add(page.path);
-		write(page.path, csp(koppen(layout(page, ctx)))); // de koppen woord voor woord (blur-reveal, src/templates/koppen.js), dan de CSP (src/templates/csp.js)
+		write(page.path, csp(zonderCommentaar(koppen(layout(page, ctx))))); // de koppen woord voor woord (blur-reveal, src/templates/koppen.js), dan de CSP (src/templates/csp.js)
 	});
 
 	// 6. Voor zoekmachines en AI-assistenten: de sitemap (een index met delen), robots.txt, llms.txt en de kennisbank

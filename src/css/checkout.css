@@ -34,7 +34,7 @@
 /* Alleen levering in Nederland: een korte regel onder het adres in plaats van een landkeuze */
 .checkout-land{margin:0.25rem 0 0;color:var(--fg-muted);font-size:0.9rem}
 .optional{font-weight:400;color:var(--fg-muted);font-size:0.8rem}
-.checkout-form select,.request-form input,.request-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.95rem;font-family:inherit;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
+.checkout-form select,.request-form input,.request-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
 .checkout-form select:focus,.request-form input:focus,.request-form textarea:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
 .request-form input::placeholder,.request-form textarea::placeholder{color:var(--fg-muted)}
 .request-form textarea{resize:vertical}
@@ -148,3 +148,9 @@
 .bevestig-code p{margin:0;display:flex;flex-direction:column;gap:0.2rem}
 .bevestig-code strong{font-family:var(--font-mono);font-size:1.4rem;letter-spacing:0.08em;color:var(--brand)}
 .bevestig-code span{font-size:0.9rem;color:var(--fg-muted)}
+/* Onder het minimum voor verzenden staat de keuze Verzenden uit (src/js/checkout.js, 27-11-2026) */
+.choice-card:has(input:disabled){cursor:not-allowed}
+.choice-card input:disabled + span{opacity:0.55;border-style:dashed}
+.choice-card:has(input:disabled):hover > span{border-color:var(--border)}
+/* De verzendregel in het overzicht: het definitieve bedrag volgt in de bevestiging */
+.checkout-item-noot{margin:0.4rem 0 0;color:var(--fg-muted);font-size:0.85rem;line-height:1.45}

@@ -309,3 +309,12 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .pdp-handleiding strong{margin-right:0.25rem;color:var(--soft)}
 .pdp-handleiding a{color:var(--brand);text-underline-offset:3px}
 .pdp-handleiding a:hover{color:var(--soft)}
+/* Regellengte (audit 27-11-2026): lopende tekst op tekst- en categoriepagina's op ±70 tekens per regel, in plaats van
+   tot 110 op een breed scherm. Tabellen, prijslijsten en stappen houden de volle breedte. */
+.text-page > p,.text-page > ul,.text-page > .faq,.category-text p,.category-text li{max-width:36em}
+/* Websitecheck en contact op een smalle telefoon: het portret naast een lange intro gaf regels van 23 tekens */
+@media (max-width:600px){
+	.contact-persoon{display:block}
+	.contact-persoon .contact-portret{float:left;margin:0.2rem 0.85rem 0.25rem 0}
+	.contact-persoon::after{content:"";display:block;clear:both}
+}
