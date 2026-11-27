@@ -990,6 +990,31 @@
 			"title": "Limburgse mijnwerkerslamp als tafellamp",
 			"description": "De mijnwerkerslamp van vroeger als tafellamp van nu: 3D-geprint in Kerkrade, 30 cm hoog, met wifi-lamp (E14) in elke kleur en een snoer van 4 meter."
 		},
+		"achtergrond": {
+			"kop": "Van davylamp tot petlamp",
+			"blokken": [
+				{
+					"kop": "Licht zonder ontploffing",
+					"tekst": [
+						"In een kolenmijn kan een open vlam mijngas laten ontploffen. Daarom bedacht Humphry Davy in 1815 een veiligheidslamp, met de vlam achter fijn metaalgaas.",
+						"In de beginjaren van de Nederlandse mijnbouw gebruikte men olielampen, onder andere in de Domaniale Mijn in Kerkrade. Later kwam daar de carbidlamp bij. Lampen met een open vlam kon je alleen gebruiken waar geen mijngas was. In de Limburgse mijnen maten toezichthouders mijngas met een veiligheidslamp op benzine. De mijnwerker zelf kreeg een elektrische lamp: eerst een potlamp voor in de hand, later een petlamp op de helm."
+					]
+				},
+				{
+					"kop": "De lampisterie en de penning",
+					"tekst": [
+						"Voor elke dienst haalde de mijnwerker zijn lamp op in de lampisterie, ook wel lampenkamer genoemd. Na de dienst leverde hij de lamp weer in om op te laden.",
+						"Bij de schacht gaf hij ook zijn penning af, een plaatje met zijn eigen werknummer. Ontbrak er na de dienst een penning op het bord, dan was er iemand nog niet terug. In Kerkraadse mijnwerkerstaal heette dat bord het markebrèt."
+					]
+				}
+			]
+		},
+		"faq": [
+			{ "q": "Hoe heet een mijnwerkerslamp?", "a": "Het gewone woord is mijnlamp. Ook davylamp wordt vaak gebruikt, naar Humphry Davy, die in 1815 de veiligheidslamp bedacht. In de Limburgse mijnen gebruikte men namen als benzinelamp, potlamp en petlamp." },
+			{ "q": "Hoe werkt een mijnwerkerslamp?", "a": "Bij een davylamp brandt de vlam achter fijn metaalgaas. Het gaas voert de hitte af, zodat mijngas buiten de lamp niet ontbrandt. Is er mijngas, dan verschijnt boven een klein vlammetje een lichtblauwe kegel: hoe langer die kegel, hoe meer gas." },
+			{ "q": "Welke soorten mijnlampen zijn er?", "a": "Grofweg drie groepen: lampen met een open vlam, zoals de olielamp en de carbidlamp; veiligheidslampen met een vlam achter gaas, zoals de davylamp en de benzinelamp; en elektrische lampen op een accu, zoals de potlamp en de petlamp." },
+			{ "q": "Wat is een petlamp?", "a": "Een elektrische mijnlamp op de helm, met een snoer naar de accu aan de riem. Zo had de mijnwerker zijn handen vrij. In de jaren vijftig werd het de meest gebruikte lamp onder de grond." }
+		],
 		"related": ["dr-joep", "mijnschacht-nulland", "helio-lamp"]
 	},
 	{
