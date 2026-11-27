@@ -170,6 +170,33 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 	.dienst-tekst{font-size:var(--text-md)}
 }
 
+/* Prijzen (pillars.json > pagina > prijzen): een prijslijst in dezelfde rij-opbouw als de diensten. Links naam en bedrag,
+   rechts wat je krijgt; geen kaarten naast elkaar (§5.5). Het bedrag krijgt het blokje in de pijlerkleur, net als de
+   vanaf-prijs bovenaan. */
+.prijs-index{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.prijs-pakket{display:grid;grid-template-columns:minmax(0, 1fr);gap:var(--space-2) var(--space-4);padding:var(--space-6) 0;border-bottom:1px solid var(--border)}
+.prijs-kop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.25rem var(--space-4)}
+.prijs-naam{margin:0;font-size:clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);line-height:1.15}
+.prijs-bedrag{display:inline-flex;align-items:center;gap:0.55rem;margin:0;font-family:var(--font-display);font-weight:700;font-size:var(--text-md);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prijs-bedrag::before{content:'';flex:none;width:1.3em;height:0.8em;clip-path:var(--js-blok);background:var(--pillar, var(--brand))}
+.prijs-tekst{margin:0;max-width:52ch;color:var(--fg-muted)}
+.prijs-duur{margin:var(--space-2) 0 0;font-size:var(--text-sm);color:var(--fg)}
+.prijs-duurder{margin-top:var(--space-10);max-width:62ch}
+.prijs-duurder h3{margin:0 0 var(--space-3);font-size:var(--text-md)}
+.prijs-duurder ul{margin:0;padding-left:1.15rem;display:grid;gap:0.4rem;color:var(--fg-muted)}
+.pijler-prijzen .trap-noot{margin-top:var(--space-8)}
+.prijs-duurder ul{list-style:disc}
+.prijs-duurder li::marker{color:var(--pillar, var(--brand))}
+/* Op een tekstpagina (wat-kost-een-website.html, website-laten-maken-parkstad.html) zonder de lijstopmaak van .text-page ol */
+.text-page ol.prijs-index{padding-left:0;margin:0 0 var(--space-6);list-style:none}
+.text-page .prijs-index > li{margin:0}
+.text-page .prijs-index p{line-height:1.6}
+@media (min-width:900px){
+	.prijs-pakket{grid-template-columns:minmax(0, 5fr) minmax(0, 6fr);gap:var(--space-8);align-items:baseline;padding:var(--space-8) 0}
+	.prijs-kop{flex-direction:column;align-items:flex-start}
+	.prijs-tekst{font-size:var(--text-md)}
+}
+
 /* Het winkeldeel van Tastbaar (src/pages/tastbaar.html in .pijler-winkel): compacter dan de rest van de pagina, zodat
    Tastbaar op een telefoon niet twee keer zo lang is als de andere pijlers. Smal: twee kaarten naast elkaar in de rails
    (zonder omschrijving, net als in de webshop) en geen foto naast "Op maat". */

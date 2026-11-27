@@ -4,7 +4,7 @@
 		"label": "Branding",
 		"path": "design-branding.html",
 		"color": "raspberry",
-		"h1": "Design & branding",
+		"h1": "Huisstijl en logo laten maken",
 		"summary": "Logo's en huisstijlen.",
 		"services": [
 			"Merkidentiteit en logo",
@@ -14,12 +14,12 @@
 		],
 		"seo": {
 			"title": "Logo en huisstijl laten maken in Kerkrade",
-			"description": "Logo en huisstijl laten maken in Kerkrade, voor ondernemers in Parkstad en Zuid-Limburg. Een huisstijl vanaf €450, na een kennismakingsgesprek."
+			"description": "Huisstijl en logo laten maken in Kerkrade, voor ondernemers in Parkstad en Zuid-Limburg. Een logo vanaf €450, een huisstijl vanaf €1.000 (excl. btw)."
 		},
 		"links": [],
 		"omschrijving": "Logo’s, huisstijlen en visual design",
 		"pagina": {
-			"prijs": "Een huisstijl vanaf €450. Eerst een gesprek, dan een indicatie op maat.",
+			"prijs": "Een logo vanaf €450, een huisstijl vanaf €1.000 (excl. btw). Eerst een gesprek, dan een prijs op maat.",
 			"lead": "Een merk wordt herkenbaar als alles bij elkaar hoort, van etiket tot scherm. Ik ontwerp dat beeld en leg het vast, zodat ook het volgende product erbij past.",
 			"kort": "Bij JelgersDesign in Kerkrade ontwerp ik merkidentiteiten, huisstijlen en visual design voor ondernemers in Parkstad, de rest van Zuid-Limburg en daarbuiten: van logo en huisstijlgids tot verpakking, drukwerk, merch, posts en schermen. Ik begin met onderzoek, zet een paar richtingen naast elkaar en leg de gekozen richting vast in een brandboard of brandbook. Drukwerk lever ik drukklaar aan, volgens de eisen van je drukker.",
 			"werkwoord": "ontwerp",
@@ -72,11 +72,11 @@
 			"faq": [
 				{
 					"q": "Wat kost een huisstijl laten maken?",
-					"a": "Een huisstijl begint bij €450. Eerst gaan we in gesprek, zodat ik goed begrijp wat je nodig hebt en voor wie. Daarna kan ik je een betere indicatie geven van wat het kost."
+					"a": "Een logo begint bij €450 en een huisstijl bij €1.000. Met uitgewerkte social media is het €1.500, en een volledige merkidentiteit met brandbook kost €2.000 tot €5.000. Alle bedragen zijn exclusief btw. Eerst gaan we in gesprek, daarna hoor je wat het voor jou kost."
 				},
 				{
 					"q": "Kan ik ook alleen een logo laten maken?",
-					"a": "Nee, een los logo maak ik niet. Een logo werkt pas als alles eromheen erbij past: kleuren, letters, vormen en toon. Daarom ontwerp ik altijd een huisstijl, en die begint bij €450."
+					"a": "Ja. Een uniek, eenvoudig logo kost €450 (excl. btw), met 1 à 2 revisies. Wil je dat ook je kleuren, letters en eerste uitingen bij elkaar passen, dan is een huisstijl vanaf €1.000 de betere keuze."
 				},
 				{
 					"q": "Wat staat er in een brandboard?",
@@ -96,7 +96,44 @@
 				}
 			],
 			"ogImage": "case-sanctus-01.jpg",
-			"serviceType": "Branding, huisstijl en visual design"
+			"serviceType": "Branding, huisstijl en visual design",
+			"prijzen": {
+				"kop": "Wat kost een logo of huisstijl?",
+				"pakketten": [
+					{
+						"naam": "Logo",
+						"bedrag": "€450",
+						"tekst": "Een uniek, eenvoudig logo met 1 à 2 revisies en de bestanden die je nodig hebt. Zonder strategie of vaste huisstijlregels."
+					},
+					{
+						"naam": "Huisstijl",
+						"bedrag": "€1.000",
+						"tekst": "Een uniek logo met varianten voor licht en donker en een icoon, een vast kleurenpalet, lettertypen, vectorbestanden en 1 of 2 basisdragers, zoals een visitekaartje of e-mailhandtekening."
+					},
+					{
+						"naam": "Huisstijl met social media",
+						"bedrag": "€1.500",
+						"tekst": "Alles van de huisstijl, plus uitgewerkte opmaak voor je social media: van Instagram-post en story tot LinkedIn-post."
+					},
+					{
+						"naam": "Merkidentiteit met brandbook",
+						"bedrag": "€2.000 – €5.000",
+						"tekst": "Eerst een uitgebreid gesprek over je bedrijf en de richting, dan meerdere conceptrichtingen, een volledig logosysteem, kleurenpalet, typografie, beeldstijl en een brandbook met gebruiksregels. Dat brandbook kan ook een interactieve online versie worden."
+					}
+				],
+				"duurder": {
+					"kop": "Wat een project duurder maakt",
+					"punten": [
+						"Meer revisies dan afgesproken, of nieuwe meningen nadat een concept al is goedgekeurd.",
+						"Vage feedback, zoals “het mist nog iets”, waardoor ik extra varianten moet maken.",
+						"Halverwege van koers veranderen, bijvoorbeeld een andere doelgroep of bedrijfsnaam.",
+						"Extra uitingen tussendoor, zoals een LinkedIn-banner, sticker of offertesjabloon.",
+						"Technische bestanden die pas aan het eind nodig blijken, zoals snijlijnen voor belettering.",
+						"Lange stiltes in het project, of aangeleverde teksten en beelden die niet bruikbaar zijn."
+					]
+				},
+				"noot": "Alle bedragen zijn exclusief btw. Na een eerste gesprek hoor je wat het voor jou kost."
+			}
 		}
 	},
 	{
@@ -114,12 +151,12 @@
 		],
 		"seo": {
 			"title": "Website laten maken in Limburg · op maat",
-			"description": "Website laten maken voor je bedrijf in Kerkrade, Heerlen en de rest van Parkstad. Op maat, vanaf €450, na een kennismakingsgesprek met JelgersDesign."
+			"description": "Website laten maken in Kerkrade, Heerlen of elders in Parkstad. Op maat: één pagina €450, 5 tot 15 pagina’s €1.500 tot €4.000 (excl. btw)."
 		},
 		"links": [],
 		"omschrijving": "Websites en interactieve verhalen",
 		"pagina": {
-			"prijs": "Een website op maat vanaf €450. Eerst een gesprek, dan een indicatie op maat.",
+			"prijs": "Een website op maat vanaf €450 (excl. btw). Eerst een gesprek, dan een prijs op maat.",
 			"lead": "Ik ontwerp en bouw websites, webshops en interactieve verhalen op maat, zonder standaardsjabloon. Van een besloten bestelportaal voor horeca tot een keuzeverhaal over Kerkrade in 1951.",
 			"kort": "JelgersDesign ontwerpt en bouwt websites, webshops en interactieve verhalen op maat, vanuit Kerkrade, voor ondernemers en kleine bedrijven in Kerkrade, Heerlen en de rest van Parkstad. Geen standaardsjabloon, maar alleen de functies die je nodig hebt. Ik bouw in stappen en laat tussendoor zien hoe het werkt, zodat we vroeg kunnen bijsturen. Zo kreeg Brouwerij Rolduc één site voor bezoekers, bestellers en horecazaken.",
 			"werkwoord": "bouw",
@@ -174,7 +211,7 @@
 			"faq": [
 				{
 					"q": "Wat kost een website laten maken?",
-					"a": "Een website op maat begint bij €450. Eerst gaan we in gesprek over wat je website moet doen en voor wie hij is. Daarna kan ik je een betere indicatie geven van wat het kost. Wil je eerst weten hoe je huidige website ervoor staat? Vraag dan de gratis websitecheck aan."
+					"a": "Eén pagina in je huisstijl kost €450. Een website van 5 tot 15 pagina’s kost meestal €1.500 tot €4.000, en maatwerk met strategie, teksten of koppelingen €4.000 tot €10.000 of meer. Alle bedragen zijn exclusief btw. Eerst gaan we in gesprek, daarna hoor je wat het voor jou kost. Wil je eerst weten hoe je huidige website ervoor staat? Vraag dan de gratis websitecheck aan."
 				},
 				{
 					"q": "Regel je ook hosting en onderhoud?",
@@ -202,7 +239,34 @@
 				}
 			],
 			"ogImage": "Portfolio-Rolduc.jpg",
-			"serviceType": "Webdesign, webontwikkeling en interactieve verhalen"
+			"serviceType": "Webdesign, webontwikkeling en interactieve verhalen",
+			"prijzen": {
+				"kop": "Wat kost een website?",
+				"pakketten": [
+					{
+						"naam": "Eén pagina",
+						"bedrag": "€450",
+						"tekst": "Eén pagina helemaal in je huisstijl, met een manier om contact met je op te nemen."
+					},
+					{
+						"naam": "Website",
+						"bedrag": "€1.500 – €4.000",
+						"duur": "2 tot 6 weken",
+						"tekst": "5 tot 15 pagina’s in je huisstijl, goed op een telefoon en met basis-SEO. Jij levert de teksten en foto’s aan."
+					},
+					{
+						"naam": "Maatwerk",
+						"bedrag": "€4.000 – €10.000+",
+						"duur": "6 weken tot 6 maanden",
+						"tekst": "Strategie, UX-design op maat, teksten schrijven en koppelingen, zoals een boekingssysteem, of iets dat helemaal voor jou wordt gebouwd. Hoe lang het duurt, hangt af van hoeveel er geprogrammeerd, gekoppeld en getest moet worden."
+					}
+				],
+				"link": {
+					"href": "wat-kost-een-website.html",
+					"tekst": "Wat kost een website laten maken? Alles op een rij"
+				},
+				"noot": "Alle bedragen zijn exclusief btw. Na een eerste gesprek hoor je wat het voor jou kost."
+			}
 		}
 	},
 	{
@@ -244,11 +308,11 @@
 			"diensten": [
 				{
 					"naam": "3D-ontwerp",
-					"tekst": "Van idee of schets naar een printbaar 3D-model, in Blender of een ander 3D-programma."
+					"tekst": "Een 3D-model laten maken van je idee of schets, in Blender of een ander 3D-programma. Voor bedrijven en verenigingen, vanaf €50 per model (excl. btw)."
 				},
 				{
 					"naam": "3D-printen",
-					"tekst": "Op een Bambu Lab P1S of H2C, ook in meerdere kleuren; in PLA en waar nodig PETG of TPU."
+					"tekst": "Op een Bambu Lab P1S of H2C, ook in meerdere kleuren; in PLA en waar nodig PETG."
 				},
 				{
 					"naam": "Prototypes en kleine series",
@@ -289,12 +353,12 @@
 			],
 			"faq": [
 				{
-					"q": "Kun je mijn idee eerst in 3D ontwerpen?",
-					"a": "Ja. Ik modelleer in Blender en maak de print klaar in Bambu Studio. Zo ontwierp ik D'r Joep in strakke vlakken en een drankenkaarthouder voor een café. Voor een snel eerste ontwerp kan ik ook AI inzetten."
+					"q": "Kan ik een 3D-model laten maken?",
+					"a": "Ja, als je het vraagt voor een bedrijf of vereniging. Ik maak van je idee of schets een printbaar 3D-model, vanaf €50 per model (excl. btw). Ik modelleer in Blender en maak de print klaar in Bambu Studio. Zo ontwierp ik D'r Joep in strakke vlakken en een drankenkaarthouder voor een café. Voor een snel eerste ontwerp kan ik ook AI inzetten."
 				},
 				{
 					"q": "Ik heb al een 3D-bestand. Wat nu?",
-					"a": "Dan is de 3D-printservice de kortste weg: je stuurt je STL- of 3MF-bestand op en ik print het. Heb je alleen een idee, dan ontwerpen we het eerst samen."
+					"a": "Dan is de 3D-printservice de kortste weg: je stuurt je STL- of 3MF-bestand op en ik print het. Heb je alleen een idee en vraag je het voor een bedrijf of vereniging, dan maak ik er eerst een 3D-model van."
 				},
 				{
 					"q": "Maak je ook kleine series?",

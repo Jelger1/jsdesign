@@ -30,18 +30,22 @@ function prototypePage(ctx) {
 	const ps = site.printService;
 	const crumbs = CRUMBS_TASTBAAR.concat([{ label: 'Prototype of kleine serie', path: 'prototype-kleine-serie.html' }]);
 	const vragen = [
-		{ q: 'Wat kost een prototype of kleine serie?', a: 'Heb je al een 3D-bestand (' + ps.formats.replace(' en ', ' of ') + '), dan geldt de 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht. Moet het ontwerp nog gemaakt worden, of gaat het om een serie, dan krijg je eerst een voorstel met prijs en levertijd. Vanaf 10 stuks maak ik een zakelijke prijs.' },
+		{ q: 'Kan ik bij jou een prototype laten maken?', a: 'Ja, als je het vraagt voor een bedrijf of vereniging. Ik maak van je idee of schets een 3D-model, print een proefversie en stel die bij tot het klopt. Heb je zelf al een 3D-bestand, dan kun je ook als particulier terecht bij de 3D-printservice.' },
+		{ q: 'Wat kost een prototype of kleine serie?', a: 'Een 3D-model begint bij €50 per model (excl. btw). Heb je al een 3D-bestand (' + ps.formats.replace(' en ', ' of ') + '), dan geldt de 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht. Gaat het om een serie, dan krijg je eerst een voorstel met prijs en levertijd. Vanaf 10 stuks maak ik een zakelijke prijs.' },
 		{ q: 'Hoeveel stuks kun je in één keer printen?', a: 'Dat hangt af van de maat. Ik verdeel een serie over printplaten, van sleutelhangers voor een brouwerij tot twintig eenden in één keer.' },
-		{ q: 'In welk materiaal print je?', a: 'In PLA, en waar nodig in PETG of TPU, op een Bambu Lab P1S of H2C. Een ontwerp kan ook meerdere kleuren krijgen; meer kleuren maken een print wel duurder.' }
+		{ q: 'In welk materiaal print je?', a: 'In PLA, en waar nodig in PETG, op een Bambu Lab P1S of H2C. Een ontwerp kan ook meerdere kleuren krijgen; meer kleuren maken een print wel duurder.' },
+		{ q: 'Hoe groot kan een print zijn?', a: 'Eén print kan maximaal 330 × 320 × 325 mm zijn.' },
+		{ q: 'Hoe lang duurt een kleine serie?', a: 'Dat hangt af van de opdracht: de maat, het aantal en de kleuren. In het voorstel staat wanneer je de serie hebt.' }
 	];
 	const main = '<div class="container text-page maatwerk-page">\n'
 		+ '\t' + c.breadcrumbs(crumbs) + '\n'
 		+ '\t<h1>Prototype of kleine serie laten <span class="highlight">3D-printen</span></h1>\n'
-		+ '\t<p class="text-page-intro">Heb je een idee voor een onderdeel, een product of een geschenk in een kleine oplage? Ik ontwerp het in 3D, print eerst een proefversie om te testen en bij te stellen, en print daarna de serie op mijn eigen printers in ' + h.esc(site.pickupLocation) + '. Voor bedrijven, verenigingen en particulieren in Parkstad, Zuid-Limburg en daarbuiten.</p>\n'
+		+ '\t<p class="text-page-intro">Heb je een idee voor een onderdeel, een product of een geschenk in een kleine oplage? Ik maak er een 3D-model van, print eerst een proefversie om te testen en bij te stellen, en print daarna de serie op mijn eigen printers in ' + h.esc(site.pickupLocation) + '. Voor bedrijven en verenigingen in Parkstad, Zuid-Limburg en daarbuiten. Heb je zelf al een 3D-bestand, dan print ik het ook voor particulieren.</p>\n'
 		+ '\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=tastbaar">Vertel over je idee</a> <a class="btn outline" href="3d-printservice.html">Ik heb al een 3D-bestand</a></p>\n'
 		+ '\t<h2>Wat ik voor je doe</h2>\n'
 		+ '\t<ul>\n'
-		+ '\t\t<li><strong>3D-ontwerp</strong>: van idee of schets naar een printbaar 3D-model, in Blender of een ander 3D-programma.</li>\n'
+		+ '\t\t<li><strong>3D-model</strong>: van idee of schets naar een printbaar 3D-model, in Blender of een ander 3D-programma, vanaf €50 per model (excl. btw).</li>\n'
+		+ '\t\t<li><strong>Materiaal en maat</strong>: PLA of PETG, tot 330 × 320 × 325 mm per print.</li>\n'
 		+ '\t\t<li><strong>Proefprint</strong>: eerst één exemplaar om te testen en bij te stellen.</li>\n'
 		+ '\t\t<li><strong>Kleine serie</strong>: daarna tientallen stuks per printplaat.</li>\n'
 		+ '\t\t<li><strong>Maatwerk</strong>: met je eigen logo of verhaal, zoals een <a href="' + h.productUrl(ctx.byId['custom-lightbox'] || { id: 'custom-lightbox' }) + '">lightbox</a>, sleutelhangers of een figuur voor in de winkel.</li>\n'
@@ -84,6 +88,7 @@ function gebouwPage(ctx) {
 		return c.productCard(p, ctx, { heading: 'h3' });
 	}).join('\n');
 	const vragen = [
+		{ q: 'Maak je ook maquettes van nieuwbouw?', a: 'Nee. Ik maak schaalmodellen van gebouwen die er al staan, zodat ik ze kan vergelijken met foto\'s en de echte maten. Voor een maquette van een gebouw dat nog gebouwd moet worden, kun je beter bij een maquettebouwer terecht.' },
 		{ q: 'Kun je ook mijn eigen gebouw op schaal maken?', a: 'Stuur een bericht met het gebouw dat je in gedachten hebt, met een paar foto\'s als je die hebt. Dan kijk ik wat mogelijk is en wat het kost.' },
 		{ q: 'Hoe precies is zo\'n model?', a: 'Het Raadhuis Kerkrade en het schachtgebouw Oranje-Nassau I ontwierp ik zelf, op de echte maten van de gebouwen. Ik legde ze naast oude en nieuwe foto\'s tot elk detail klopte. In de sokkel staat de naam van het gebouw gegraveerd.' },
 		{ q: 'Hoe groot wordt een model?', a: 'De modellen in de webshop zijn 10 tot 25 cm: het Raadhuis Kerkrade 10 of 15 cm hoog, Oranje-Nassau I 15 of 25 cm hoog en Mijnschacht Nulland 15 of 25 cm breed.' }
@@ -91,7 +96,7 @@ function gebouwPage(ctx) {
 	const main = '<div class="container text-page maatwerk-page">\n'
 		+ '\t' + c.breadcrumbs(crumbs) + '\n'
 		+ '\t<h1>Een gebouw op schaal laten <span class="highlight">3D-printen</span></h1>\n'
-		+ '\t<p class="text-page-intro">Een bekend gebouw uit je stad, je bedrijfspand of een plek met een verhaal als 3D-geprint model, bijvoorbeeld als cadeau of voor een jubileum. Ik ontwerp het zelf, op de echte maten van het gebouw, en print het in ' + h.esc(site.pickupLocation) + '.</p>\n'
+		+ '\t<p class="text-page-intro">Een bekend gebouw uit je stad, je bedrijfspand of een plek met een verhaal als 3D-geprint schaalmodel, bijvoorbeeld als cadeau of voor een jubileum. Ik ontwerp het zelf, op de echte maten van het gebouw, en print het in ' + h.esc(site.pickupLocation) + '.</p>\n'
 		+ '\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=tastbaar">Vraag naar jouw gebouw</a></p>\n'
 		+ '\t<h2>Gebouwen die ik al maakte</h2>\n'
 		+ '\t<div class="grid grid-products maatwerk-voorbeelden">\n' + kaarten + '\n\t</div>\n'
@@ -112,7 +117,7 @@ function gebouwPage(ctx) {
 		section: 'tastbaar',
 		title: 'Gebouw op schaal laten 3D-printen | ' + site.name,
 		label: 'Gebouw op schaal', // in sitemap.html
-		description: 'Een gebouw op schaal laten 3D-printen in Kerkrade: zelf ontworpen op de echte maten, zoals het Raadhuis Kerkrade en Mijnschacht Nulland.',
+		description: 'Een schaalmodel of maquette van een bestaand gebouw laten 3D-printen in Kerkrade: zelf ontworpen op de echte maten, zoals het Raadhuis Kerkrade.',
 		ogImage: voorbeelden.length ? ctx.images[voorbeelden[0].images[0].file].og : ctx.images[site.defaultOgImage].og,
 		jsonLd: [c.breadcrumbsLd(crumbs, site), dienstLd(site, 'Gebouw op schaal laten 3D-printen', 'Een bestaand gebouw als 3D-geprint schaalmodel, zelf ontworpen op de echte maten van het gebouw.'), {
 			'@context': 'https://schema.org',

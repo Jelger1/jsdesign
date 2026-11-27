@@ -15,6 +15,7 @@ const { privacyPage, termsPage, notFoundPage, printServicePage, newsletterPage, 
 const { pillarPage } = require('./src/templates/pillar');
 const { reviewPage, zakelijkPage } = require('./src/templates/winkel-extra');
 const { prototypePage, gebouwPage } = require('./src/templates/maatwerk');
+const { websitePrijsPage, parkstadPage } = require('./src/templates/digitaal-extra');
 const { handleidingPages } = require('./src/templates/handleiding');
 const overPage = require('./src/templates/over');
 const portfolioPage = require('./src/templates/portfolio');
@@ -373,6 +374,10 @@ function validateBewijs(skills, pillars, projects, products, report) {
 // dan rekent de site vanaf de eerstvolgende build vanzelf weer de gewone prijs uit "variants".
 // De ACM staat geen doorgestreepte "van"-prijs toe die niet echt is gevraagd; daarom noemt de pagina alleen
 // "introductieprijs tot <datum>, daarna <prijs>". Die gewone prijs moet je daarna dus ook echt rekenen.
+// De actievoorwaarden van de giveaway (winactie.html) blijven staan tot de nieuwe trekking voorbij is: winnaar op
+// 5 december, die heeft 7 dagen om te reageren. Daarna bouwt de nachtelijke build de pagina niet meer (keuze 27-11-2026: weg).
+const WINACTIE_TOT = '2026-12-12';
+
 function applyIntro(products, today) {
 	products.forEach(function (product) {
 		if (!product.intro) return;
@@ -534,6 +539,10 @@ async function buildBrandImages() {
 // Productfeed voor Google Merchant Center (dist/feed.xml): één regel per bestelbare variant.
 function buildFeed(products, images, site, shop) {
 	function x(value) { return h.esc(value).replace(/'/g, '&apos;'); }
+	const tarieven = (site.shipping && site.shipping.tarieven) || {};
+	function verzendLabel(p) {
+		return Object.keys(tarieven).find(function (k) { return (tarieven[k].types || []).indexOf(p.type) > -1; }) || 'pakket';
+	}
 	const items = [];
 	products.filter(function (p) { return p.sale === 'cart'; }).forEach(function (p) {
 		p.variants.forEach(function (v) {
@@ -553,6 +562,8 @@ function buildFeed(products, images, site, shop) {
 				+ '\t\t\t<g:identifier_exists>no</g:identifier_exists>\n'
 				+ '\t\t\t<g:product_type>' + x(site.types[p.type].label) + '</g:product_type>\n'
 				+ (p.material ? '\t\t\t<g:material>' + x(p.material) + '</g:material>\n' : '')
+				// Verzendlabel voor de verzendregels in Merchant Center (shop.json > shipping.tarieven): brievenbus of pakket
+				+ '\t\t\t<g:shipping_label>' + x(verzendLabel(p)) + '</g:shipping_label>\n'
 				+ '\t\t</item>');
 		});
 	});
@@ -561,11 +572,12 @@ function buildFeed(products, images, site, shop) {
 		+ items.join('\n') + '\n\t</channel>\n</rss>\n';
 }
 
-// Vult {minimum} in elke tekst van shop.json (ook in de vragen en de categoriepagina's), zodat het bedrag op één plek staat
-function vulMinimum(waarde, bedrag) {
-	if (typeof waarde === 'string') return waarde.split('{minimum}').join(bedrag);
-	if (Array.isArray(waarde)) { waarde.forEach(function (w, i) { waarde[i] = vulMinimum(w, bedrag); }); return waarde; }
-	if (waarde && typeof waarde === 'object') Object.keys(waarde).forEach(function (k) { waarde[k] = vulMinimum(waarde[k], bedrag); });
+// Vult {minimum}, {brievenbus} en {pakket} in elke tekst van shop.json (ook in de vragen en de categoriepagina's), zodat
+// elk bedrag op één plek staat (shop.json > shipping)
+function vulMinimum(waarde, bedragen) {
+	if (typeof waarde === 'string') return Object.keys(bedragen).reduce(function (t, k) { return t.split('{' + k + '}').join(bedragen[k]); }, waarde);
+	if (Array.isArray(waarde)) { waarde.forEach(function (w, i) { waarde[i] = vulMinimum(w, bedragen); }); return waarde; }
+	if (waarde && typeof waarde === 'object') Object.keys(waarde).forEach(function (k) { waarde[k] = vulMinimum(waarde[k], bedragen); });
 	return waarde;
 }
 
@@ -577,7 +589,13 @@ async function build() {
 	const shop = readJson('data/shop.json');
 	const site = Object.assign({}, shop, brand);
 	// Het minimumbedrag voor verzenden (shop.json > shipping.minimum) staat als {minimum} in de teksten over verzenden
-	if (site.shipping && site.shipping.minimum) vulMinimum(site, h.euro(site.shipping.minimum));
+	// en de vaste verzendkosten (shipping.tarieven, sinds 27-11-2026) als {brievenbus} en {pakket}
+	if (site.shipping && site.shipping.minimum) {
+		const tarieven = site.shipping.tarieven || {};
+		const bedragen = { minimum: h.euro(site.shipping.minimum) };
+		Object.keys(tarieven).forEach(function (k) { bedragen[k] = h.euro(tarieven[k].prijs); });
+		vulMinimum(site, bedragen);
+	}
 	const pillars = readJson('data/pillars.json');
 	const projects = readJson('data/projects.json');
 	const products = readJson('data/products.json');
@@ -759,7 +777,7 @@ async function build() {
 		.concat([contactPage(ctx, read('src/pages/contact.html'))])
 		.concat([shopPage(ctx)])
 		.concat((site.categoryPages || []).map(function (cat) { return categoryPage(cat, ctx); }))
-		.concat([checkoutPage(ctx), thanksPage(ctx), printServicePage(ctx, read('src/pages/3d-printservice.html')), privacyPage(ctx, read('src/pages/privacy.html')), termsPage(ctx, read('src/pages/voorwaarden.html')), herroepPage(ctx, read('src/pages/herroepen.html')), winactiePage(ctx, read('src/pages/winactie.html')), websitecheckPage(ctx, read('src/pages/websitecheck.html')), reviewPage(ctx), zakelijkPage(ctx), prototypePage(ctx), gebouwPage(ctx), ...handleidingPages(ctx), notFoundPage(ctx), newsletterPage(ctx), repliedPage(ctx)])
+		.concat([checkoutPage(ctx), thanksPage(ctx), printServicePage(ctx, read('src/pages/3d-printservice.html')), privacyPage(ctx, read('src/pages/privacy.html')), termsPage(ctx, read('src/pages/voorwaarden.html')), herroepPage(ctx, read('src/pages/herroepen.html')), ...(today <= WINACTIE_TOT ? [winactiePage(ctx, read('src/pages/winactie.html'))] : []), websitecheckPage(ctx, read('src/pages/websitecheck.html')), reviewPage(ctx), zakelijkPage(ctx), prototypePage(ctx), gebouwPage(ctx), websitePrijsPage(ctx), parkstadPage(ctx), ...handleidingPages(ctx), notFoundPage(ctx), newsletterPage(ctx), repliedPage(ctx)])
 		.concat(archivePages(ctx, read))
 		.concat(products.map(function (p) { return productPage(p, ctx); }));
 	// De leesbare sitemap: alle pagina's die in Google horen

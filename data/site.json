@@ -86,6 +86,9 @@
 	"_menu": "Uitklapmenu's in de header (layout.js): per onderdeel extra links (label, path, tekst, eventueel badge) en 'werk' = case-id's uit projects.json met een korte naam. Het overzicht van de pijler zelf en de webshopcategorieën (shop.json) komen er vanzelf bij.",
 	"menu": {
 		"branding": {
+			"links": [
+				{ "label": "Wat kost een logo of huisstijl?", "path": "design-branding.html#prijzen", "tekst": "Vier pakketten, van €450 tot €5.000" }
+			],
 			"werk": [
 				{ "id": "sanctus", "label": "Sanctus Fusion" },
 				{ "id": "dekentje", "label": "Dekentje.nl" }
@@ -93,7 +96,9 @@
 		},
 		"digitaal": {
 			"links": [
-				{ "label": "Websitecheck", "path": "websitecheck.html", "tekst": "Een korte video over je website, in gewone taal", "badge": "Gratis" }
+				{ "label": "Websitecheck", "path": "websitecheck.html", "tekst": "Een korte video over je website, in gewone taal", "badge": "Gratis" },
+				{ "label": "Website in Parkstad", "path": "website-laten-maken-parkstad.html", "tekst": "Voor ondernemers in Kerkrade, Heerlen en omgeving" },
+				{ "label": "Wat kost een website?", "path": "wat-kost-een-website.html", "tekst": "Prijzen en doorlooptijd op een rij" }
 			],
 			"werk": [
 				{ "id": "rolduc", "label": "Brouwerij Rolduc" },

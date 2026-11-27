@@ -19,6 +19,10 @@
 	},
 	"shipping": {
 		"minimum": 19.95,
+		"tarieven": {
+			"brievenbus": { "prijs": 6.95, "label": "Brievenbuspakje", "types": ["sleutelhanger"] },
+			"pakket": { "prijs": 7.95, "label": "Pakket" }
+		},
 		"note": "Exclusief verzendkosten. Verzenden kan bij een bestelling vanaf {minimum}, zelf ophalen in Kerkrade kan altijd"
 	},
 	"types": {
@@ -93,7 +97,7 @@
 	"delivery": {
 		"leadTime": "Binnen ongeveer 1 week klaar",
 		"leadTimeLong": "Elk product wordt speciaal voor jou geprint. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade.",
-		"shipping": "Vanaf {minimum} aan producten. De verzendkosten hangen af van het product; je hoort ze van mij voordat je betaalt.",
+		"shipping": "Vanaf {minimum} aan producten. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
 		"pickup": "Zelf ophalen in Kerkrade kan ook, dan betaal je geen verzendkosten."
 	},
 	"deadlines": [
@@ -186,7 +190,7 @@
 		},
 		{
 			"q": "Wat kost verzenden?",
-			"a": "Ik verzend vanaf {minimum} aan producten. De verzendkosten hangen af van wat je bestelt: een sleutelhanger past door de brievenbus, een vaas gaat goed verpakt in een doos. Je hoort ze van mij voordat je betaalt. Zelf ophalen in Kerkrade kan bij elk bedrag, en dan betaal je geen verzendkosten."
+			"a": "Ik verzend vanaf {minimum} aan producten. Past je bestelling door de brievenbus, zoals sleutelhangers, dan kost verzenden {brievenbus}. Gaat het als pakket, zoals een vaas of lamp, dan kost het {pakket}. Je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan bij elk bedrag, en dan betaal je geen verzendkosten."
 		},
 		{
 			"q": "Waar kan ik mijn bestelling ophalen?",
@@ -554,7 +558,7 @@
 				},
 				{
 					"q": "Kan ik het laten verzenden?",
-					"a": "Ja. De verzendkosten hangen af van het product en hoor je van mij voordat je betaalt. Zelf ophalen in Kerkrade kan ook."
+					"a": "Ja, bij een bestelling vanaf {minimum}. Een brievenbuspakje kost {brievenbus}, een pakket {pakket}; je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan ook."
 				},
 				{
 					"q": "Kan ik zelf een kleur of tekst kiezen?",

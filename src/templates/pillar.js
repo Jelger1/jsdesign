@@ -165,6 +165,25 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 		+ '\t</ol>\n'
 		+ '</section>\n';
 
+	// Wat het kost (pillars.json > pagina > prijzen): de pakketten als prijslijst, net als de dienstenlijst. Mensen zoeken
+	// "wat kost een huisstijl/website"; zonder bedragen bouwde Google's AI dat antwoord uit de pagina's van anderen.
+	const pr = pagina.prijzen;
+	const prijzen = !pr ? '' : '<section id="prijzen" class="section container pijler-prijzen" aria-labelledby="prijzen-titel">\n'
+		+ sectieKop(h.esc(pr.kop), 'prijzen-titel')
+		+ '\t<ol class="prijs-index">\n'
+		+ pr.pakketten.map(function (p) {
+			return '\t\t<li class="prijs-pakket"><div class="prijs-kop"><h3 class="prijs-naam">' + h.esc(p.naam) + '</h3>'
+				+ '<p class="prijs-bedrag">' + h.esc(p.bedrag) + '</p></div>'
+				+ '<div class="prijs-wat"><p class="prijs-tekst">' + h.esc(p.tekst) + '</p>'
+				+ (p.duur ? '<p class="prijs-duur">Doorlooptijd: ' + h.esc(p.duur) + '</p>' : '') + '</div></li>';
+		}).join('\n') + '\n'
+		+ '\t</ol>\n'
+		+ (pr.duurder ? '\t<div class="prijs-duurder">\n\t\t<h3>' + h.esc(pr.duurder.kop) + '</h3>\n\t\t<ul>\n'
+			+ pr.duurder.punten.map(function (t) { return '\t\t\t<li>' + h.esc(t) + '</li>'; }).join('\n') + '\n\t\t</ul>\n\t</div>\n' : '')
+		+ '\t<p class="trap-noot">' + h.esc(pr.noot)
+		+ (pr.link ? ' <a href="' + h.esc(pr.link.href) + '">' + h.esc(pr.link.tekst) + '</a>' : '') + '</p>\n'
+		+ '</section>\n';
+
 	// Een trap: elke stap staat een trede hoger dan de vorige, verbonden door een lijn onder 30°. De twee lege spans zijn
 	// de trede en de schuine lijn die zich bij het bouwen trekken (pijler.css > .trap, src/js/trap.js)
 	const aanpak = '<section id="aanpak" class="section container pijler-aanpak" aria-labelledby="aanpak-titel">\n'
@@ -230,11 +249,12 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 	// Tastbaar staan alle webshopsecties onder één onderdeel.
 	const onderdelen = [
 		{ id: 'kort', naam: 'In het kort' },
-		{ id: 'diensten', naam: 'Diensten' },
+		{ id: 'diensten', naam: 'Diensten' }
+	].concat(pr ? [{ id: 'prijzen', naam: 'Prijzen' }] : []).concat([
 		{ id: 'aanpak', naam: 'Werkwijze' },
 		{ id: 'werk', naam: 'Werk' },
 		{ id: 'kunde', naam: 'Uit de praktijk' }
-	].concat(shop ? [{ id: 'webshop', naam: 'Webshop' }] : []).concat([{ id: 'vragen', naam: 'Vragen' }]);
+	]).concat(shop ? [{ id: 'webshop', naam: 'Webshop' }] : []).concat([{ id: 'vragen', naam: 'Vragen' }]);
 	const wijzer = c.spoor(onderdelen.map(function (o) { return { href: '#' + o.id, naam: o.naam }; }), { nav: true }) + '\n';
 
 	// De diensten van de pijler als dienst van de studio, voor zoekmachines en AI-assistenten
@@ -251,7 +271,14 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 			name: (pillar.pagina && pillar.pagina.serviceType) || pillar.label,
 			itemListElement: pagina.diensten.map(function (d) {
 				return { '@type': 'Offer', itemOffered: { '@type': 'Service', name: d.naam, description: d.tekst } };
-			})
+			}).concat(pr ? pr.pakketten.map(function (p) {
+				// "€1.500 – €4.000" of "€4.000 – €10.000+" -> minPrice (en maxPrice als die er is), exclusief btw
+				const getallen = (p.bedrag.match(/[\d.]+/g) || []).map(function (s) { return Number(s.replace(/\./g, '')); });
+				const spec = { '@type': 'PriceSpecification', priceCurrency: 'EUR', valueAddedTaxIncluded: false };
+				if (getallen.length === 1) spec.price = getallen[0];
+				else { spec.minPrice = getallen[0]; if (!/\+$/.test(p.bedrag)) spec.maxPrice = getallen[1]; }
+				return { '@type': 'Offer', name: p.naam, description: p.tekst, priceSpecification: spec };
+			}) : [])
 		}
 	};
 
@@ -273,7 +300,7 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 			+ '<div class="pijler-inhoud" data-pillar="' + pillar.id + '">\n'
 			+ wijzer
 			+ '<div class="pijler" data-pillar="' + pillar.id + '">\n'
-			+ kort + diensten + aanpak + werk + kunde + (shop ? '<div class="pijler-winkel">\n' + shop.html + '\n</div>\n' : faq)
+			+ kort + diensten + prijzen + aanpak + werk + kunde + (shop ? '<div class="pijler-winkel">\n' + shop.html + '\n</div>\n' : faq)
 			+ '</div>\n'
 			+ '</div>\n'
 			+ cta
