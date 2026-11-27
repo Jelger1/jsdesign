@@ -136,6 +136,7 @@ function parkstadPage(ctx) {
 			return '\t\t<li><a href="portfolio/' + h.esc(p.id) + '.html"><strong>' + h.esc(p.title) + '</strong></a> (' + h.esc(w.plaats) + '): ' + h.esc(w.tekst) + '</li>';
 		}).join('\n') + '\n'
 		+ '\t</ul>\n'
+		+ '\t<p>Hoe staan de websites in Parkstad er eigenlijk voor? Ik heb ze gemeten: <a href="onderzoek-websites-parkstad.html">lees het onderzoek</a>.</p>\n'
 		+ '\t<h2>Wat het kost</h2>\n'
 		+ prijsLijst(pr)
 		+ '\t<p class="trap-noot">' + h.esc(pr.noot) + ' <a href="wat-kost-een-website.html">Wat kost een website laten maken? Alles op een rij</a></p>\n'

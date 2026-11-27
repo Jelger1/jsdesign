@@ -1,0 +1,16 @@
+{
+	"meetdatum": "2026-11-27",
+	"gemeenten": ["Beekdaelen", "Brunssum", "Heerlen", "Kerkrade", "Landgraaf", "Simpelveld", "Voerendaal"],
+	"lijst": { "totaal": 374, "diensten": 234, "horeca": 140 },
+	"werktNiet": { "totaal": 53, "geenVerbinding": 30, "foutcode": 9, "geenBedrijfssite": 14, "spam": 5 },
+	"geweigerd": 12,
+	"gemeten": { "totaal": 309, "diensten": 195, "horeca": 114 },
+	"rijen": [
+		{ "label": "Zonder geldige https", "diensten": 5, "horeca": 4, "totaal": 9 },
+		{ "label": "http:// stuurt niet door naar https", "diensten": 11, "horeca": 10, "totaal": 21 },
+		{ "label": "Zonder viewport-tag (niet ingericht voor een telefoon)", "diensten": 13, "horeca": 4, "totaal": 17 },
+		{ "label": "Menukaart als pdf gelinkt op de homepage", "diensten": null, "horeca": 15, "totaal": null }
+	],
+	"copyright": { "gevonden": 155, "oud": 27 },
+	"osmDekking": { "diensten": 58, "horeca": 48 }
+}

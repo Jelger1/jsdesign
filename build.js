@@ -16,6 +16,7 @@ const { pillarPage } = require('./src/templates/pillar');
 const { reviewPage, zakelijkPage } = require('./src/templates/winkel-extra');
 const { prototypePage, gebouwPage } = require('./src/templates/maatwerk');
 const { websitePrijsPage, parkstadPage } = require('./src/templates/digitaal-extra');
+const { onderzoekPage } = require('./src/templates/onderzoek');
 const { handleidingPages } = require('./src/templates/handleiding');
 const overPage = require('./src/templates/over');
 const portfolioPage = require('./src/templates/portfolio');
@@ -752,6 +753,8 @@ async function build() {
 	const ctx = {
 		site: site, brand: brand, shop: shop, pillars: pillars, projects: projects, products: products, reviews: reviews, images: images, byId: byId,
 		skills: skills,
+		// Onderzoek websites Parkstad (alleen totalen; ruwe data privé in search-work/onderzoek-parkstad)
+		onderzoek: fs.existsSync(path.join(ROOT, 'data/onderzoek-parkstad.json')) ? readJson('data/onderzoek-parkstad.json') : null,
 		handleidingen: handleidingen,
 		legacy: JSON.parse(read('data/legacy.json')),
 		version: version, year: new Date().getFullYear(), mode: MODE, base: BASE,
@@ -777,7 +780,7 @@ async function build() {
 		.concat([contactPage(ctx, read('src/pages/contact.html'))])
 		.concat([shopPage(ctx)])
 		.concat((site.categoryPages || []).map(function (cat) { return categoryPage(cat, ctx); }))
-		.concat([checkoutPage(ctx), thanksPage(ctx), printServicePage(ctx, read('src/pages/3d-printservice.html')), privacyPage(ctx, read('src/pages/privacy.html')), termsPage(ctx, read('src/pages/voorwaarden.html')), herroepPage(ctx, read('src/pages/herroepen.html')), ...(today <= WINACTIE_TOT ? [winactiePage(ctx, read('src/pages/winactie.html'))] : []), websitecheckPage(ctx, read('src/pages/websitecheck.html')), reviewPage(ctx), zakelijkPage(ctx), prototypePage(ctx), gebouwPage(ctx), websitePrijsPage(ctx), parkstadPage(ctx), ...handleidingPages(ctx), notFoundPage(ctx), newsletterPage(ctx), repliedPage(ctx)])
+		.concat([checkoutPage(ctx), thanksPage(ctx), printServicePage(ctx, read('src/pages/3d-printservice.html')), privacyPage(ctx, read('src/pages/privacy.html')), termsPage(ctx, read('src/pages/voorwaarden.html')), herroepPage(ctx, read('src/pages/herroepen.html')), ...(today <= WINACTIE_TOT ? [winactiePage(ctx, read('src/pages/winactie.html'))] : []), websitecheckPage(ctx, read('src/pages/websitecheck.html')), reviewPage(ctx), zakelijkPage(ctx), prototypePage(ctx), gebouwPage(ctx), websitePrijsPage(ctx), parkstadPage(ctx), ...[onderzoekPage(ctx)].filter(Boolean), ...handleidingPages(ctx), notFoundPage(ctx), newsletterPage(ctx), repliedPage(ctx)])
 		.concat(archivePages(ctx, read))
 		.concat(products.map(function (p) { return productPage(p, ctx); }));
 	// De leesbare sitemap: alle pagina's die in Google horen

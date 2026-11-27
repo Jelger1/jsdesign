@@ -187,10 +187,18 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 .pijler-prijzen .trap-noot{margin-top:var(--space-8)}
 .prijs-duurder ul{list-style:disc}
 .prijs-duurder li::marker{color:var(--pillar, var(--brand))}
+/* Onderzoekspagina (onderzoek-websites-parkstad.html): dezelfde rijen, met het cijfer groot boven de kop */
+.cijfer-getal{margin:0 0 0.15rem;font-family:var(--font-display);font-weight:800;font-size:clamp(2rem, 1.6rem + 1.6vw, 2.75rem);line-height:1;color:var(--pillar, var(--brand));font-variant-numeric:tabular-nums}
+.cijfer-index .prijs-kop{flex-direction:column;align-items:flex-start}
+.onderzoek-tabel caption{caption-side:top;text-align:left;padding:0.8rem 0.9rem;color:var(--fg-muted);font-size:var(--text-sm)}
+.onderzoek-tabel tbody th{width:34%}
 /* Op een tekstpagina (wat-kost-een-website.html, website-laten-maken-parkstad.html) zonder de lijstopmaak van .text-page ol */
 .text-page ol.prijs-index{padding-left:0;margin:0 0 var(--space-6);list-style:none}
 .text-page .prijs-index > li{margin:0}
 .text-page .prijs-index p{line-height:1.6}
+/* .text-page p maakt alle alinea's gedempt; het bedrag en het cijfer horen in de gewone tekstkleur en de pijlerkleur */
+.text-page .prijs-bedrag{color:var(--fg)}
+.text-page .cijfer-getal{color:var(--pillar, var(--brand));line-height:1}
 @media (min-width:900px){
 	.prijs-pakket{grid-template-columns:minmax(0, 5fr) minmax(0, 6fr);gap:var(--space-8);align-items:baseline;padding:var(--space-8) 0}
 	.prijs-kop{flex-direction:column;align-items:flex-start}
