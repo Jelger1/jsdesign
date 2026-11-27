@@ -12,6 +12,7 @@
 		"url": "https://www.brouwerij-rolduc.nl",
 		"urlLabel": "brouwerij-rolduc.nl",
 		"case": {
+			"seoTitel": "Brouwerij Rolduc: website en webshop",
 			"gemaakt": "2025-08-17",
 			"akkoord": true,
 			"jaar": "2025–2026",
@@ -168,6 +169,7 @@
 		"url": "https://de-wmc-story.nl/",
 		"urlLabel": "de-wmc-story.nl",
 		"case": {
+			"seoTitel": "Keuzeverhaal Klankstad: WMC Kerkrade 1951",
 			"gemaakt": "2026-04-11",
 			"akkoord": true,
 			"jaar": "2026",
@@ -310,6 +312,7 @@
 		"url": "",
 		"urlLabel": "",
 		"case": {
+			"seoTitel": "Sanctus Fusion: branding en visual design",
 			"gemaakt": "2025-02-20",
 			"akkoord": true,
 			"jaar": "2025–2026",
@@ -461,6 +464,7 @@
 			"alt": "De collectiepagina van de gecodeerde homepage van Dekentje.nl, met tekeningen van een plaid, sierkussens, een bedsprei en een picknickkleed, boven twee pagina's uit het brandboard: de letters en de kleuren"
 		},
 		"case": {
+			"seoTitel": "Dekentje.nl: huisstijl en homepage-ontwerp",
 			"gemaakt": "2026-09-03",
 			"akkoord": true,
 			"jaar": "2026",
@@ -582,6 +586,7 @@
 		"url": "",
 		"urlLabel": "",
 		"case": {
+			"seoTitel": "JelgerS3D: 3D-ontwerp, 3D-printen en webshop",
 			"gemaakt": "2025-05-28",
 			"akkoord": true,
 			"jaar": "2025–2026",
@@ -705,6 +710,7 @@
 		"urlLabel": "de story",
 		"team": true,
 		"case": {
+			"seoTitel": "Heerlen en de steenkool: interactief verhaal",
 			"gemaakt": "2026-01-08",
 			"akkoord": true,
 			"jaar": "2025–2026",
@@ -832,6 +838,7 @@
 		"urlLabel": "",
 		"team": true,
 		"case": {
+			"seoTitel": "Kunstroute Zuyderland: UI/UX tabletapp",
 			"gemaakt": "2026-06-01",
 			"akkoord": true,
 			"jaar": "2026",

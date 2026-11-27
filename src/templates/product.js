@@ -315,6 +315,19 @@ function productLd(product, ctx) {
 	};
 	if (product.material) data.material = product.material;
 
+	// Retourbeleid volgens de voorwaarden (art. 6): standaardproducten binnen 14 dagen na ontvangst per post terug, de
+	// kosten van het terugsturen zijn voor de koper; maatwerk met een eigen tekst (personalize) valt erbuiten.
+	const retour = product.personalize
+		? { '@type': 'MerchantReturnPolicy', applicableCountry: 'NL', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' }
+		: {
+			'@type': 'MerchantReturnPolicy',
+			applicableCountry: 'NL',
+			returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+			merchantReturnDays: 14,
+			returnMethod: 'https://schema.org/ReturnByMail',
+			returnFees: 'https://schema.org/ReturnShippingFees'
+		};
+
 	function offer(variant) {
 		return {
 			'@type': 'Offer',
@@ -326,6 +339,7 @@ function productLd(product, ctx) {
 			url: url,
 			// Zolang de introductieprijs loopt, weet Google tot wanneer deze prijs geldt
 			priceValidUntil: product.intro && product.intro.active ? product.intro.until : undefined,
+			hasMerchantReturnPolicy: retour,
 			seller: { '@type': 'Organization', name: site.name }
 		};
 	}

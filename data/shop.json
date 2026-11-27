@@ -19,7 +19,7 @@
 	},
 	"shipping": {
 		"minimum": 19.95,
-		"note": "Exclusief verzendkosten. Verzenden vanaf {minimum}, zelf ophalen in Kerkrade kan altijd"
+		"note": "Exclusief verzendkosten. Verzenden kan bij een bestelling vanaf {minimum}, zelf ophalen in Kerkrade kan altijd"
 	},
 	"types": {
 		"vaas": {
@@ -83,11 +83,11 @@
 	"usps": [
 		"Persoonlijk advies bij elk ontwerp",
 		"Speciaal voor jou geprint in Limburg",
-		"Verzenden vanaf {minimum} of ophalen in Kerkrade"
+		"Verzenden bij een bestelling vanaf {minimum} of ophalen in Kerkrade"
 	],
 	"productUsps": [
 		"Speciaal voor jou geprint, binnen ongeveer 1 week klaar",
-		"Verzenden vanaf {minimum} of zelf ophalen in Kerkrade",
+		"Verzenden bij een bestelling vanaf {minimum} of zelf ophalen in Kerkrade",
 		"Je betaalt pas na bevestiging"
 	],
 	"delivery": {
@@ -427,8 +427,8 @@
 			},
 			"heading": "Limburgse *sleutelhangers*",
 			"intro": "Deze sleutelhangers zijn 3D-geprint in Limburg en kosten €3,95 tot €4,95. Je kiest uit een punt pruimenvlaai, een poefel, het plaatsnaambord van Kirchroa of een bord met je eigen straatnaam.",
-			"seoTitle": "Limburgse sleutelhangers, 3D-geprint",
-			"seoDescription": "Limburgse sleutelhangers uit de 3D-printer: pruimenvlaai, poefel en het plaatsnaambord van Kirchroa. Ook met je eigen straatnaam. Vanaf €3,95.",
+			"seoTitle": "Sleutelhanger met naam of Limburgs icoon",
+			"seoDescription": "Een sleutelhanger met je naam of straatnaam, of een Limburgse: pruimenvlaai, poefel of het plaatsnaambord van Kirchroa. 3D-geprint, vanaf €3,95.",
 			"compare": false,
 			"sections": [
 				{
@@ -437,7 +437,7 @@
 						"**Vlaai** – een punt pruimenvlaai met deegraster.",
 						"**Poefel** – met poedersuiker en jamvulling, tot in detail nagemaakt.",
 						"**Kirchroa** – in de stijl van een plaatsnaambord. Een andere plaatsnaam kan ook.",
-						"**Straatnaam** – een blauw straatnaambord met jouw eigen tekst, tot 32 tekens."
+						"**Straatnaam** – een blauw straatnaambord met jouw eigen tekst, tot 32 tekens: je straatnaam, je naam of de naam van je vereniging."
 					]
 				},
 				{
@@ -448,7 +448,7 @@
 					]
 				},
 				{
-					"heading": "Zelf je straatnaambord ontwerpen",
+					"heading": "Een sleutelhanger met je naam of straatnaam",
 					"text": [
 						"Bij de Straatnaam Sleutelhanger typ je je eigen tekst en zie je het ontwerp meteen in 3D draaien op je scherm. De tekst wordt automatisch passend gemaakt, tot 32 tekens. Omdat zo'n bord speciaal voor jou wordt gemaakt, kun je hem niet retourneren; controleer de spelling dus goed voordat je bestelt."
 					]

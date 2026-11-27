@@ -371,7 +371,7 @@ function contactPage(ctx, template) {
 		name: 'contact',
 		section: 'contact',
 		schemaType: 'ContactPage',
-		title: 'Contact | ' + site.name,
+		title: 'Contact opnemen | ' + site.name + ' in Kerkrade',
 		description: 'Neem contact op met ' + site.name + ' in Kerkrade over branding, een website of een 3D-ontwerp.',
 		ogImage: ctx.images[site.defaultOgImage].og,
 		main: h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {

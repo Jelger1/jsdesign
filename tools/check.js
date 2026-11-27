@@ -19,8 +19,9 @@ const MODE = process.env.SITE_MODE === 'productie' ? 'productie' : 'preview';
 const BASE = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const SITE_URL = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site.json'), 'utf8')).url.replace(/\/+$/, '');
 const ORGANISATIE = SITE_URL + '/#organization';
-// Pagina's die ook in productie niet in Google horen: stappen van een bestelling, de link uit mails en de 404
-const ALTIJD_NOINDEX = ['afrekenen.html', 'bedankt.html', 'gereageerd.html', '404.html'];
+// Pagina's die ook in productie niet in Google horen: stappen van een bestelling, de link uit mails, het reviewformulier
+// (een formulier zonder zoekwaarde; klanten komen er via een link of QR-code) en de 404
+const ALTIJD_NOINDEX = ['afrekenen.html', 'bedankt.html', 'gereageerd.html', 'review.html', '404.html'];
 // Plus de archiefversies van de oude juridische teksten (src/pages/archief/): na te lezen, maar niet om in Google te vinden
 const ARCHIEF = /^archief\//;
 // Paginatypes (body data-page) die tot fase 3 bewust noindex zijn: tussenpagina's, de contactpagina en het portfolio.

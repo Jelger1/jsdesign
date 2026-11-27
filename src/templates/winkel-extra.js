@@ -48,6 +48,7 @@ function reviewPage(ctx) {
 		name: 'text',
 		title: 'Schrijf een review | ' + site.name,
 		label: 'Review schrijven', // in sitemap.html
+		noindex: true, // een formulier zonder zoekwaarde; klanten komen er via een link of de QR-code op het kaartje
 		description: 'Kocht je iets bij ' + site.name + ', of maakte ik een logo, huisstijl of website voor je? Vertel hoe het bevalt. Met je toestemming komt je review op de site.',
 		ogImage: ctx.images[site.defaultOgImage].og,
 		main: main
