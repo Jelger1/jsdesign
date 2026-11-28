@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-	controleer, spamSignaal, stilWeggooien, prijzen, ordernummer, mailEigenaar, mailKlant, ontcijferMail, MIN_DUUR_MS,
+	controleer, spamSignaal, telLinks, stilWeggooien, prijzen, ordernummer, mailEigenaar, mailKlant, ontcijferMail, MIN_DUUR_MS,
 	controleerBestanden, bestandsnaam, grootteTekst, typesTekst, mailNieuwsbrief, mailHerinnering, telling,
 	herkomstLijst, toegestaneHerkomst, maakKortingscode, normaliseerCode, codeGeldigTot, kortingFout, kortingOp, mailKortingscode,
 	CODE_TEKENS, GEEN_KORTING_OVER
@@ -162,6 +162,14 @@ test('spamSignaal: robots en linkspam', function () {
 	const order = bestelling({ bestelling: { levering: 'Ophalen', opmerkingen: 'https://a.nl https://b.nl https://c.nl', regels: [{ id: 'vaas', variant: 'm', aantal: 1 }] } });
 	assert.equal(spamSignaal(order, ok(order)), null, 'een bestelling wordt nooit als linkspam weggezet');
 
+	// Unieke websites tellen, de eigen sites niet (audit 28-11-2026)
+	assert.equal(telLinks('www.a.nl, https://a.nl/over en https://www.a.nl/contact.'), 1, 'dezelfde site telt één keer');
+	assert.equal(telLinks('Zie https://jelgersdesign.nl/contact.html en www.jelgersdesign.nl'), 0, 'de eigen site telt niet');
+	assert.equal(telLinks('https://A.nl:8080/x http://a.nl'), 1, 'hoofdletters en poort maken geen andere site');
+	assert.equal(links('Mijn site is www.bakkerij.nl, kijk ook naar https://www.bakkerij.nl/over en https://jelgersdesign.nl/websitecheck.html'), null, 'een websitecheck met eigen site en contactpagina is geen spam');
+	assert.equal(links('Zoals https://a.nl/1 https://a.nl/2 https://a.nl/3 https://b.nl'), null, 'vier links naar twee sites mag');
+	assert.equal(links('Zoals www.a.nl, www.b.nl en www.c.nl'), 'links', 'drie andere sites blijft mogelijk spam');
+
 	assert.equal(stilWeggooien('honeypot'), true);
 	assert.equal(stilWeggooien('te snel'), true);
 	assert.equal(stilWeggooien('links'), false);
@@ -259,6 +267,11 @@ test('mails: geen spam via de bevestiging aan de klant', function () {
 	assert.ok(!/spam\.example|goedkoop/.test(klant.html + klant.tekst + klant.onderwerp), 'links staan niet in de mail aan de klant');
 	assert.ok(klant.html.includes('Koop nu op [link] of [link]'));
 	assert.ok(mailEigenaar(data, { id: 'x', moment: MOMENT }, WINKEL).html.includes('https://spam.example/pillen'), 'Jelger ziet wel alles');
+	const gemarkeerd = mailEigenaar(data, { id: 'x', moment: MOMENT, mogelijkSpam: true }, WINKEL);
+	assert.ok(gemarkeerd.onderwerp.startsWith('Mogelijk spam: '), 'mogelijk spam staat in het onderwerp');
+	assert.ok(gemarkeerd.html.includes('kreeg de afzender geen bevestiging') && gemarkeerd.tekst.startsWith('MOGELIJK SPAM'), 'en in de mail zelf');
+	assert.ok(!gemarkeerd.html.includes(encodeURIComponent('Mogelijk spam')), 'de knop Beantwoorden houdt het gewone onderwerp');
+	assert.ok(!mailEigenaar(data, { id: 'x', moment: MOMENT }, WINKEL).onderwerp.includes('spam'), 'een gewoon bericht krijgt geen label');
 
 	const order = ok(bestelling({ naam: 'Jan', bestelling: { levering: 'Verzenden', adres: 'Kijk op www.spam.example', postcode: '1', plaats: 'x', regels: [{ id: 'hanger', variant: 'standaard', aantal: 1, tekst: 'https://spam.example' }] } }));
 	const extra = Object.assign({ id: 'JS3D-X', moment: MOMENT }, prijzen(order.regels, CATALOGUS));

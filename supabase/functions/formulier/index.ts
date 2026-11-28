@@ -577,7 +577,8 @@ Deno.serve(async (req) => {
 		return antwoord({ ok: true, id, totaal, korting, mail: klant }, 200, headers);
 	}
 
-	// Overige formulieren. Lijkt het op SEO-spam (veel links), dan wel opslaan maar niet mailen.
+	// Overige formulieren. Lijkt het op SEO-spam (veel links), dan opslaan als spam en alleen Jelger mailen, met
+	// "Mogelijk spam" erboven (zie spamSignaal in logica.js).
 	// Een bericht via het portfolio krijgt in de mails de naam en het adres van het portfolio.
 	const spam = spamSignaal(invoer, data);
 	const portfolio = data.site === 'portfolio';
@@ -594,7 +595,19 @@ Deno.serve(async (req) => {
 		console.error('Opslaan bericht mislukt', error);
 		return antwoord({ ok: false, fout: 'Je bericht kon niet worden opgeslagen. Probeer het opnieuw of mail me direct.' }, 500, headers);
 	}
-	if (spam) return antwoord({ ok: true, id: null }, 200, headers);
+	if (spam) {
+		// Geen bevestiging naar het opgegeven adres (dan kan niemand via dit formulier mail naar een ander laten sturen),
+		// geen nieuwsbriefaanvraag en geen herinnering. Antwoord zonder "mail": de site belooft dan geen bevestiging.
+		const extraSpam = {
+			id: rij.id, moment, dashboard, mogelijkSpam: true,
+			bestanden: await koppelBestanden(data.bestanden, data.soort, rij.id),
+			bewaarMaanden: w.uploads?.keepMonths ?? null,
+			gereageerdLink: null, nieuwsbriefLink: null
+		};
+		const eigenaar = await stuurMail(MAIL_EIGENAAR || w.winkel.email, data.email, mailEigenaar(data, extraSpam, merk), van);
+		await db.from('berichten').update({ mail_eigenaar: eigenaar }).eq('id', rij.id);
+		return antwoord({ ok: true, id: null }, 200, headers);
+	}
 
 	const extra = {
 		id: rij.id, moment, dashboard,

@@ -6,7 +6,9 @@
 // herroeping: de knop "Bestelling herroepen" op jelgersdesign.nl (art. 6:230oa BW, sinds juni 2026 verplicht voor webshops)
 export const SOORTEN = ['bestelling', 'contact', 'offerte', 'printservice', 'beschikbaarheid', 'nieuwsbrief', 'herroeping'];
 export const MIN_DUUR_MS = 2000;   // sneller dan dit kan een mens geen formulier invullen
-export const MAX_LINKS = 2;        // meer links in een bericht: vrijwel altijd SEO-spam
+export const MAX_LINKS = 2;        // meer verschillende websites in een bericht: vaak SEO-spam ("mogelijk spam", zie spamSignaal)
+// Links naar de eigen sites tellen niet mee: een vraag of websitecheck noemt vaak gewoon de contactpagina
+export const EIGEN_DOMEINEN = ['jelgersdesign.nl', 'jelgers3d.nl', 'jelgersieler.nl'];
 // Waar iemand zich voor de nieuwsbrief aanmeldde: onderaan een pagina, op de bedanktpagina, op de aanmeldpagina
 // (jelgers3d.nl/nieuwsbrief, om te delen op social media) of met het vinkje in een formulier
 export const BRONNEN = ['footer', 'bedankt', 'pagina', 'bestelling', 'contact', 'offerte', 'printservice'];
@@ -181,7 +183,10 @@ export function controleer(invoer, catalogus) {
 // Geeft de reden terug als het spam lijkt, anders null.
 //  - "honeypot" en "te snel": een robot. De afzender krijgt een nep-"verstuurd", er wordt niets opgeslagen.
 //    De website stuurt altijd de invultijd mee (duur); ontbreekt die, dan kwam het niet van de website.
-//  - "links": waarschijnlijk SEO-spam. Wordt opgeslagen met status spam (te controleren), maar zonder mails.
+//  - "links": mogelijk SEO-spam (meer dan MAX_LINKS verschillende websites). Wordt opgeslagen met status spam. Jelger
+//    krijgt wel een mail met "Mogelijk spam" erboven (audit 28-11-2026: een echte vraag met voorbeeldsites verdween
+//    eerder stil), maar het opgegeven adres krijgt geen bevestiging: anders kan iemand via dit formulier mail naar een
+//    ander laten sturen.
 //    Niet bij een herroeping: daarvoor moet altijd een ontvangstbevestiging uit (art. 6:230oa BW), ook als iemand de
 //    adressen van producten plakt; in de mail aan de klant zijn links toch niet klikbaar (zonderLinks).
 export function spamSignaal(invoer, data) {
@@ -189,10 +194,23 @@ export function spamSignaal(invoer, data) {
 	if (!invoer || typeof invoer.duur !== 'number' || !(invoer.duur >= MIN_DUUR_MS)) return 'te snel';
 	if (data && data.soort !== 'bestelling' && data.soort !== 'herroeping') {
 		const vrij = [data.bericht || ''].concat(Object.keys(data.velden || {}).map(function (k) { return data.velden[k]; })).join(' ');
-		const links = (vrij.match(/https?:\/\/|www\.|\[url/gi) || []).length;
-		if (links > MAX_LINKS) return 'links';
+		if (telLinks(vrij) > MAX_LINKS) return 'links';
 	}
 	return null;
+}
+
+// Het aantal verschillende websites in een tekst. https://a.nl/over, www.a.nl en https://www.a.nl tellen samen één
+// keer; de eigen sites (EIGEN_DOMEINEN) tellen niet. Elke [url=...] (forumcode, die gebruiken alleen spamrobots) telt
+// apart, bovenop de website erin.
+export function telLinks(tekst) {
+	const domeinen = new Set();
+	const zoek = /(?:https?:\/\/|\bwww\.)([^\s\/?#<>"'()\[\],;]+)/gi;
+	let m;
+	while ((m = zoek.exec(String(tekst || '')))) {
+		const domein = m[1].toLowerCase().replace(/:\d+$/, '').replace(/[.:]+$/, '').replace(/^www\./, '');
+		if (domein && EIGEN_DOMEINEN.indexOf(domein) < 0) domeinen.add(domein);
+	}
+	return domeinen.size + (String(tekst || '').match(/\[url/gi) || []).length;
 }
 
 export function stilWeggooien(reden) { return reden === 'honeypot' || reden === 'te snel'; }
@@ -626,6 +644,13 @@ export function mailEigenaar(data, extra, winkel) {
 			+ Object.keys(data.velden || {}).map(function (l) { return l + ': ' + data.velden[l]; }).join('\n')
 			+ (bestanden.length ? '\n\nBESTANDEN\n' + bestanden.map(function (b) { return b.naam + ' (' + grootteTekst(b.grootte) + '): ' + b.link; }).join('\n') : '')
 			+ '\n\nNaam: ' + (data.naam || '-') + '\nE-mail: ' + data.email;
+	}
+	// Veel links (spamSignaal "links"): toch naar Jelger, maar duidelijk gemarkeerd. De knop "Beantwoorden" houdt het
+	// gewone onderwerp, zodat de afzender geen "Mogelijk spam" te zien krijgt.
+	if (extra.mogelijkSpam) {
+		onderwerp = 'Mogelijk spam: ' + onderwerp;
+		inhoud = notitie('<strong>Mogelijk spam.</strong> Dit bericht noemt veel andere websites. Daarom staat het in Supabase als spam en kreeg de afzender geen bevestiging. Is het een echte vraag? Beantwoord hem dan gewoon.') + inhoud;
+		tekstversie = 'MOGELIJK SPAM: dit bericht noemt veel andere websites. De afzender kreeg geen bevestiging.\n\n' + tekstversie;
 	}
 	if (extra.gereageerdLink) tekstversie += '\n\nIk heb gereageerd: ' + extra.gereageerdLink;
 
