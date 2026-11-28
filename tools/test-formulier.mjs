@@ -220,7 +220,7 @@ test('mails bij een bestelling', function () {
 	assert.ok(jelger.html.includes('Straat 1, 6461 AA Kerkrade, Nederland'));
 	assert.ok(jelger.html.includes('Alles terugzien in Supabase'));
 	assert.ok(jelger.tekst.includes('2× Kami Vase (Medium) — €49,90'));
-	assert.ok(jelger.html.includes('href="mailto:anne@example.nl?subject=Je%20bestelling%20JS3D-TEST01%20bij%20JelgerS3D"'), 'knop om de klant te mailen');
+	assert.ok(jelger.html.includes('href="mailto:anne@example.nl?subject=Je%20aanvraag%20JS3D-TEST01%20bij%20JelgerS3D"'), 'knop om de klant te mailen');
 	assert.ok(jelger.html.includes('>Bel 06 12345678</a>'), 'knop om te bellen');
 	assert.ok(jelger.html.includes('href="https://jelgers3d.nl/gereageerd.html#b=JS3D-TEST01&amp;k=abc"') && jelger.html.includes('>Ik heb gereageerd</a>'), 'knop "Ik heb gereageerd"');
 	assert.ok(jelger.tekst.includes('Ik heb gereageerd: https://jelgers3d.nl/gereageerd.html#b=JS3D-TEST01&k=abc'));
@@ -234,7 +234,7 @@ test('mails bij een bestelling', function () {
 	assert.ok(jelger.html.includes('<img src="https://jelgers3d.nl/assets/mail/kami-vase-c-400.jpg" width="48" height="60" alt=""'));
 
 	const klant = mailKlant(data, extra, WINKEL);
-	assert.equal(klant.onderwerp, 'Je bestelling bij JelgerS3D is binnen (JS3D-TEST01)');
+	assert.equal(klant.onderwerp, 'Je aanvraag bij JelgerS3D is binnen (JS3D-TEST01)');
 	assert.ok(klant.html.includes('Hoi Anne-Marie,'));
 	assert.ok(klant.html.includes('ontvangstbevestiging'));
 	assert.ok(klant.html.includes('Exclusief verzendkosten'));
@@ -242,7 +242,7 @@ test('mails bij een bestelling', function () {
 	assert.ok(klant.html.includes('Wens: “Rood”'));
 	assert.ok(!klant.html.includes('in het rood'), 'opmerkingen alleen voor Jelger');
 	assert.ok(klant.html.includes('KvK 12345678'));
-	assert.ok(klant.html.includes('Bestelnummer JS3D-TEST01. Je betaalt nog niets'), 'voorbeeldregel in de inbox');
+	assert.ok(klant.html.includes('Aanvraagnummer JS3D-TEST01. Je betaalt nog niets'), 'voorbeeldregel in de inbox');
 	assert.ok(!klant.html.includes('>Instagram</a>') && klant.html.includes('3D-design met karakter · Handgemaakt in Limburg'), 'een bevestiging zonder Instagram-link (minder links, minder reclame)');
 	assert.ok(mailNieuwsbrief('https://x/nieuwsbrief.html#t=1', WINKEL).html.includes('>Instagram</a>'), 'de nieuwsbriefmail houdt de Instagram-link');
 	assert.ok(klant.tekst.startsWith('Hoi Anne-Marie,'));
@@ -565,18 +565,18 @@ test('kortingscodes: invoer bij een bestelling en de korting in de mails', funct
 });
 
 test('mailkoppen: kop als plaatje als de tekst in winkel.mailKoppen staat, anders tekst', function () {
-	const koppen = { 'Bedankt voor je bestelling!': { src: 'assets/mailkoppen/kop-bedankt-bestelling.png', w: 387, h: 43 }, 'Nieuwe bestelling': { src: 'assets/mailkoppen/kop-nieuwe-bestelling.png', w: 247, h: 43 } };
+	const koppen = { 'Bedankt voor je aanvraag!': { src: 'assets/mailkoppen/kop-bedankt-aanvraag.png', w: 387, h: 43 }, 'Nieuwe bestelling': { src: 'assets/mailkoppen/kop-nieuwe-bestelling.png', w: 247, h: 43 } };
 	const data = ok(bestelling());
 	const r = prijzen(data.regels, CATALOGUS);
 	const extra = { id: 'JS3D-TEST', regels: r.regels, totaal: r.totaal, moment: '2026-11-06T12:00:00Z', dashboard: 'https://x' };
 	const klant = mailKlant(data, extra, { ...WINKEL, mailKoppen: koppen }).html;
-	assert.match(klant, /<img src="https:\/\/jelgers3d\.nl\/assets\/mailkoppen\/kop-bedankt-bestelling\.png" width="387" height="43" alt="Bedankt voor je bestelling!"/);
-	assert.match(klant, /<h2[^>]*>Dit heb je besteld<\/h2>/, 'een kop zonder plaatje blijft tekst');
+	assert.match(klant, /<img src="https:\/\/jelgers3d\.nl\/assets\/mailkoppen\/kop-bedankt-aanvraag\.png" width="387" height="43" alt="Bedankt voor je aanvraag!"/);
+	assert.match(klant, /<h2[^>]*>Dit heb je aangevraagd<\/h2>/, 'een kop zonder plaatje blijft tekst');
 	const eigenaar = mailEigenaar(data, extra, { ...WINKEL, mailKoppen: koppen }).html;
 	assert.match(eigenaar, /alt="Nieuwe bestelling"/);
 	assert.match(eigenaar, /Bestelnummer JS3D-TEST/, 'het bestelnummer staat er als tekst onder');
 	assert.doesNotMatch(mailKlant(data, extra, WINKEL).html, /mailkoppen/, 'zonder lijst gewone tekst');
-	assert.match(mailKlant(data, extra, WINKEL).html, /<h1[^>]*>Bedankt voor je bestelling!<\/h1>/);
+	assert.match(mailKlant(data, extra, WINKEL).html, /<h1[^>]*>Bedankt voor je aanvraag!<\/h1>/);
 });
 
 test('mailkoppen: elke kop uit de lijst bestaat als plaatje en staat in winkel.json', { skip: !existsSync(new URL('../dist/js/winkel.json', import.meta.url)) && 'bouw eerst de site' }, function () {

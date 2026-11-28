@@ -601,7 +601,7 @@ export function mailEigenaar(data, extra, winkel) {
 		inhoud = hoofdkop('Nieuwe bestelling', winkel)
 			+ alinea(label('Bestelnummer ' + esc(extra.id)))
 			+ alinea(gedempt(esc(moment) + ' · ' + esc(data.naam) + ' · ' + (data.levering === 'Ophalen' ? 'ophalen' : 'verzenden')))
-			+ knoppen([['mailto:' + data.email + '?subject=' + encodeURIComponent('Je bestelling ' + extra.id + ' bij ' + winkel.naam), 'Mail ' + (voornaam(data.naam) || 'klant')],
+			+ knoppen([['mailto:' + data.email + '?subject=' + encodeURIComponent('Je aanvraag ' + extra.id + ' bij ' + winkel.naam), 'Mail ' + (voornaam(data.naam) || 'klant')],
 				['tel:' + data.telefoon.replace(/[^\d+]/g, ''), 'Bel ' + data.telefoon], gereageerd])
 			+ tussenkop('Besteld', winkel)
 			+ regelsHtml(extra.regels, extra.totaal, data.levering === 'Verzenden' ? 'Exclusief verzendkosten.' : 'Wordt opgehaald, geen verzendkosten.', winkel.url, extra.korting)
@@ -677,14 +677,14 @@ export function mailKlant(data, extra, winkel) {
 	if (data.soort === 'bestelling') {
 		// Let op de woorden: dit is een ONTVANGSTbevestiging. "De bevestiging" uit de algemene voorwaarden
 		// (met totaalprijs en levertijd, waarmee de overeenkomst ontstaat) stuurt Jelger zelf na het contact.
-		onderwerp = 'Je bestelling bij ' + winkel.naam + ' is binnen (' + extra.id + ')';
-		preheader = 'Bestelnummer ' + extra.id + '. Je betaalt nog niets: ik neem eerst persoonlijk contact met je op.';
+		onderwerp = 'Je aanvraag bij ' + winkel.naam + ' is binnen (' + extra.id + ')';
+		preheader = 'Aanvraagnummer ' + extra.id + '. Je betaalt nog niets: ik neem eerst persoonlijk contact met je op.';
 		const regels = extra.regels.map(function (r) { return Object.assign({}, r, { tekst: zonderLinks(r.tekst) }); });
 		const adres = zonderLinks(adresRegel(data));
-		inhoud = bovenkop('Bestelling ontvangen') + hoofdkop('Bedankt voor je bestelling!', winkel)
-			+ alinea(hoi + ' ik heb je bestelling goed ontvangen. Hieronder zie je wat je hebt besteld en hoe het verder gaat.')
-			+ alinea(label('Bestelnummer ' + esc(extra.id)))
-			+ tussenkop('Dit heb je besteld', winkel)
+		inhoud = bovenkop('Aanvraag ontvangen') + hoofdkop('Bedankt voor je aanvraag!', winkel)
+			+ alinea(hoi + ' ik heb je aanvraag goed ontvangen. Hieronder zie je wat je hebt aangevraagd en hoe het verder gaat.')
+			+ alinea(label('Aanvraagnummer ' + esc(extra.id)))
+			+ tussenkop('Dit heb je aangevraagd', winkel)
 			+ regelsHtml(regels, extra.totaal, data.levering === 'Verzenden' ? 'Exclusief verzendkosten. Die hoor je van mij voordat je betaalt.' : 'Je haalt het op in ' + winkel.ophaalplaats + ', dus zonder verzendkosten.', winkel.url, extra.korting)
 			+ (data.levering === 'Verzenden' ? alinea(gedempt('Bezorgadres: ' + esc(adres)), 'margin-top:10px;font-size:14px') : '')
 			+ tussenkop('Hoe gaat het nu verder?', winkel)
@@ -695,7 +695,7 @@ export function mailKlant(data, extra, winkel) {
 			])
 			+ notitie('<strong>Dit is een ontvangstbevestiging:</strong> je hoeft nu nog niets te betalen. Na ons contact krijg je van mij de definitieve bevestiging met de totaalprijs, inclusief eventuele verzendkosten, en de levertijd. Pas als jij die goedkeurt, is de bestelling definitief.')
 			+ nieuwsbrief + afsluiting;
-		tekstversie = (naam ? 'Hoi ' + naam + ',' : 'Hoi,') + '\n\nBedankt voor je bestelling! Je bestelnummer is ' + extra.id + '.\n\n' + regelsTekst(regels, extra.totaal, extra.korting)
+		tekstversie = (naam ? 'Hoi ' + naam + ',' : 'Hoi,') + '\n\nBedankt voor je aanvraag! Je aanvraagnummer is ' + extra.id + '.\n\n' + regelsTekst(regels, extra.totaal, extra.korting)
 			+ (data.levering === 'Verzenden' ? '\n(exclusief verzendkosten)\nBezorgadres: ' + adres : '\nJe haalt het op in ' + winkel.ophaalplaats + '.')
 			+ '\n\nHoe nu verder: ik neem persoonlijk contact met je op. Pas als alles klopt, betaal je en ga ik printen. ' + winkel.levertijd
 			+ '\n\nDit is een ontvangstbevestiging: je hoeft nu nog niets te betalen. Na ons contact krijg je de definitieve bevestiging met de totaalprijs en de levertijd.';
@@ -800,7 +800,7 @@ export function mailHerinnering(items, winkel, nu, dashboard) {
 		const vol = it.soort === 'bestelling' ? euro(it.totaal) + ' · ' + String(it.levering || '').toLowerCase() : String(it.tekst || '').replace(/\s+/g, ' ').trim();
 		const samenvatting = vol.length > 160 ? vol.slice(0, 157) + '…' : vol;
 		const wie = (it.naam || it.email) + ' · ' + dagen + (dagen === 1 ? ' dag' : ' dagen') + ' geleden' + (it.keer > 1 ? ' · tweede herinnering' : '');
-		const mailOnderwerp = it.soort === 'bestelling' ? 'Je bestelling ' + it.id + ' bij ' + winkel.naam : 'Je ' + TITELS[it.soort] + ' bij ' + (it.merk || winkel.naam);
+		const mailOnderwerp = it.soort === 'bestelling' ? 'Je aanvraag ' + it.id + ' bij ' + winkel.naam : 'Je ' + TITELS[it.soort] + ' bij ' + (it.merk || winkel.naam);
 		return { kop: kop, wie: wie, samenvatting: samenvatting, it: it, mailto: 'mailto:' + it.email + '?subject=' + encodeURIComponent(mailOnderwerp) };
 	});
 	const inhoud = bovenkop('Herinnering') + hoofdkop('Nog niet gereageerd', winkel)

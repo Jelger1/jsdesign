@@ -40,7 +40,8 @@ const KOPPEN = [
 	titel('als-eerste', 'Je hoort het als eerste', 'Je hoort het ' + HL('als eerste')),
 	titel('bevestig-aanmelding', 'Bevestig je aanmelding', 'Bevestig je ' + HL('aanmelding')),
 	titel('kortingscode', 'Je kortingscode', 'Je ' + HL('kortingscode')),
-	tussen('dit-heb-je-besteld', 'Dit heb je besteld'),
+	tussen('dit-heb-je-besteld', 'Dit heb je besteld'), // nog voor al verstuurde mails
+	tussen('dit-heb-je-aangevraagd', 'Dit heb je aangevraagd'),
 	tussen('hoe-verder', 'Hoe gaat het nu verder?'),
 	tussen('je-verklaring', 'Je verklaring'),
 	tussen('wat-je-stuurde', 'Wat je hebt gestuurd'),
