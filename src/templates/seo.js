@@ -70,7 +70,10 @@ function website(site) {
 		'@id': id.website,
 		url: site.url + '/',
 		name: site.name,
-		alternateName: (site.formerNames || []).concat(site.alternateNames || []),
+		// Alleen de huidige schrijfwijzen: Google kiest de sitenaam boven een zoekresultaat uit name en alternateName van
+		// WebSite. Met de oude merknamen erin toonde Google 'JelgerS3D' (28-11-2026). Die oude namen staan wel bij de
+		// organisatie hierboven, zodat zoeken op JelgerS3D nog steeds bij JelgersDesign uitkomt.
+		alternateName: site.alternateNames || [],
 		inLanguage: 'nl-NL',
 		publisher: { '@id': id.organization }
 	};
