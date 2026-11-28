@@ -4,7 +4,9 @@
 
 .breadcrumbs ol{display:flex;flex-wrap:wrap;gap:0.5rem;font-size:0.85rem;color:var(--fg-muted)}
 .breadcrumbs li + li::before{content:'/';margin-right:0.5rem;color:var(--border)}
-.breadcrumbs a{color:var(--fg-muted);text-decoration:none}
+/* Een groter tikvlak (was 37×17 px) zonder dat de regel hoger wordt: padding op een inline-link telt mee voor het
+   aantikken, niet voor de opmaak (audit 28-11-2026) */
+.breadcrumbs a{padding:0.75rem 0.35rem;margin:0 -0.35rem;color:var(--fg-muted);text-decoration:none}
 .breadcrumbs a:hover{color:var(--brand)}
 .breadcrumbs [aria-current]{color:var(--soft)}
 

@@ -365,6 +365,7 @@ function newsletterPage(ctx) {
 function contactPage(ctx, template) {
 	const site = ctx.site;
 	const socials = site.socials || {};
+	const crumbs = [{ label: 'Home', url: './', path: '' }, { label: 'Contact', path: 'contact.html' }];
 	return {
 		path: 'contact.html',
 		root: '',
@@ -374,7 +375,9 @@ function contactPage(ctx, template) {
 		title: 'Contact opnemen | ' + site.name + ' in Kerkrade',
 		description: 'Neem contact op met ' + site.name + ' in Kerkrade over branding, een website of een 3D-ontwerp.',
 		ogImage: ctx.images[site.defaultOgImage].og,
+		jsonLd: [c.breadcrumbsLd(crumbs, site)],
 		main: h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
+			kruimels: c.breadcrumbs(crumbs),
 			// Het portret van Over naast "je krijgt antwoord van mij persoonlijk"
 			portret: h.img(ctx.images, site.homeImages.about.file, { alt: site.homeImages.about.alt, sizes: '72px', className: 'contact-portret' }),
 			nieuwsbriefCheckbox: h.nieuwsbriefCheckbox('cf-nieuwsbrief'),
@@ -398,6 +401,9 @@ function websitecheckPage(ctx, template) {
 		{ q: 'Laat je mijn website zien in je posts of video\'s?', a: 'Nee. De video is alleen voor jou. Ik laat je website nooit zonder jouw toestemming zien en noem je bedrijf niet.' },
 		{ q: 'Wat doe je met mijn gegevens?', a: 'Ik gebruik je naam, e-mailadres en webadres alleen voor deze check en om je de video te sturen. Meer staat in de <a href="privacy.html">privacyverklaring</a>.' }
 	];
+	// Onder Digitaal, net als de andere websitepagina's (digitaal-extra.js)
+	const digitaal = ctx.pillars.find(function (p) { return p.id === 'digitaal'; });
+	const crumbs = [{ label: 'Home', url: './', path: '' }, { label: digitaal.label, url: digitaal.path, path: digitaal.path }, { label: 'Websitecheck', path: 'websitecheck.html' }];
 	return {
 		path: 'websitecheck.html',
 		root: '',
@@ -407,7 +413,9 @@ function websitecheckPage(ctx, template) {
 		title: 'Gratis websitecheck | ' + site.name,
 		description: 'Gratis websitecheck van ' + site.name + ' in Kerkrade: een korte video in gewone taal over je website op een telefoon, de snelheid en Google.',
 		ogImage: ctx.images[site.defaultOgImage].og,
+		jsonLd: [c.breadcrumbsLd(crumbs, site)],
 		main: h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
+			kruimels: c.breadcrumbs(crumbs),
 			portret: h.img(ctx.images, site.homeImages.about.file, { alt: site.homeImages.about.alt, sizes: '72px', className: 'contact-portret' }),
 			nieuwsbriefCheckbox: h.nieuwsbriefCheckbox('wc-nieuwsbrief'),
 			privacyCheckbox: h.privacyCheckbox(site, '', 'wc-privacy', false),

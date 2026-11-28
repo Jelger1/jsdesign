@@ -32,9 +32,9 @@ function errorElement(input) {
 		el.id = input.id + '-error';
 		el.hidden = true;
 		input.setAttribute('aria-describedby', el.id);
-		// Onder het veld; staat het veld in een omhulsel met icoon (.input-wrap), dan onder dat omhulsel
+		// Onder het veld; bij het akkoordvinkje onderaan dat blok
 		const consent = input.closest('.form-consent');
-		(consent || input.closest('.input-wrap') || input).insertAdjacentElement(consent ? 'beforeend' : 'afterend', el);
+		(consent || input).insertAdjacentElement(consent ? 'beforeend' : 'afterend', el);
 	}
 	return el;
 }

@@ -81,6 +81,25 @@ export function remove(key) {
 	setQty(key, 0);
 }
 
+// Een regel weghalen en onthouden waar hij stond, zodat "Ongedaan maken" (cart-ui.js) hem op dezelfde plek terugzet
+export function take(key) {
+	const index = items.findIndex(function (item) { return keyOf(item) === key; });
+	if (index < 0) return null;
+	const weg = items.splice(index, 1)[0];
+	save();
+	return { item: { id: weg.id, variant: weg.variant, qty: weg.qty, text: weg.text }, index: index };
+}
+
+// Geeft de sleutel van de teruggezette regel, of null. Ligt hetzelfde product er intussen weer in, dan telt hij op.
+export function putBack(snapshot) {
+	if (!snapshot || !isValid(snapshot.item)) return null;
+	const existing = findByKey(keyOf(snapshot.item));
+	if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + snapshot.item.qty);
+	else items.splice(Math.min(snapshot.index, items.length), 0, snapshot.item);
+	save();
+	return keyOf(snapshot.item);
+}
+
 export function clear() {
 	items = [];
 	save();

@@ -270,11 +270,20 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 	.nb-melding.is-open{animation:melding-in 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards}
 	.nb-melding.is-weg{animation:melding-uit 0.24s cubic-bezier(0.4, 0, 1, 1) forwards}
 }
-/* Telefoon: over de hele breedte, boven de ronde chatknop */
+/* Telefoon: over de hele breedte, boven de ronde chatknop, en compact (audit 28-11-2026: de volle kaart bedekte de
+   helft tot twee derde van het scherm). Op de telefoon vallen de uitleg en de voetregel weg: de kop zegt wat je krijgt,
+   het portret zegt van wie, en het kruisje doet hetzelfde als "Nu niet". Veld en knop staan naast elkaar. */
 @media (max-width:599px){
-	.nb-melding{left:0.75rem;right:0.75rem;width:auto;bottom:calc(1rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)) + 78px);padding:1.05rem 1.1rem 0.75rem;box-shadow:6px 6px 0 0 var(--raspberry)}
-	.nb-melding-kop{font-size:1.3rem}
-	.nb-melding-tekst{font-size:0.92rem}
+	.nb-melding{left:0.75rem;right:0.75rem;width:auto;bottom:calc(0.75rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)) + 78px);padding:0.8rem 0.9rem 0.7rem;border-radius:14px;box-shadow:5px 5px 0 0 var(--raspberry)}
+	.nb-melding-sluit{top:0.3rem;right:0.3rem;width:44px;height:44px}
+	.nb-melding-van{gap:0.6rem;margin:0 2.6rem 0.5rem 0;font-size:0.85rem}
+	.nb-melding-foto{width:36px;height:36px}
+	.nb-melding-kop{margin:0 0 0.6rem;font-size:1.15rem}
+	.nb-melding-tekst,.nb-melding-voet{display:none}
+	.nb-melding .newsletter-row{flex-direction:row}
+	.nb-melding .newsletter-row input{padding:0.6rem 0.9rem;font-size:1rem}
+	.nb-melding .newsletter-row .btn{width:auto;padding:0.6rem 0.95rem}
+	.nb-melding .newsletter-note{margin-top:0.4rem;font-size:0.75rem;line-height:1.4}
 }
 @media print{.nb-melding{display:none !important}}
 
@@ -283,6 +292,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .maatwerk-page .maatwerk-voorbeelden{grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:1rem}
 .text-page.maatwerk-page .product-card .product-title a:not(.btn):not(.chip-link){color:var(--soft);text-decoration:none}
 .maatwerk-page .faq{margin:1rem 0 2rem}
+/* Contact en websitecheck (audit 28-11-2026): het kruimelpad boven de kop, zoals op de andere pagina's */
+.contact-page > .breadcrumbs ol{margin:0 0 1.25rem}
 /* Het kruimelpad is een <ol>; de tekstpagina's nummeren lijsten, hier niet */
 .text-page .breadcrumbs ol{list-style:none;padding-left:0}
 .text-page .breadcrumbs li{margin:0}

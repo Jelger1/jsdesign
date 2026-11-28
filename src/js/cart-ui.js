@@ -22,6 +22,15 @@ const VERZEND_MINIMUM = Number((document.getElementById('cart-sidebar') || {}).d
 const ADDON_MAX = 15;
 
 let highlightKey = null;
+let laatstWeg = null; // de regel die het kruisje net weghaalde (cart.take), tot "Ongedaan maken" of tot de wagen dichtgaat
+
+// De melding bovenin de wagen (#cart-added) toont na het kruisje wat er weg is, met één knop om het terug te zetten
+function toonOngedaan(weg, naam) {
+	laatstWeg = weg;
+	addedEl.classList.add('is-weg');
+	addedEl.innerHTML = '<span>' + esc(naam) + ' is verwijderd.</span> <button type="button" class="cart-ongedaan" data-ongedaan>Ongedaan maken</button>';
+	addedEl.hidden = false;
+}
 
 function render() {
 	const lines = cart.getLines();
@@ -149,6 +158,8 @@ export function openCart() {
 			overlay.setAttribute('aria-hidden', 'true');
 			toggle.setAttribute('aria-expanded', 'false');
 			addedEl.hidden = true;
+			addedEl.classList.remove('is-weg');
+			laatstWeg = null;
 			highlightKey = null;
 		}
 	});
@@ -167,6 +178,8 @@ export function addAndShow(id, variantId, source, text) {
 	highlightKey = key;
 	const added = cart.getLines().find(function (line) { return line.key === key; });
 	track('add_to_cart', { source: source || 'product', ecommerce: { currency: 'EUR', value: added.price, items: [{ item_id: id, item_name: added.name, item_variant: added.label || undefined, price: added.price, quantity: 1 }] } });
+	laatstWeg = null;
+	addedEl.classList.remove('is-weg');
 	addedEl.textContent = '✓ ' + added.fullName + ' is toegevoegd';
 	addedEl.hidden = false;
 	openCart();
@@ -200,9 +213,26 @@ export function initCartUi() {
 			const again = Array.from(itemsEl.querySelectorAll('.cart-item')).find(function (el) { return el.dataset.key === key; });
 			((again && again.querySelector('[data-qty="' + qtyBtn.dataset.qty + '"]')) || document.getElementById('cart-close')).focus();
 		} else if (event.target.closest('[data-remove]')) {
-			cart.remove(key);
+			const line = cart.getLines().find(function (l) { return l.key === key; });
+			highlightKey = null; // de groene rand van "net toegevoegd" hoort niet meer bij deze melding
+			const weg = cart.take(key);
+			if (weg && line) toonOngedaan(weg, line.fullName);
 			document.getElementById('cart-close').focus();
 		}
+	});
+
+	// "Ongedaan maken" na het kruisje (audit 28-11-2026: het kruisje haalde een regel meteen en voorgoed weg)
+	addedEl.addEventListener('click', function (event) {
+		if (!event.target.closest('[data-ongedaan]') || !laatstWeg) return;
+		const terug = cart.putBack(laatstWeg);
+		laatstWeg = null;
+		addedEl.hidden = true;
+		addedEl.classList.remove('is-weg');
+		if (!terug) return;
+		highlightKey = terug;
+		render();
+		const regel = Array.from(itemsEl.querySelectorAll('.cart-item')).find(function (el) { return el.dataset.key === terug; });
+		((regel && regel.querySelector('[data-remove]')) || document.getElementById('cart-close')).focus();
 	});
 
 	// "In winkelwagen"-knoppen op productkaarten (overal op de site)
