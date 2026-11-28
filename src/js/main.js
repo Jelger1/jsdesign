@@ -59,7 +59,7 @@ if (page === 'home') { initAnker(); initHeld(); } // oude #ankers doorsturen, da
 if (page === 'pillar') initTegel(); // "Je bent hier" op een smal scherm: de aankomst als de tegel in beeld komt
 if (page === 'pillar' || page === 'case') initWijzer(); // de voortgangslijn
 initOnthul(); // sectiekoppen en beelden onder de vouw: woord voor woord scherp en laag voor laag geprint; na de winkel en de rails
-initVoorbeeld(); // het beeld naast de muis bij de bewijsregels (Uit de praktijk); alleen met een muis
+initVoorbeeld(); // het beeld naast de muis bij de bewijsregels (Wat ik kan, en waar je het ziet); alleen met een muis
 initKijk(); // het kijklabel bij de muis boven projectbeelden en productfoto's; na de winkel en de rails, die de kaarten neerzetten
 initChat(); // Jelly-bot rechtsonder, op elke pagina behalve afrekenen
 initMeten(); // klikken naar het contactformulier (de rest meten de onderdelen zelf, zie docs/meten.md)

@@ -76,13 +76,15 @@
 @media (orientation:landscape) and (max-height:500px){
 	.chat{--chat-onder:calc(1rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)))}
 }
-/* Telefoon: een ronde knop met alleen de avatar, het venster over het hele scherm (boven de cookiemelding) */
+.chat-knop-kort{display:none}
+/* Telefoon: een compacte knop met de avatar en een kort label (audit 28-11-2026: alleen een gezicht zei niet wat het is), het venster over het hele scherm (boven de cookiemelding) */
 @media (max-width:600px){
 	/* De cookiemelding ligt over de koopbalk heen: de hoogste van de twee telt */
 	.chat{--chat-onder:calc(1rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)))}
-	.chat-knop{justify-content:center;width:58px;height:58px;padding:0}
+	.chat-knop{height:52px;padding:0 1rem 0 4px;gap:0.5rem}
+	.chat-knop-kort{display:inline;font-size:0.9rem}
 	.chat-knop-tekst{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap}
-	.chat-knop img{width:48px;height:48px}
+	.chat-knop img{width:44px;height:44px}
 	.chat-knop[aria-expanded="true"]{display:none}
 	.chat:has(.chat-venster:not([hidden])){z-index:var(--z-modal)}
 	.chat-venster{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom, 0px);animation-name:chat-in-telefoon}

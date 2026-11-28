@@ -1,4 +1,4 @@
-// Uit de praktijk (skills.js > bewijsLijst): wijs je met de muis een bewijs aan, dan staat naast de muis een klein beeld
+// Wat ik kan, en waar je het ziet (skills.js > bewijsLijst): wijs je met de muis een bewijs aan, dan staat naast de muis een klein beeld
 // uit het hoofdstuk waar het bewijs staat, geprint met dezelfde scan als de beelden (brand.css, onthul.js). Het beeld
 // staat rechtsboven de muis, zodat de regel die je leest vrij blijft, en volgt de muis rustig, zonder na te veren. Past
 // het rechts niet meer, dan staat het links van de muis. Alleen met een muis en als beweging mag; op een telefoon, met

@@ -521,3 +521,7 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 [data-pillar="digitaal"] .pijler-prijs::before{background:var(--pillar-digitaal)}
 [data-pillar="tastbaar"] .pijler-prijs::before{background:var(--sage)}
 .pijler-prijs + .pijler-knoppen{margin-top:var(--space-6)}
+
+/* De kop van de veelgestelde vragen staat links boven de vragen, op dezelfde breedte als de kolom (home.css > .faq),
+   zoals op de categoriepagina's (audit 28-11-2026) */
+.pijler-faq > .section-head{max-width:820px;margin-left:auto;margin-right:auto}

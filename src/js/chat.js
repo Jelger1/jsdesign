@@ -89,6 +89,8 @@ export function initChat() {
 		+ '<button type="button" class="chat-knop" aria-expanded="false" aria-controls="chat-venster">'
 		+ '<img src="' + esc(avatar) + '" alt="" width="42" height="42" decoding="async" loading="lazy">'
 		+ '<span class="chat-knop-tekst">Vraag het Jelly-bot</span>'
+		// Op de telefoon een kort zichtbaar label naast het gezicht (chat.css); de schermlezer leest de tekst hierboven
+		+ '<span class="chat-knop-kort" aria-hidden="true">Vragen?</span>'
 		+ '</button>';
 	document.body.appendChild(chat);
 

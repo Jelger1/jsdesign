@@ -211,7 +211,7 @@ function shopPage(ctx) {
 		+ '\t\t\t<p class="shop-count" role="status"><strong data-count>' + products.length + '</strong> <span data-count-label>producten</span></p>\n'
 		+ '\t\t\t<label class="shop-sort">Sorteer op\n'
 		+ '\t\t\t\t<select data-sort>\n'
-		+ '\t\t\t\t\t<option value="">Aanbevolen</option>\n'
+		+ '\t\t\t\t\t<option value="">Standaard</option>\n'
 		+ '\t\t\t\t\t<option value="prijs-oplopend">Prijs: laag naar hoog</option>\n'
 		+ '\t\t\t\t\t<option value="prijs-aflopend">Prijs: hoog naar laag</option>\n'
 		+ '\t\t\t\t\t<option value="naam">Naam A-Z</option>\n'

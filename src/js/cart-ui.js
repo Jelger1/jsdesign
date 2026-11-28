@@ -1,4 +1,4 @@
-// De winkelwagen-zijbalk: tonen, aantallen aanpassen, feedback na toevoegen en suggesties ("Maak het compleet").
+// De winkelwagen-zijbalk: tonen, aantallen aanpassen, feedback na toevoegen en suggesties ("Kleine extra's die erbij passen").
 import * as cart from './cart.js';
 import catalog from './catalog.js';
 import { openDialog, closeDialog } from './dialog.js';

@@ -10,7 +10,10 @@
 .chip-link:hover{border-color:var(--brand);color:var(--brand)}
 
 /* Tekstpagina's */
-.text-page{max-width:760px;padding-top:2.5rem;padding-bottom:4rem}
+/* Dezelfde linkerrand als de andere sjablonen (audit 28-11-2026: de inhoud sprong van 112 naar 372 px op 1440): de
+   pagina is zo breed als de rest, de kolom blijft even smal als voorheen (760 px min de zijmarges) */
+.text-page{max-width:var(--max-width);padding-top:2.5rem;padding-bottom:4rem}
+.text-page > *{max-width:43.5rem}
 .text-page h1{font-size:var(--kop-s);letter-spacing:-0.01em;margin:0 0 1.25rem 0;color:var(--soft)}
 .text-page h2{font-size:1.3rem;margin:2.5rem 0 0.75rem 0}
 .text-page p,.text-page li{color:var(--fg-muted);line-height:1.75}

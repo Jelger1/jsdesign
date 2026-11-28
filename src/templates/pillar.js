@@ -212,12 +212,13 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 	// Wat ik kan: geen opsomming (Diensten en Werkwijze zeggen het al), maar bewijs uit dit vak, elk met een link naar het
 	// hoofdstuk of product waar het staat (skills.json > bewijsPijler); de laatste rij gaat naar alles op Over
 	const kunde = '<section id="kunde" class="section container pijler-kunde bewijs-sectie" aria-labelledby="kunde-titel">\n'
-		+ sectieKop('Uit de praktijk', 'kunde-titel')
+		+ sectieKop('Wat ik kan, en waar je het ziet', 'kunde-titel')
 		+ skills.bewijsLijst(ctx.skills.bewijsPijler[pillar.id].map(function (id) { return { id: id, pijler: pillar.id }; }), ctx, { open: 'Alles wat ik kan' }) + '\n'
 		+ '</section>\n';
 
 	const faq = '<section id="vragen" class="section container pijler-faq" aria-labelledby="faq-titel">\n'
-		+ '\t<header class="section-head section-head-center">\n\t\t<h2 id="faq-titel">Veelgestelde vragen</h2>\n\t</header>\n'
+		// De kop links boven de vragen, zoals op de categoriepagina's (audit 28-11-2026: alleen deze kop stond gecentreerd)
+		+ '\t<header class="section-head">\n\t\t<h2 id="faq-titel">Veelgestelde vragen</h2>\n\t</header>\n'
 		+ '\t<div class="faq">\n'
 		+ pagina.faq.map(function (item) {
 			return '\t\t' + c.vraag(item.q, h.esc(item.a));
@@ -225,10 +226,12 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 		+ '\t</div>\n'
 		+ '</section>\n';
 
+	// De kop boven de contactband: een vraag over wat deze pijler maakt (audit 28-11-2026, was "Iets in gedachten?")
+	const CTA_KOP = { branding: 'Een logo of huisstijl nodig?', digitaal: 'Een website laten maken?', tastbaar: 'Iets laten ontwerpen of printen?' };
 	const cta = '<section class="section container pijler-cta" aria-labelledby="cta-titel">\n'
 		+ '\t<div class="cta-band" data-surface="' + pillar.id + '">\n'
 		+ '\t\t<div class="cta-band-tekst">\n'
-		+ '\t\t\t<h2 id="cta-titel">Iets in gedachten?</h2>\n'
+		+ '\t\t\t<h2 id="cta-titel">' + h.esc(CTA_KOP[pillar.id] || 'Wat wil je laten maken?') + '</h2>\n'
 		+ '\t\t\t<p>Vertel kort wat je zoekt. Je krijgt antwoord van mij persoonlijk, meestal binnen 3 tot 4 werkdagen.</p>\n'
 		+ '\t\t</div>\n'
 		+ '\t\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=' + pillar.id + '">Bespreek je project</a> <span class="cta-band-mail">of mail naar ' + h.mailLink(site.email, '') + '</span></p>\n'
@@ -253,7 +256,7 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 	].concat(pr ? [{ id: 'prijzen', naam: 'Prijzen' }] : []).concat([
 		{ id: 'aanpak', naam: 'Werkwijze' },
 		{ id: 'werk', naam: 'Werk' },
-		{ id: 'kunde', naam: 'Uit de praktijk' }
+		{ id: 'kunde', naam: 'Kunde' }
 	]).concat(shop ? [{ id: 'webshop', naam: 'Webshop' }] : []).concat([{ id: 'vragen', naam: 'Vragen' }]);
 	const wijzer = c.spoor(onderdelen.map(function (o) { return { href: '#' + o.id, naam: o.naam }; }), { nav: true }) + '\n';
 
