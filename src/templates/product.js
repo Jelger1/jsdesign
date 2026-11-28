@@ -373,11 +373,15 @@ function productPage(product, ctx) {
 	const first = product.images[0];
 	const firstEntry = ctx.images[first.file];
 
+	// Kruimelpad met de categorie van het product (keuze eigenaar, 27-11-2026): de categoriepagina die op het type van
+	// het product filtert, anders die op de collectie (shop.json > categoryPages)
+	const categorie = (site.categoryPages || []).find(function (cat) { return cat.filter && cat.filter.type === product.type; })
+		|| (site.categoryPages || []).find(function (cat) { return cat.filter && cat.filter.collection === product.collection; });
 	const crumbs = [
 		{ label: 'Home', path: '', url: root },
-		{ label: 'Webshop', path: 'webshop.html', url: root + 'webshop.html' },
-		{ label: product.name, path: h.productUrl(product) }
-	];
+		{ label: 'Webshop', path: 'webshop.html', url: root + 'webshop.html' }
+	].concat(categorie ? [{ label: categorie.label, path: categorie.slug + '.html', url: root + categorie.slug + '.html' }] : [])
+		.concat([{ label: product.name, path: h.productUrl(product) }]);
 
 	const specs = product.specs.slice();
 	if (product.material) specs.unshift({ label: 'Materiaal', value: product.material });

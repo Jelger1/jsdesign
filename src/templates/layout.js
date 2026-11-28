@@ -40,6 +40,13 @@ function uitklapmenus(page, ctx, pijlerHier) {
 		return '<div class="' + klasse + '-werk"><p class="' + klasse + '-kop" id="' + klasse + '-werk-' + k + '">Werk</p>'
 			+ '<ul aria-labelledby="' + klasse + '-werk-' + k + '">' + items.join('') + '</ul></div>';
 	};
+	// Mobiel menu: de categorieën van de webshop als korte rij onder Portfolio · Webshop · Over (keuze eigenaar,
+	// 27-11-2026; het desktoppaneel had ze al, het mobiele menu niet)
+	uit.menuWinkel = (site.categoryPages || []).length
+		? '<div class="menu-winkel"><p class="menu-winkel-kop" id="menu-winkel-kop">In de webshop</p><ul class="menu-winkel-links" aria-labelledby="menu-winkel-kop">'
+			+ site.categoryPages.map(function (c) { const pad = c.slug + '.html'; return '<li><a href="' + href(pad) + '"' + hier(pad) + '>' + h.esc(c.label) + '</a></li>'; }).join('')
+			+ '</ul></div>'
+		: '';
 	['branding', 'digitaal', 'tastbaar', 'webshop'].forEach(function (k) {
 		const m = menu[k];
 		if (!m) { uit['pijl:' + k] = uit['sub:' + k] = uit['msub:' + k] = ''; return; }
@@ -165,6 +172,15 @@ function layout(page, ctx) {
 	Object.assign(headerValues, uitklapmenus(page, ctx, pillar));
 	let header = h.fill(ctx.partials.header, headerValues);
 	if (page.name === 'home') header = header.replace(/href="\.\/#/g, 'href="#');
+	// Afrekenen: een rustige header zonder menu (keuze eigenaar, 27-11-2026). Logo, hulp en het mandje blijven; "Verder
+	// winkelen" staat al boven het formulier. De footer met voorwaarden, privacy en herroepen blijft gewoon staan.
+	if (page.name === 'checkout') {
+		const merk = (header.match(/<a class="brand"[\s\S]*?<\/a>/) || [''])[0];
+		const mand = (header.match(/<button id="cart-toggle"[\s\S]*?<\/button>/) || [''])[0];
+		header = '<a class="skip-link" href="#main">Direct naar de inhoud</a>\n<header class="site-header site-header--kaal">\n\t<div class="header-inner">\n\t\t'
+			+ merk + '\n\t\t<p class="kaal-hulp"><span class="kaal-hulp-vraag">Vragen over je bestelling? </span><a href="' + root + 'contact.html">Neem contact op</a></p>\n\t\t'
+			+ mand + '\n\t</div>\n</header>';
+	}
 
 	const footer = h.fill(ctx.partials.footer, {
 		root: root,

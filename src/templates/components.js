@@ -29,6 +29,19 @@ function cardAction(product, root) {
 	return '<a class="btn outline" href="' + url + '">Bekijk' + naam + '</a>';
 }
 
+// Kleurstalen op de kaart (keuze eigenaar, 27-11-2026): wie in het overzicht kijkt, ziet meteen dat een lamp in
+// meerdere kleuren bestaat. Alleen producten met een vaste kleurenlijst (products.json > kleuren: kap en voet); de
+// stalen zijn dezelfde als op de productpagina. Geen knoppen: de kaart blijft één link, de tekst zegt het aantal.
+const KAART_STALEN = 5;
+function kaartKleuren(product) {
+	const kleuren = product.kleuren || [];
+	if (kleuren.length < 2) return '';
+	const zichtbaar = kleuren.slice(0, KAART_STALEN);
+	return '\t\t<p class="kaart-kleuren"><span class="kaart-stalen" aria-hidden="true">'
+		+ zichtbaar.map(function (k) { return '<span class="kleur-staal" style="--kap:' + h.esc(k.kap) + ';--voet:' + h.esc(k.voet) + '"></span>'; }).join('')
+		+ '</span><span class="kaart-kleuren-tekst">' + kleuren.length + ' kleuren<span class="kaart-kleuren-eigen">, of je eigen</span></span></p>\n';
+}
+
 function productCard(product, ctx, opts) {
 	opts = opts || {};
 	const root = opts.root || '';
@@ -63,9 +76,13 @@ function productCard(product, ctx, opts) {
 		// Een render zegt dat zelf, ook op de kaart
 		+ (first.weergave === '3d' ? '<span class="product-weergave">3D-weergave</span>' : '')
 		+ '</a>\n'
+		// Lampen met een kaartpaar (uit/aan): zonder muis is er geen hover, dus een knopje om het licht aan te doen
+		// (keuze eigenaar, 27-11-2026; src/js/kaart-licht.js). Alleen zichtbaar op aanraakschermen (components.css).
+		+ (product.kaart && second ? '\t<button type="button" class="kaart-licht" data-kaart-licht aria-pressed="false" aria-label="' + h.esc(product.name) + ': licht aan">Licht aan</button>\n' : '')
 		+ '\t<div class="product-info">\n'
 		+ (opts.zonderKicker ? '' : '\t\t<p class="product-kicker">' + kicker(product, ctx, opts.alleenCollectie) + '</p>\n')
 		+ '\t\t<' + heading + ' class="product-title"><a href="' + url + '">' + h.esc(product.name) + '</a></' + heading + '>\n'
+		+ kaartKleuren(product)
 		+ '\t\t<p class="muted">' + h.esc(product.tagline) + '</p>\n'
 		+ '\t\t<div class="product-card-foot">\n'
 		+ '\t\t\t' + (price ? '<p class="product-price">' + price + '</p>' : '<p class="product-price product-price-muted">Binnenkort</p>') + '\n'

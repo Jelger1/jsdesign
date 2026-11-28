@@ -5,6 +5,7 @@ import { initUi } from './ui.js';
 import { initCartUi } from './cart-ui.js';
 import { initLightbox } from './lightbox.js';
 import { initRails } from './rail.js';
+import { initKaartLicht } from './kaart-licht.js';
 import { initForms } from './forms.js';
 import { initProduct } from './product.js';
 import { initRequest } from './request.js';
@@ -43,6 +44,7 @@ initNieuwsbrief(); // aanmelden onderaan elke pagina, op de bedanktpagina en in 
 initMelding(); // de nieuwsbriefmelding linksonder, na een tijdje rondkijken (site.json > nieuwsbriefMelding)
 
 initRails(); // productrails: op de home en de pijlerpagina Tastbaar; doet elders niets
+initKaartLicht(); // lampkaarten: licht aan/uit op een aanraakscherm; doet niets zonder lampkaart
 initForms(); // contactformulier: op de contactpagina; doet elders niets
 initHerroep(); // bestelling herroepen: op herroepen.html; doet elders niets
 if (page === 'shop') initShop();

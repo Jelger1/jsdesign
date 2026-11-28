@@ -392,3 +392,15 @@ html:has(.menu[open]){overflow:hidden}
 	.menu-blok{color:Canvas}
 	.menu-pijlers > li > a[aria-current="page"] .menu-blok{background:Highlight;color:HighlightText}
 }
+/* Afrekenen: rustige header met alleen logo, hulp en mandje (layout.js, keuze eigenaar 27-11-2026) */
+.site-header--kaal .kaal-hulp{margin:0 0 0 auto;font-size:var(--text-sm);color:var(--fg-muted)}
+.site-header--kaal .kaal-hulp a{color:var(--brand);text-underline-offset:3px}
+.site-header--kaal .cart-toggle{margin-left:0.5rem}
+@media (max-width:480px){.site-header--kaal .kaal-hulp-vraag{display:none}}
+/* Mobiel menu: de webshopcategorieën als rij omlijnde labels onder Portfolio · Webshop · Over (layout.js > menuWinkel) */
+.menu-winkel{margin-top:var(--space-4)}
+.menu-winkel-kop{margin:0 0 0.5rem;font-family:var(--font-mono);font-size:var(--text-xs);letter-spacing:0.12em;text-transform:uppercase;color:var(--fg-muted)}
+.menu-winkel-links{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0;padding:0;list-style:none}
+.menu-winkel-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--fg);font-size:var(--text-sm);text-decoration:none}
+.menu-winkel-links a:hover,.menu-winkel-links a[aria-current="page"]{border-color:var(--brand);color:var(--brand)}
+.menu-winkel-links a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
