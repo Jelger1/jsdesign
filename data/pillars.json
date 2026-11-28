@@ -103,11 +103,13 @@
 					{
 						"naam": "Logo",
 						"bedrag": "€450",
+						"duur": "2 tot 4 weken",
 						"tekst": "Een uniek, eenvoudig logo met 1 à 2 revisies en de bestanden die je nodig hebt. Zonder strategie of vaste huisstijlregels."
 					},
 					{
 						"naam": "Huisstijl",
 						"bedrag": "€1.000",
+						"duur": "1 tot 3 maanden",
 						"tekst": "Een uniek logo met varianten voor licht en donker en een icoon, een vast kleurenpalet, lettertypen, vectorbestanden en 1 of 2 basisdragers, zoals een visitekaartje of e-mailhandtekening."
 					},
 					{
@@ -215,7 +217,7 @@
 				},
 				{
 					"q": "Regel je ook hosting en onderhoud?",
-					"a": "Onderhoud doe ik. Ik kan je website ook zo bouwen dat je zelf makkelijk dingen aanpast of toevoegt. De hosting regel je het best bij een hostingbedrijf; ik zorg ervoor dat alles netjes live komt te staan."
+					"a": "Onderhoud doe ik, voor €45 tot €150 per maand, exclusief btw. Ik kan je website ook zo bouwen dat je zelf makkelijk dingen aanpast of toevoegt. De hosting regel je het best bij een hostingbedrijf; ik zorg ervoor dat alles netjes live komt te staan."
 				},
 				{
 					"q": "Maak je ook websites voor kleine bedrijven in Parkstad?",
@@ -246,6 +248,7 @@
 					{
 						"naam": "Eén pagina",
 						"bedrag": "€450",
+						"duur": "2 tot 4 weken",
 						"tekst": "Eén pagina helemaal in je huisstijl, met een manier om contact met je op te nemen."
 					},
 					{

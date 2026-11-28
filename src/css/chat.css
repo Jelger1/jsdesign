@@ -72,6 +72,10 @@
 .chat-voet{flex:none;margin:0;padding:0 1rem 0.75rem;font-size:var(--text-xs);color:var(--fg-muted)}
 .chat-voet a{color:inherit;text-underline-offset:2px}
 
+/* Liggende telefoon: de cookiemelding is daar een brede strook (pages.css), dus ook dan boven de hoogste van de twee */
+@media (orientation:landscape) and (max-height:500px){
+	.chat{--chat-onder:calc(1rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)))}
+}
 /* Telefoon: een ronde knop met alleen de avatar, het venster over het hele scherm (boven de cookiemelding) */
 @media (max-width:600px){
 	/* De cookiemelding ligt over de koopbalk heen: de hoogste van de twee telt */

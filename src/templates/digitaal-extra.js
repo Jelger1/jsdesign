@@ -56,7 +56,7 @@ function websitePrijsPage(ctx) {
 	const vragen = [
 		{ q: 'Zijn de prijzen inclusief btw?', a: 'Nee, alle bedragen zijn exclusief btw.' },
 		{ q: 'Krijg ik eerst een prijs voordat je begint?', a: 'Ja. Eerst gaan we in gesprek over wat je website moet doen en voor wie hij is. Daarna krijg je een prijs op maat, en pas als je akkoord bent begin ik.' },
-		{ q: 'Regel je ook hosting en onderhoud?', a: 'Onderhoud doe ik. Ik kan je website ook zo bouwen dat je zelf makkelijk dingen aanpast of toevoegt. De hosting regel je het best bij een hostingbedrijf; ik zorg ervoor dat alles netjes live komt te staan.' },
+		{ q: 'Regel je ook hosting en onderhoud?', a: 'Onderhoud doe ik, voor €45 tot €150 per maand, exclusief btw. Ik kan je website ook zo bouwen dat je zelf makkelijk dingen aanpast of toevoegt. De hosting regel je het best bij een hostingbedrijf; ik zorg ervoor dat alles netjes live komt te staan.' },
 		{ q: 'Wat moet ik zelf aanleveren?', a: 'Bij een website van 5 tot 15 pagina’s lever jij de teksten en foto’s aan. Hoe eerder die klaar zijn, hoe sneller je site live staat. Wil je dat ik de teksten schrijf, dan valt dat onder maatwerk.' }
 	];
 	const main = '<div class="container text-page maatwerk-page">\n'
@@ -74,7 +74,7 @@ function websitePrijsPage(ctx) {
 		+ '\t\t<li><strong>Koppelingen en maatwerk</strong>: een boekingssysteem, een eigen login of iets dat helemaal voor jou wordt gebouwd. Dat vraagt programmeren en uitgebreid testen.</li>\n'
 		+ '\t</ul>\n'
 		+ '\t<h2>Hoe lang het duurt</h2>\n'
-		+ '\t<p>Een website van 5 tot 15 pagina’s staat meestal binnen 2 tot 6 weken live. Maatwerk duurt 6 weken tot 6 maanden: hoe meer er geprogrammeerd, gekoppeld en getest moet worden, hoe langer. Je ziet tussendoor hoe het werkt, zodat we vroeg kunnen bijsturen.</p>\n'
+		+ '\t<p>Eén pagina staat meestal binnen 2 tot 4 weken live, een website van 5 tot 15 pagina’s binnen 2 tot 6 weken. Maatwerk duurt 6 weken tot 6 maanden: hoe meer er geprogrammeerd, gekoppeld en getest moet worden, hoe langer. Je ziet tussendoor hoe het werkt, zodat we vroeg kunnen bijsturen.</p>\n'
 		+ '\t<h2>Vragen</h2>\n'
 		+ faqHtml(vragen)
 		+ '\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=digitaal">Bespreek je website</a> <a class="btn outline" href="website-laten-maken-parkstad.html">Website laten maken in Parkstad</a></p>\n'
@@ -117,8 +117,8 @@ function parkstadPage(ctx) {
 	const vragen = [
 		{ q: 'In welke plaatsen werk je?', a: 'Vanuit Kerkrade werk ik voor ondernemers en verenigingen in heel Parkstad: ' + PARKSTAD.slice(0, -1).join(', ') + ' en ' + PARKSTAD[PARKSTAD.length - 1] + '. Ook in de rest van Zuid-Limburg en daarbuiten.' },
 		{ q: 'Wat kost een website?', a: 'Eén pagina in je huisstijl kost €450, een website van 5 tot 15 pagina’s meestal €1.500 tot €4.000 en maatwerk €4.000 tot €10.000 of meer. Alle bedragen zijn exclusief btw.' },
-		{ q: 'Hoe lang duurt het?', a: 'Een website van 5 tot 15 pagina’s staat meestal binnen 2 tot 6 weken live. Maatwerk duurt 6 weken tot 6 maanden.' },
-		{ q: 'Regel je ook hosting en onderhoud?', a: 'Onderhoud doe ik. De hosting regel je het best bij een hostingbedrijf; ik zorg ervoor dat alles netjes live komt te staan.' }
+		{ q: 'Hoe lang duurt het?', a: 'Eén pagina staat meestal binnen 2 tot 4 weken live, een website van 5 tot 15 pagina’s binnen 2 tot 6 weken. Maatwerk duurt 6 weken tot 6 maanden.' },
+		{ q: 'Regel je ook hosting en onderhoud?', a: 'Onderhoud doe ik, voor €45 tot €150 per maand, exclusief btw. De hosting regel je het best bij een hostingbedrijf; ik zorg ervoor dat alles netjes live komt te staan.' }
 	];
 	const main = '<div class="container text-page maatwerk-page">\n'
 		+ '\t' + c.breadcrumbs(crumbs) + '\n'

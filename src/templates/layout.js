@@ -178,7 +178,7 @@ function layout(page, ctx) {
 		const merk = (header.match(/<a class="brand"[\s\S]*?<\/a>/) || [''])[0];
 		const mand = (header.match(/<button id="cart-toggle"[\s\S]*?<\/button>/) || [''])[0];
 		header = '<a class="skip-link" href="#main">Direct naar de inhoud</a>\n<header class="site-header site-header--kaal">\n\t<div class="header-inner">\n\t\t'
-			+ merk + '\n\t\t<p class="kaal-hulp"><span class="kaal-hulp-vraag">Vragen over je bestelling? </span><a href="' + root + 'contact.html">Neem contact op</a></p>\n\t\t'
+			+ merk + '\n\t\t<p class="kaal-hulp"><span class="kaal-hulp-vraag">Vragen over je aanvraag? </span><a href="' + root + 'contact.html">Neem contact op</a></p>\n\t\t'
 			+ mand + '\n\t</div>\n</header>';
 	}
 

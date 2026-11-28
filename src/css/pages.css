@@ -86,6 +86,15 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .cookie-banner-actions{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
 .cookie-banner-actions .btn{padding:0.6rem 1rem;font-size:0.9rem;text-align:center}
 @media (max-width:600px){.cookie-banner{left:0.75rem;right:0.75rem;bottom:0.75rem;max-width:none}}
+/* Liggende telefoon (keuzepagina website-audit, 28-11-2026): de melding nam 55% van een scherm van 390 px hoog. Daar
+   één brede, lage strook: de tekst links, de knoppen rechts. */
+@media (orientation:landscape) and (max-height:500px){
+	.cookie-banner{left:0.75rem;right:0.75rem;bottom:0.5rem;max-width:none;display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;column-gap:1rem;padding:0.55rem 0.9rem}
+	.cookie-banner p{grid-row:1 / span 2;margin:0;font-size:0.82rem;line-height:1.4}
+	.cookie-banner-actions{grid-template-columns:auto auto}
+	.cookie-banner-actions .btn{padding:0.45rem 0.9rem;font-size:0.85rem}
+	.cookie-banner-prefs{margin-top:0.15rem;padding:0.25rem;font-size:0.8rem}
+}
 
 /* Juridische pagina's: bedrijfsgegevens, datum en de tabel met doelen en bewaartermijnen */
 .text-page-meta{font-size:0.85rem;color:var(--fg-muted);margin-top:-0.25rem}

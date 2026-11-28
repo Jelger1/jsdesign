@@ -61,7 +61,7 @@ export function initForms() {
 		}).then(function (antwoord) {
 			track('generate_lead', { lead_type: check ? 'websitecheck' : 'contact' });
 			const nieuwsbrief = antwoord.mail && form.elements.nieuwsbrief && form.elements.nieuwsbrief.checked;
-			say((check ? 'Bedankt! Ik bekijk je website en stuur je de video.' : 'Bedankt! Je bericht is verstuurd.') + (antwoord.mail ? ' Je krijgt een bevestiging per mail' + (nieuwsbrief ? ', met daarin de knop om je aanmelding voor de nieuwsbrief te bevestigen.' : '.') : '') + ' Je hoort meestal binnen 3 tot 4 werkdagen van me.', true);
+			say((check ? 'Bedankt! Ik bekijk je website en stuur je het verslag.' : 'Bedankt! Je bericht is verstuurd.') + (antwoord.mail ? ' Je krijgt een bevestiging per mail' + (nieuwsbrief ? ', met daarin de knop om je aanmelding voor de nieuwsbrief te bevestigen.' : '.') : '') + ' Je hoort meestal binnen 3 tot 4 werkdagen van me.', true);
 			form.reset();
 			if (onderwerp && gekozen && Array.prototype.some.call(onderwerp.options, function (o) { return o.value === gekozen; })) onderwerp.value = gekozen;
 		}).catch(function (error) {

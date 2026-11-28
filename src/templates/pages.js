@@ -11,6 +11,9 @@ function legalValues(site, datum, root) {
 	return {
 		name: h.esc(site.name), owner: h.esc(site.owner), city: h.esc((site.address && site.address.city) || site.pickupLocation),
 		verzendMinimum: h.euro((site.shipping && site.shipping.minimum) || 0),
+		// De vaste verzendkosten (shop.json > shipping.tarieven) in artikel 4 van de voorwaarden
+		verzendBrievenbus: h.euro(((site.shipping && site.shipping.tarieven) || {}).brievenbus ? site.shipping.tarieven.brievenbus.prijs : 0),
+		verzendPakket: h.euro(((site.shipping && site.shipping.tarieven) || {}).pakket ? site.shipping.tarieven.pakket.prijs : 0),
 		emailLink: h.mailLink(site.email, root || ''), kvk: h.esc(site.kvk), btw: h.esc(site.btw),
 		// Zonder straat op de site: eerlijk zeggen waar de klant het volledige adres wél krijgt
 		addressHtml: h.addressLine(site, '<br>') + (site.address && site.address.onRequest && !site.address.street
@@ -398,8 +401,8 @@ function websitecheckPage(ctx, template) {
 		{ q: 'Heb je mijn wachtwoord of inloggegevens nodig?', a: 'Nee. Ik kijk alleen naar wat iedere bezoeker ook ziet, en ik verander niets aan je website.' },
 		{ q: 'Mijn website is door iemand anders gemaakt, of met Wix of WordPress. Kan dat?', a: 'Ja. Het maakt niet uit wie je website heeft gemaakt of waarmee. Ik kijk naar wat je klanten zien.' },
 		{ q: 'Ik heb nog geen website. Kan ik toch iets vragen?', a: 'Dan valt er nog niets te checken, maar ik denk graag met je mee. Stuur me een bericht via de <a href="contact.html">contactpagina</a>.' },
-		{ q: 'Laat je mijn website zien in je posts of video\'s?', a: 'Nee. De video is alleen voor jou. Ik laat je website nooit zonder jouw toestemming zien en noem je bedrijf niet.' },
-		{ q: 'Wat doe je met mijn gegevens?', a: 'Ik gebruik je naam, e-mailadres en webadres alleen voor deze check en om je de video te sturen. Meer staat in de <a href="privacy.html">privacyverklaring</a>.' }
+		{ q: 'Laat je mijn website zien in je posts of video\'s?', a: 'Nee. Het verslag is alleen voor jou. Ik laat je website nooit zonder jouw toestemming zien en noem je bedrijf niet.' },
+		{ q: 'Wat doe je met mijn gegevens?', a: 'Ik gebruik je naam, e-mailadres en webadres alleen voor deze check en om je het verslag te sturen. Meer staat in de <a href="privacy.html">privacyverklaring</a>.' }
 	];
 	// Onder Digitaal, net als de andere websitepagina's (digitaal-extra.js)
 	const digitaal = ctx.pillars.find(function (p) { return p.id === 'digitaal'; });
@@ -411,7 +414,7 @@ function websitecheckPage(ctx, template) {
 		section: 'digitaal',
 		schemaType: 'ContactPage',
 		title: 'Gratis websitecheck | ' + site.name,
-		description: 'Gratis websitecheck van ' + site.name + ' in Kerkrade: een korte video in gewone taal over je website op een telefoon, de snelheid en Google.',
+		description: 'Gratis websitecheck van ' + site.name + ' in Kerkrade: een kort verslag in gewone taal over je website op een telefoon, de snelheid en Google.',
 		ogImage: ctx.images[site.defaultOgImage].og,
 		jsonLd: [c.breadcrumbsLd(crumbs, site)],
 		main: h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {

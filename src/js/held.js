@@ -41,7 +41,10 @@ export function initHeld() {
 // Three.js heeft WebGL 2 nodig en een grafische chip die het vlot kan tekenen. Met "databesparing" of hoog contrast aan
 // blijft het bij de SVG (die neemt in hoog contrast de systeemkleur aan; het canvas kan dat niet). De testcontext wordt
 // meteen weer vrijgegeven.
+// Op een telefoon (smal, of liggend en laag) blijft het ook bij de SVG: de 3D-bundel kost daar 146 kB (gzip) voor
+// weinig winst (keuzepagina website-audit, 28-11-2026).
 function kan3D() {
+	if (window.matchMedia && window.matchMedia('(max-width: 599px), (orientation: landscape) and (max-height: 500px)').matches) return false;
 	if (navigator.connection && navigator.connection.saveData) return false;
 	if (window.matchMedia && window.matchMedia('(forced-colors: active)').matches) return false;
 	try {

@@ -18,6 +18,7 @@
 			"Eigen ontwerp van Jelger"
 		],
 		"specs": [
+			{ "label": "Hoogte", "value": "25 cm" },
 			{ "label": "Kleuren", "value": "1 of 3 kleuren naar keuze, af te stemmen na je bestelling" },
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, 3D-geprint in Limburg" }
 		],
@@ -59,6 +60,7 @@
 			"Speciaal voor jou geprint na bestelling"
 		],
 		"specs": [
+			{ "label": "Hoogte", "value": "20 cm" },
 			{ "label": "Waterdicht", "value": "Ja" },
 			{ "label": "Kleur", "value": "Naar keuze, af te stemmen na je bestelling" },
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, 3D-geprint in Limburg" }
@@ -101,6 +103,7 @@
 			"Speciaal voor jou geprint na bestelling"
 		],
 		"specs": [
+			{ "label": "Hoogte", "value": "20 cm" },
 			{ "label": "Waterdicht", "value": "Ja" },
 			{ "label": "Kleur", "value": "Naar keuze, af te stemmen na je bestelling" },
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, 3D-geprint in Limburg" }
@@ -979,9 +982,8 @@
 			"placeholder": "Bijv. antraciet met een witte kap",
 			"hint": "Laat leeg voor steenkoolzwart met een matwitte kap. Ik stem je kleuren met je af voordat ik ga printen."
 		},
-		"intro": { "price": 49.95, "until": "2026-12-31" },
 		"variants": [
-			{ "id": "standaard", "price": 64.95 }
+			{ "id": "standaard", "price": 49.95 }
 		],
 		"images": [
 			{
@@ -1313,6 +1315,7 @@
 			"Eigen ontwerp, geprint in Limburg"
 		],
 		"specs": [
+			{ "label": "Hoogte", "value": "6 cm" },
 			{ "label": "Ontwerp", "value": "Eigen 3D-model, geprint in Limburg" }
 		],
 		"variants": [
@@ -1335,22 +1338,22 @@
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": true,
-		"badge": "Gelimiteerd",
-		"tagline": "De Koempel-eend met een kerstmuts op en zijn lampje in de vleugel. Alleen rond kerst te koop.",
+		"badge": "Tot 26 december",
+		"tagline": "De Koempel-eend met een kerstmuts op en zijn lampje in de vleugel. Te koop tot 26 december.",
 		"description": [
 			"De Koempel-eend viert kerst. Zijn mijnwerkershelm ruilt hij in voor een rode kerstmuts met een pluizige witte rand, maar zijn lampje houdt hij gewoon bij zich.",
 			"Hij wordt laag voor laag geprint in vijf kleuren, in hetzelfde geel als de gewone Koempel-eend. Hij is ongeveer 6 cm hoog: klein genoeg voor een kerstpakket, een schoen of het bureau van een collega.",
-			"Dit is een gelimiteerde kersteditie: hij is alleen rond kerst te koop. De beelden zijn 3D-weergaven van het printbestand, in de kleuren van het filament."
+			"Dit is een kersteditie: ik verkoop hem tot 26 december. De beelden zijn 3D-weergaven van het printbestand, in de kleuren van het filament."
 		],
 		"highlights": [
 			"Kerstmuts op, lampje in de vleugel",
-			"Alleen rond kerst te koop",
+			"Te koop tot 26 december",
 			"Hetzelfde geel als de gewone Koempel-eend"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "Ongeveer 6 cm" },
 			{ "label": "Kleuren", "value": "Geel, rood, wit, oranje en zwart" },
-			{ "label": "Oplage", "value": "Gelimiteerd, alleen rond kerst te koop" },
+			{ "label": "Te koop", "value": "Tot 26 december" },
 			{ "label": "Ontwerp", "value": "Eigen 3D-model, geprint in Limburg" }
 		],
 		"variants": [
@@ -1364,7 +1367,7 @@
 		],
 		"seo": {
 			"title": "Koempel-eend Kerst-editie met kerstmuts",
-			"description": "De Koempel-eend met kerstmuts: een gele badeend met rode muts en zijn lampje, 3D-geprint in Limburg. Alleen rond kerst te koop. €7,95."
+			"description": "De Koempel-eend met kerstmuts: een gele badeend met rode muts en zijn lampje, 3D-geprint in Limburg. Te koop tot 26 december. €7,95."
 		},
 		"related": ["koempel-eend", "mijnstreek-set", "dr-joep-kirchroa"]
 	},
@@ -1557,7 +1560,9 @@
 			"Ontworpen in opdracht van Brouwerij Rolduc",
 			"Exclusief verkrijgbaar bij de brouwerij"
 		],
-		"specs": [],
+		"specs": [
+			{ "label": "Hoogte", "value": "15 cm" }
+		],
 		"variants": [
 			{ "id": "standaard", "label": "", "price": 19.95 }
 		],

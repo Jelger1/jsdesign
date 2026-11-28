@@ -170,7 +170,7 @@ export function closeCart() {
 }
 
 // Toevoegen + directe feedback: de zijbalk opent met het nieuwe artikel uitgelicht
-// en de keuze "Verder winkelen" of "Bestelling afronden".
+// en de keuze "Verder winkelen" of "Aanvraag afronden".
 // text: de persoonlijke tekst bij producten die je zelf ontwerpt (bv. de straatnaam-sleutelhanger)
 export function addAndShow(id, variantId, source, text) {
 	const key = cart.add(id, variantId, 1, text);

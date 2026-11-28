@@ -24,7 +24,7 @@ function field(opts) {
 const STEPS = [
 	['Aanvraag versturen', 'Je vult je gegevens in. Je betaalt nu nog niets.'],
 	['Persoonlijk contact', 'Ik neem contact op over kleur, details en verzending.'],
-	['Betaling & productie', 'Pas na jouw akkoord wordt er betaald en geprint.']
+	['Betaling & productie', 'Pas na jouw akkoord wordt er betaald en geprint: contant bij ophalen, met een betaalverzoek bij verzenden.']
 ];
 
 // De drie stappen als kleine trap, in de taal van de werkwijze (pijler.css > .trap), maar stil (.trap--vast, trap.js
@@ -57,7 +57,7 @@ function checkoutPage(ctx) {
 	const korting = site.nieuwsbriefKorting;
 	const main = '<div class="container checkout-page">\n'
 		+ '\t<p class="checkout-back"><a href="webshop.html">← Verder winkelen</a></p>\n'
-		+ '\t<h1>Bestelling afronden</h1>\n'
+		+ '\t<h1>Aanvraag afronden</h1>\n'
 		+ '\t' + steps(0) + '\n'
 		+ '\t<div class="checkout-empty" id="checkout-empty" hidden>\n'
 		+ '\t\t<p><strong>Je winkelwagen is nog leeg.</strong></p>\n'
@@ -73,7 +73,7 @@ function checkoutPage(ctx) {
 		+ '\t\t\t</fieldset>\n'
 		+ '\t\t\t<fieldset>\n'
 		+ '\t\t\t\t<legend>Levering</legend>\n'
-		+ '\t\t\t\t<div class="choice-cards" role="radiogroup" aria-label="Hoe wil je je bestelling ontvangen?">\n'
+		+ '\t\t\t\t<div class="choice-cards" role="radiogroup" aria-label="Hoe wil je het ontvangen?">\n'
 		+ '\t\t\t\t\t<label class="choice-card"><input type="radio" name="delivery" value="Verzenden" checked><span><strong>Verzenden</strong><small>' + h.esc(site.delivery.shipping) + '</small></span></label>\n'
 		+ '\t\t\t\t\t<label class="choice-card"><input type="radio" name="delivery" value="Ophalen"><span><strong>Zelf ophalen in ' + h.esc(site.pickupLocation) + '</strong><small>Bij elk bedrag, zonder verzendkosten. Adres en moment spreken we samen af.</small></span></label>\n'
 		+ '\t\t\t\t</div>\n'
@@ -117,7 +117,7 @@ function checkoutPage(ctx) {
 		+ '\t\t\t<p class="checkout-disclaimer">' + h.esc(site.shipping.note) + '. Dit is een aanvraag: je betaalt pas na bevestiging.</p>\n'
 		+ '\t\t</form>\n'
 		+ '\t\t<aside class="checkout-aside" aria-labelledby="summary-heading">\n'
-		+ '\t\t\t<h2 id="summary-heading">Jouw bestelling</h2>\n'
+		+ '\t\t\t<h2 id="summary-heading">Jouw aanvraag</h2>\n'
 		+ '\t\t\t<div id="checkout-summary" class="checkout-lines"></div>\n'
 		+ '\t\t\t<button type="button" class="btn-text" data-open-cart>Winkelwagen wijzigen</button>\n'
 		+ '\t\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(site.deadlines || [])) + '" hidden></p>\n'
@@ -133,8 +133,8 @@ function checkoutPage(ctx) {
 		root: '',
 		name: 'checkout',
 		noindex: true,
-		title: 'Bestelling afronden | ' + site.name,
-		description: 'Rond je bestelling bij ' + site.name + ' af. Je verstuurt een aanvraag en betaalt pas na persoonlijke bevestiging.',
+		title: 'Aanvraag afronden | ' + site.name,
+		description: 'Rond je aanvraag bij ' + site.name + ' af. Je betaalt pas na persoonlijke bevestiging.',
 		ogImage: ctx.images[site.defaultOgImage].og,
 		main: main
 	};
@@ -146,7 +146,7 @@ function thanksPage(ctx) {
 	const main = '<div class="container checkout-page thanks-page">\n'
 		+ '\t<div class="success-icon" aria-hidden="true">✓</div>\n'
 		+ '\t<h1>Bedankt voor je aanvraag!</h1>\n'
-		+ '\t<p class="thanks-intro">Je bestelling is bij mij binnengekomen. Ik neem meestal binnen 3 tot 4 werkdagen <strong>persoonlijk contact</strong> met je op om kleur, details en verzending door te spreken.</p>\n'
+		+ '\t<p class="thanks-intro">Je aanvraag is bij mij binnengekomen. Ik neem meestal binnen 3 tot 4 werkdagen <strong>persoonlijk contact</strong> met je op om kleur, details en verzending door te spreken.</p>\n'
 		+ '\t<p class="thanks-intro" id="thanks-number" hidden></p>\n'
 		+ '\t' + steps(1) + '\n'
 		+ '\t<section class="checkout-aside thanks-order" id="thanks-order" aria-labelledby="thanks-heading" hidden>\n'

@@ -23,7 +23,7 @@
 			"brievenbus": { "prijs": 6.95, "label": "Brievenbuspakje", "types": ["sleutelhanger"] },
 			"pakket": { "prijs": 7.95, "label": "Pakket" }
 		},
-		"note": "Exclusief verzendkosten. Verzenden kan bij een bestelling vanaf {minimum}, zelf ophalen in Kerkrade kan altijd"
+		"note": "Inclusief btw, exclusief verzendkosten. Verzenden kan bij een bestelling vanaf {minimum}, zelf ophalen in Kerkrade kan altijd"
 	},
 	"types": {
 		"vaas": {
@@ -121,7 +121,7 @@
 		"etalage": [
 			{ "id": "helio-lamp", "foto": "Helio-Lamp-Knop.jpg", "label": "Eigen ontwerp" },
 			{ "id": "kami-vase", "foto": "Kami-Vase-3kleuren2.jpg", "label": "Kies je kleuren" },
-			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "Alleen rond kerst" }
+			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "Tot 26 december" }
 		],
 		"ingangen": [
 			{ "label": "Cadeaus tot €10", "filter": { "prijs": "tot-10" } },
@@ -182,6 +182,10 @@
 		{
 			"q": "Hoe werkt bestellen?",
 			"a": "Je legt je keuze in de winkelwagen en verstuurt je aanvraag. Daarna neem ik persoonlijk contact met je op om kleur, details en levering af te stemmen. Pas als alles klopt, betaal je en ga ik voor je printen."
+		},
+		{
+			"q": "Hoe betaal ik?",
+			"a": "Haal je het op in Kerkrade, dan betaal je contant bij het ophalen. Laat je het verzenden, dan krijg je van mij een betaalverzoek. Ook een ontwerp op maat betaal je met een betaalverzoek."
 		},
 		{
 			"q": "Wanneer heb ik mijn bestelling?",
@@ -378,7 +382,7 @@
 						"**D'r Joep** – de mijnwerker van de Markt in Kerkrade als eigen ontwerp, opgebouwd uit de hoekige vlakken van steenkool, 15 of 25 cm.",
 						"**D'r Joep Kirchroa-editie** – D'r Joep van 25 cm met een jasje in het rood en wit van Kerkrade. Genummerd, in een beperkte oplage, en elk jasje heeft een ander patroon.",
 						"**Koempel-eend** – een badeend met mijnwerkershelm en lamp, het goedkoopste model in deze categorie.",
-						"**Koempel-eend Kerst-editie** – de Koempel-eend met een rode kerstmuts in plaats van zijn helm. Gelimiteerd: alleen rond kerst te koop.",
+						"**Koempel-eend Kerst-editie** – de Koempel-eend met een rode kerstmuts in plaats van zijn helm. Te koop tot 26 december.",
 						"**Blonde Non** – ontworpen in opdracht van Brouwerij Rolduc en alleen bij de brouwerij te koop.",
 						"**Mijnstreek-set** – de Koempel-eend, D'r Joep van 15 cm en een Vlaai-sleutelhanger samen, voordeliger dan los."
 					]

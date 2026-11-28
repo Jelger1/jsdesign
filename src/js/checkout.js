@@ -264,7 +264,7 @@ export function initThanks() {
 	// Bestelnummer, en alleen als de ontvangstbevestiging echt is verstuurd ook dat het in je mail staat
 	const number = document.getElementById('thanks-number');
 	if (number && order.id) {
-		number.innerHTML = 'Je bestelnummer is <strong>' + esc(order.id) + '</strong>.' + (order.mail ? ' Je krijgt ook een ontvangstbevestiging per mail.' : '')
+		number.innerHTML = 'Je aanvraag heeft nummer <strong>' + esc(order.id) + '</strong>.' + (order.mail ? ' Je krijgt ook een ontvangstbevestiging per mail.' : '')
 			+ (korting ? ' Je kortingscode ' + esc(korting.code) + ' is verrekend: −' + euro(korting.bedrag) + '.' : '');
 		number.hidden = false;
 	}
