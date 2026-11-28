@@ -119,3 +119,16 @@ body[data-page="over"]{--section-space:var(--section-space-compact)}
 /* Hoe ik AI gebruik: onder het gereedschap, want dat is het */
 .gereedschap-noot{max-width:44rem;margin:var(--space-6) 0 0;color:var(--fg-muted);line-height:var(--leading)}
 .gereedschap-noot strong{color:var(--fg)}
+
+/* ------------------------------------------------------------------ waarom ik dit doe (28-11-2026): korte regels met
+   een label links, in de stijl van de feitenlijst bovenaan; op de telefoon het label boven de tekst */
+.over-waarom-lijst{max-width:52rem;margin:0;border-top:1px solid var(--border)}
+.over-waarom-lijst div{display:grid;grid-template-columns:minmax(0, 1fr);gap:var(--space-2);padding:var(--space-4) 0;border-bottom:1px solid var(--border)}
+.over-waarom-lijst dt{font:500 var(--text-xs)/1.6 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--fg-muted)}
+.over-waarom-lijst dd{margin:0;max-width:40rem;color:var(--fg);line-height:1.6}
+.over-waarom-lijst a{color:var(--brand);text-underline-offset:3px}
+.over-waarom-lijst a:hover{color:var(--soft)}
+@media (min-width:700px){
+	.over-waarom-lijst div{grid-template-columns:10rem minmax(0, 1fr);gap:var(--space-6)}
+	.over-waarom-lijst dt{padding-top:0.25rem}
+}
