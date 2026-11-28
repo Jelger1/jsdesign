@@ -13,6 +13,10 @@ body[data-page="over"]{--section-space:var(--section-space-compact)}
 /* Hoe het begon: een korte alinea onder de intro, met een vette aanloop */
 .over-hero-tekst > p.over-begin:not(.kicker):not(.over-lead):not(.cta-row){margin-top:0.85rem}
 .over-begin strong{color:var(--fg);font-weight:600}
+/* Links in de intro (de Instagram-link, 28-11-2026) in de huisstijlkleur: de standaardkleur van de browser haalde op
+   donker maar 2,1:1 contrast */
+.over-begin a{color:var(--brand);text-underline-offset:3px}
+.over-begin a:hover{color:var(--soft)}
 .over-hero .cta-row .btn{text-align:center}
 
 /* Specificatielijst: waar, wat en voor wie */
