@@ -39,7 +39,8 @@
 /* Teaser op de homepage: valt op door de live preview, niet door schreeuwerige kleuren */
 .keychain-teaser{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr);gap:clamp(2rem, 5vw, 4rem);align-items:center;padding:clamp(1.5rem, 4vw, 3rem);border:1px solid var(--border);border-radius:var(--radius-lg);background:linear-gradient(135deg, rgba(36,96,194,0.14), rgba(36,96,194,0) 60%), var(--dark-card)}
 .keychain-teaser h2{margin:0 0 0.85rem 0}
-.keychain-teaser-text > p:not(.kicker){margin:0;color:var(--fg-muted);font-size:1.05rem;line-height:1.7;max-width:48ch}
+/* Niet voor de knoprij: die regel is sterker en zette de knop tegen het invulveld aan */
+.keychain-teaser-text > p:not(.kicker):not(.cta-row){margin:0;color:var(--fg-muted);font-size:1.05rem;line-height:1.7;max-width:48ch}
 .keychain-teaser .keychain-field{margin-top:1.5rem;max-width:420px}
 .keychain-teaser .cta-row{margin-top:1.25rem;align-items:center;flex-wrap:wrap}
 .keychain-teaser-price{color:var(--fg-muted);font-size:0.95rem}
