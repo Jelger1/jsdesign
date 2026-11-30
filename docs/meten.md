@@ -47,6 +47,10 @@ die dat pad doorstuurt naar Google; jelgersdesign.nl draait op GitHub Pages zond
 Pas als de site achter Cloudflare staat, kan de gateway via Cloudflare worden aangezet, en dan laadt consent.js het
 script vanaf dat pad in plaats van googletagmanager.com.
 
+De wizard "Google-taggateway" in Tag Manager stelt "Instellen met Fastly" voor. Dat komt doordat GitHub Pages zelf via
+Fastly wordt geserveerd (`X-Fastly-Request-ID`). Die Fastly is van GitHub, niet van ons, dus "Log in bij Fastly" kan
+niet werken: **Annuleren**. Besloten 30-11-2026: geen gateway zolang de site op GitHub Pages zonder eigen CDN staat.
+
 Komt er een gebeurtenis bij, zet hem dan ook in de regex van de trigger. Komt er een tag met een **ander script** bij
 (Meta-pixel, Hotjar, Clarity), dan moet die eerst in de CSP (`BRONNEN` in `src/templates/csp.js`), in de cookiemelding
 en in de privacyverklaring; anders blokkeert de browser hem.
