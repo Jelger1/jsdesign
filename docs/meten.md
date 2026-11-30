@@ -69,6 +69,9 @@ en in de privacyverklaring; anders blokkeert de browser hem.
 - **Beheer > Aangepaste definities > Aangepaste dimensie maken** (bereik: gebeurtenis): `lead_type`, `via`,
   `onderdeel`, `link_tekst`, `onderwerp`, `bron`, `source`, `product_id`.
 - **Beheer > Gegevensverzameling en -aanpassing > Gegevensbewaring:** 14 maanden.
+- **Beheer > Gegevensstreams > de stream > Gegevens verbergen:** naast E-mailadres ook **URL-queryparametersleutels**
+  aan, met de sleutel `tekst`. De sleutelhangerteaser stuurt de getypte tekst als `?tekst=` naar de productpagina;
+  keychain.js haalt hem direct uit het adres (sinds 30-11-2026), dit is de tweede zekerheid.
 - **Beheer > Gegevensstreams > de stream > Verbeterde meting > tandwiel:** **Formulierinteracties uit**. De site meldt
   een echte aanvraag zelf als `generate_lead` (pas als het versturen gelukt is). De automatische `form_start` en
   `form_submit` zijn ruis: ze vuren ook bij het kiezen van een variant op een productpagina (dat is een formulier) en

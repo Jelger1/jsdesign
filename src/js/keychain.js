@@ -112,8 +112,16 @@ function initOne(root) {
 	}
 
 	// Tekst meegekregen vanaf de homepage?
-	const preset = new URLSearchParams(location.search).get('tekst');
+	const zoek = new URLSearchParams(location.search);
+	const preset = zoek.get('tekst');
 	if (preset && !input.value) input.value = cleanText(preset);
+	// Daarna ?tekst= meteen uit het adres: GA4 slaat bij een paginaweergave het hele adres op, en wat iemand typt gaat
+	// nooit naar Google. Dit draait in dezelfde taak als initConsent, dus vóór Tag Manager het adres leest. Laten staan.
+	if (zoek.has('tekst')) {
+		zoek.delete('tekst');
+		const rest = zoek.toString();
+		history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+	}
 
 	input.addEventListener('input', update);
 	window.addEventListener('resize', resized);
