@@ -58,6 +58,12 @@ niet om en het staat altijd op geweigerd. Statistieken (`analytics_storage`) gaa
 toestemming en zonder advertenties onjuist. Komt Google Ads er ooit bij (`analytics.googleAds` in data/site.json), dan verschijnt de
 categorie Marketing in de cookiemelding en verdwijnt de melding vanzelf.
 
+In GA4 (Beheer > Instellingen voor toestemming) staat daarnaast "Signalen voor cookietoestemming voor Analytics
+inactief". Ook dat is verwacht: de site gebruikt de basisvorm van de toestemmingsmodus (Tag Manager laadt pas na "ja"),
+dus Google krijgt nooit een "nee"-signaal te zien en kan geen gedragsmodellering doen (bezoekers schatten die
+weigerden). Daarvoor is de site ook veel te klein. De gewone rapporten werken wel. De geavanceerde vorm (Google altijd
+laden, ook na "Weigeren" cookieloze pings) is bewust niet gekozen (besluit 13, AVG).
+
 Komt er een gebeurtenis bij, zet hem dan ook in de regex van de trigger. Komt er een tag met een **ander script** bij
 (Meta-pixel, Hotjar, Clarity), dan moet die eerst in de CSP (`BRONNEN` in `src/templates/csp.js`), in de cookiemelding
 en in de privacyverklaring; anders blokkeert de browser hem.
