@@ -1607,25 +1607,26 @@
 		},
 		"achtergrond": {
 			"kop": "Wat is een poefel?",
-			"intro": "Een poefel is gefrituurd gebak uit het oosten van Zuid-Limburg, familie van de oliebol en de nonnevot. Buiten de streek weten veel mensen niet wat het is. Hier in Kerkrade hoort hij bij vastelaovend.",
+			"intro": "Een poefel is gefrituurd gebak uit Kerkrade en de dorpen eromheen, familie van de oliebol en de nonnevot. Buiten die streek weten veel mensen niet wat het is, ook in de rest van Limburg niet altijd. Hier hoort hij bij vastelaovend.",
 			"blokken": [
 				{
 					"kop": "Rond, gevuld en wit van de suiker",
 					"tekst": [
-						"Bij de bakker is een poefel meestal een ronde bol zoet deeg uit de frituur, opengesneden en gevuld met banketbakkersroom, slagroom of jam. Er gaat poedersuiker overheen. Hij lijkt dus op een berlinerbol, al liggen ze bij de bakker vaak als twee aparte dingen naast elkaar."
+						"Bij de bakker is een poefel meestal een ronde bol zoet deeg uit de frituur, opengesneden en gevuld met banketbakkersroom, slagroom of jam. Er gaat poedersuiker overheen. Hij lijkt dus op een berlinerbol, al liggen ze bij de bakker vaak als twee aparte dingen naast elkaar.",
+						"In Kerkrade is het onderscheid met de nonnevot simpel. Of zoals KerkradeWiki het zegt: \"In Kerkrade komt de nonnevots uitsluitend voor in de strikvorm en de poeffel in de bolvorm.\""
 					]
 				},
 				{
-					"kop": "Een woord uit Kerkrade en omgeving",
+					"kop": "Een echt Kerkraads woord",
 					"tekst": [
-						"Het Woordenboek van de Limburgse Dialecten kent de poefel uit Kerkrade, Simpelveld, Bocholtz, Nieuwenhagen, Ubachsberg en Mechelen. Daar staat ook een mooie voorbeeldzin bij: \"Mit vasteloavend bikt de mam poeffele.\" Met carnaval bakt moeder poefels.",
-						"Ook in Heerlen kennen ze hem goed. En sommige bakkers maken ze niet alleen met vastelaovend, maar ook rond oud en nieuw."
+						"Het Woordenboek van de Limburgse Dialecten kent de poefel vooral uit Kerkrade: uit het centrum, Bleijerheide, Chèvremont, Haanrade, Kaalheide en Spekholzerheide. Verder alleen uit de dorpen er vlak omheen: Nieuwenhagen, Ubachsberg, Simpelveld, Bocholtz en Mechelen. Voor Maastricht, Sittard, Roermond en Venlo staat het woord er niet in.",
+						"Er staat ook een mooie voorbeeldzin bij: \"Mit vasteloavend bikt de mam poeffele.\" Met carnaval bakt moeder poefels. Tegenwoordig kom je het woord ook in Heerlen tegen, en sommige bakkers maken ze niet alleen met vastelaovend, maar ook rond oud en nieuw."
 					]
 				}
 			]
 		},
 		"faq": [
-			{ "q": "Wat is een poefel?", "a": "Een Limburgs frituurgebakje dat lijkt op een berlinerbol: een ronde bol deeg, gevuld met banketbakkersroom, slagroom of jam en bestoven met poedersuiker. Je eet hem vooral met vastelaovend, het Limburgse carnaval." },
+			{ "q": "Wat is een poefel?", "a": "Een frituurgebakje uit Kerkrade en omgeving dat lijkt op een berlinerbol: een ronde bol deeg, gevuld met banketbakkersroom, slagroom of jam en bestoven met poedersuiker. Je eet hem vooral met vastelaovend, het Limburgse carnaval." },
 			{ "q": "Wat is het verschil tussen een poefel en een nonnevot?", "a": "Allebei Limburgs frituurgebak voor vastelaovend, maar een nonnevot is een geknoopte streng gistdeeg met suiker, in Zuid-Limburg ook strik of sjtrik genoemd. Een poefel is een ronde, gevulde bol. Familie dus, maar niet hetzelfde. Sommige mensen gebruiken poefel wel als verzamelnaam voor allebei." }
 		],
 		"related": ["vlaai-sleutelhanger", "kirchroa-sleutelhanger", "koempel-eend"]
