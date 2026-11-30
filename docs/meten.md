@@ -55,7 +55,7 @@ niet werken: **Annuleren**. Besloten 30-11-2026: geen gateway zolang de site op 
 daarbij naar `ad_user_data` (advertentietoestemming). De site heeft geen Google Ads, dus de cookiemelding vraagt daar
 niet om en het staat altijd op geweigerd. Statistieken (`analytics_storage`) gaan wel goed op "granted". Niet
 "oplossen" door advertentietoestemming op granted te zetten of de standaard per regio te maken: dat is zonder
-toestemming en zonder advertenties onjuist. Komt Google Ads er ooit bij (`ads` in site.json), dan verschijnt de
+toestemming en zonder advertenties onjuist. Komt Google Ads er ooit bij (`analytics.googleAds` in data/site.json), dan verschijnt de
 categorie Marketing in de cookiemelding en verdwijnt de melding vanzelf.
 
 Komt er een gebeurtenis bij, zet hem dan ook in de regex van de trigger. Komt er een tag met een **ander script** bij
