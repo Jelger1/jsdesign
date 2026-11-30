@@ -1119,6 +1119,31 @@
 			"title": "Mijnschacht Nulland – 3D-geprint model",
 			"description": "Model van Schacht Nulland (Domaniale Mijn, Kerkrade). Een eerbetoon aan het mijnverleden, 3D-geprint in Limburg. 15 of 25 cm breed, vanaf €24,95."
 		},
+		"achtergrond": {
+			"kop": "Het verhaal van Schacht Nulland",
+			"intro": "Schacht Nulland is het enige schachtgebouw van de Domaniale Mijn dat de sloop overleefde. Ik woon en werk in Kerkrade, en deze schacht is een van de plekken waar mijn interesse in de mijngeschiedenis vandaan komt.",
+			"blokken": [
+				{
+					"kop": "Een luchtschacht met een eigen gezicht",
+					"tekst": [
+						"In 1907 begon de Domaniale Mijn, de oudste steenkolenmijn van Nederland, aan een nieuwe schacht op Nulland. Technisch directeur Wilhelm Husmann ontwierp er een ronde toren van gepleisterde baksteen bij, met een bouwstijl die afwijkt van mijnschachten in binnen- en buitenland.",
+						"Nulland was een luchtschacht. Eerst stroomde er verse lucht de mijn in, later ging er afgewerkte lucht naar buiten, en vanaf 1951 voerde hij alleen nog verse lucht aan. In 1921 werd de toren verhoogd en kreeg hij zijn schoorbogen. Een echte productieschacht werd het nooit, maar tot 1927 gingen er wel mijnwerkers op en neer."
+					]
+				},
+				{
+					"kop": "Gered van de sloop",
+					"tekst": [
+						"Eind augustus 1969 kwamen de laatste kolen van de Domaniale boven. In 1970 werd Nulland vanaf 63 meter diepte tot aan de oppervlakte volgestort met beton, en een jaar later werden de gebouwen eromheen gesloopt. Alleen de schacht bleef staan.",
+						"Bij de restauratie in 1975-1976 kwam er een ventilator naast, die eigenlijk van de Oranje-Nassau I in Heerlen komt. Van eind 1986 tot begin 2006 woonde en werkte beeldend kunstenaar Rob Thalen in de schacht. Sinds 2013 houden vrijwilligers van Stichting De Koempels van de Domaniale hem open als klein mijnmuseum."
+					]
+				}
+			]
+		},
+		"faq": [
+			{ "q": "Kun je Schacht Nulland bezoeken?", "a": "Ja. Vrijwilligers van Stichting De Koempels van de Domaniale houden de schacht open als klein mijnmuseum, op vaste dagen en op afspraak. De actuele openingstijden staan op schachtnulland.nl." },
+			{ "q": "Kun je trouwen in Schacht Nulland?", "a": "Ja. Sinds 1 januari 2015 is Schacht Nulland een officiële trouwlocatie van de gemeente Kerkrade, voor maximaal 25 personen." },
+			{ "q": "Is Schacht Nulland een rijksmonument?", "a": "Ja, onder nummer 23558. Het register beschrijft het als het schachtgebouw op het terrein Nulland van de Domaniale Mijn, in 1907 gebouwd als luchtschacht." }
+		],
 		"related": ["raadhuis-kerkrade", "schachtgebouw-oranje-nassau-1", "mijnwerkerslamp"]
 	},
 	{
@@ -1130,9 +1155,8 @@
 		"sale": "cart",
 		"tagline": "Het raadhuis aan de Markt, nagebouwd op de echte maten. In de kleur die jij kiest.",
 		"description": [
-			"Sinds 1913 staat het raadhuis aan de Markt in Kerkrade, gebouwd naar een ontwerp van gemeente-architect C.J. Duykers. De trap naar het bordes, de trapgevel met de leeuw erbovenop en het achtkantige torentje met zijn drie uien: iedereen die in Kerkrade komt, kent dit gebouw. Sinds 2001 is het een rijksmonument.",
-			"Voor veel Kerkradenaren is het meer dan een mooi gebouw. Hier vergaderde de gemeenteraad en hier zeiden generaties mensen ja tegen elkaar. Zelfs het klokje in het torentje heeft een verhaal: het hing ooit bij de Domaniale Mijn, waar het de mijnwerkers naar hun werk riep.",
-			"Dit model heb ik zelf ontworpen, op de echte maten van het gebouw, en naast oude en nieuwe foto's gelegd tot elk detail klopte: de banden en blokken van de gevel in reliëf, de dakkapellen met hun spitse kapjes, de tweezijdige bordestrap met balustrades en de aanbouw uit 1934 aan de achterkant. In de sokkel staat \"Raadhuis Kerkrade\" gegraveerd. Geen souvenir, maar een stuk Kerkrade voor op je kast.",
+			"Het raadhuis aan de Markt in Kerkrade, als model voor op je kast. Met de tweezijdige trap naar het bordes, de trapgevel met de leeuw, het achtkantige torentje met zijn drie uien en de aanbouw uit 1934 aan de achterkant.",
+			"Ik heb het zelf ontworpen op de echte maten van het rijksmonument. De lichte banden en blokken van de gevel staan in reliëf en in de sokkel staat \"Raadhuis Kerkrade\" gegraveerd. Geen souvenir, maar een stuk Kerkrade voor op je kast.",
 			"Je kiest zelf de kleur. Hij wordt in één kleur geprint: mat zwart zoals op de beelden, rood, of iets anders dat je in gedachten hebt. De beelden hierboven zijn 3D-weergaven van het ontwerp; zodra de eerste print van het bed komt, zet ik er echte foto's bij."
 		],
 		"highlights": [
@@ -1165,9 +1189,56 @@
 			{ "weergave": "3d", "file": "raadhuis-kerkrade-3d-06-donker.jpg", "subject": [4, 22, 92, 86], "alt": "Het model van het Raadhuis Kerkrade in mat zwart in een donkere studio" }
 		],
 		"seo": {
-			"title": "Raadhuis Kerkrade – 3D-geprint model",
-			"description": "3D-geprint model van het Raadhuis Kerkrade aan de Markt, nagebouwd op de echte maten. In 10 of 15 cm hoog, in de kleur die jij kiest. Vanaf €24,95."
+			"title": "Raadhuis Kerkrade: geschiedenis en 3D-model",
+			"description": "Het raadhuis aan de Markt in Kerkrade (1913) van C.J. Duykers: S.P.Q.K., het klokje uit de mijn en de leeuw. Als 3D-model op schaal, vanaf €24,95."
 		},
+		"achtergrond": {
+			"kop": "Het verhaal van het raadhuis aan de Markt",
+			"intro": "Op woensdag 22 oktober 1913, om half vijf, vergaderde de gemeenteraad van Kerkrade voor het eerst in het nieuwe raadhuis aan de Markt. Ruim een eeuw later vergadert de raad er nog en wordt er getrouwd. Dit zijn de verhalen die ik tegenkwam toen ik het gebouw nabouwde.",
+			"blokken": [
+				{
+					"kop": "Eigenlijk hoorde het aan de Hoofdstraat",
+					"tekst": [
+						"Met de mijnen groeide Kerkrade snel, en het oude raadhuis aan het Kerkplein werd veel te klein. Burgemeester, wethouders, raad en ambtenaren deelden daar samen één kamer. De raad twijfelde tussen een schuur aan de Markt en een pand aan de Hoofdstraat.",
+						"Gemeente-architect C.J. Duykers tekende zijn ontwerp voor de Hoofdstraat, want daar zag hij het nieuwe centrum van Kerkrade. Het werd toch de Markt: een raadsmeerderheid kreeg de aankoop van de Ackens-schuur voor ƒ 8.500 er pas door na een beroep bij de Kroon. Voor Duykers was dat een teleurstelling, want het terrein was eigenlijk te smal voor zijn ontwerp."
+					]
+				},
+				{
+					"kop": "Neorenaissance met een Romeinse knipoog",
+					"tekst": [
+						"Duykers leerde het vak bij Pierre Cuypers, de architect van het Rijksmuseum en het Centraal Station in Amsterdam. Voor het raadhuis keek hij volgens de gemeente waarschijnlijk vooral naar het stadhuis van Nieuwer-Amstel uit 1894. Het werd Hollandse neorenaissance: rode baksteen met lichte banden, een trapgevel met in een nis Sint-Lambertus uit het gemeentewapen en bovenop een leeuw, en een achtkantig torentje met drie uivormige bekroningen.",
+						"Boven de ingang staat S.P.Q.K., een knipoog naar het Romeinse S.P.Q.R. Het gebouw met zestien kamers kostte ruim ƒ 18.000. Duykers kreeg er een bonus van ƒ 200 voor, veel geld voor iemand die ƒ 1.100 per jaar verdiende."
+					]
+				},
+				{
+					"kop": "Het klokje uit de Domaniale Mijn",
+					"tekst": [
+						"Het klokje in het torentje riep eerst de mijnwerkers van de Domaniale Mijn naar hun werk en naar de schaft. In 1905 schonk de mijn het aan de pas opgerichte St. Petrusparochie. Toen hun kerk aan de St. Pieterstraat in 1974 gesloopt zou worden, kreeg de gemeente de klok.",
+						"Volgens de gemeente slaat hij elk heel en half uur, en luidt hij nog altijd een kwartier voordat de raad gaat vergaderen."
+					]
+				},
+				{
+					"kop": "Verbouwd, maar van buiten nog gaaf",
+					"tekst": [
+						"Al in 1922 klaagden ambtenaren over ruimtegebrek. Begin jaren dertig kwam er aan de achterkant een strakke aanbouw, die een tijdgenoot vergeleek met vishallen. In 1962 kreeg het interieur een hoge hal met een marmeren trap en 21 lampen van gesponnen glas, en sinds de verbouwing van 1996-1997 is er een lift en een ingang op straatniveau. De glas-in-loodramen in de raadzaal maakte Frans Nols in de jaren vijftig.",
+						"Sinds 27 juni 2001 is het raadhuis een rijksmonument, nummer 513749. Het register noemt onder meer hoe gaaf de buitenkant nog is."
+					]
+				},
+				{
+					"kop": "Zo bouwde ik het na",
+					"tekst": [
+						"Ik woon en werk in Kerkrade. Voor dit model gebruikte ik de bouwtekeningen uit de vergunning voor de torenrestauratie, de hoogtegegevens van de 3D BAG en negentien foto's. Tien daarvan stelde ik zo af dat ik het model er precies overheen kon leggen.",
+						"Zo vond ik iets wat de tekening niet laat zien: de trapgevel is in het echt hoger. De leeuw reikt tot 19,4 meter boven de Markt, niet tot 18,7, en de spits van het torentje staat op 28,4 meter boven de Markt. Het grote model is op schaal 1:190, dus één meter is daar ruim vijf millimeter. De banden en blokken steken een paar tienden van een millimeter uit de gevel: net genoeg om ze te zien en te voelen."
+					]
+				}
+			]
+		},
+		"faq": [
+			{ "q": "Wanneer is het raadhuis van Kerkrade gebouwd?", "a": "In 1912 en 1913, naar een ontwerp van gemeente-architect C.J. Duykers. De gemeenteraad nam het op 22 oktober 1913 in gebruik en op zondag 26 oktober mocht iedereen binnen kijken. De aanbouw aan de achterkant is van 1934, ook van Duykers." },
+			{ "q": "Wat betekent S.P.Q.K. op het raadhuis?", "a": "Senatus Populusque Kerkradiensis: de senaat en het volk van Kerkrade. Het is een knipoog naar S.P.Q.R., de afkorting van het oude Rome. Je ziet het in het stenen fronton boven de ingang, samen met Anno 1912." },
+			{ "q": "Kun je trouwen in het raadhuis van Kerkrade?", "a": "Ja. Het raadhuis aan de Markt is een van de officiële trouwlocaties van de gemeente Kerkrade. Voor data en kosten kijk je op de site van de gemeente." },
+			{ "q": "Is het raadhuis van Kerkrade een rijksmonument?", "a": "Ja, sinds 27 juni 2001, onder nummer 513749 (Markt 1). Het register prijst onder meer de bouwstijl, de plek aan de Markt en hoe gaaf de buitenkant nog is." }
+		],
 		"related": ["mijnschacht-nulland", "schachtgebouw-oranje-nassau-1", "mijnwerkerslamp"]
 	},
 	{
@@ -1328,6 +1399,46 @@
 			"title": "Koempel-eend – Limburgse mijnwerkerseend",
 			"description": "De Koempel-eend: een badeend met mijnwerkershelm en lamp. Een Limburgs cadeau met een knipoog, 3D-geprint in Limburg. €6,95."
 		},
+		"achtergrond": {
+			"kop": "Wat is een koempel?",
+			"intro": "Koempel is Limburgs voor mijnwerker, en ook voor maat of kameraad. Het woord stamt uit de tijd dat Zuid-Limburg draaide op steenkool, en het is nooit meer weggegaan.",
+			"blokken": [
+				{
+					"kop": "Van het Duitse Kumpel",
+					"tekst": [
+						"Koempel komt van het Duitse Kumpel, een verkleinvorm die teruggaat op Kumpan: makker. In Duitsland zeiden eerst alleen mijnwerkers het; later werd het een gewoon woord voor maat.",
+						"Begin twintigste eeuw kwam het in de Limburgse dialecten terecht, toen er veel Duitsers in de mijnen werkten. Niet iedereen zei koempel: rond Sittard en Geleen en in de Belgische mijnen was het kompel."
+					]
+				},
+				{
+					"kop": "Glück auf! en de taal van de mijn",
+					"tekst": [
+						"Onder de grond liepen Limburgs, Nederlands en Duits door elkaar. Mijnwerkers groetten elkaar met Glück auf!, van oorsprong de wens dat de ader zich voor je opent. Je wenste elkaar er ook mee dat je weer veilig boven kwam. Na de oorlog wilde men de Duitse groet afschaffen, maar dat lukte niet.",
+						"Een paar woorden uit het Kerkraads van de Domaniale Mijn: de mijn heette de koel en een mijnwerker een koelpiet, soms ook als scheldwoord. Onder de grond ging je bóttere, schaften. En wie zonder reden een dienst oversloeg, draaide een boemelsjiech. Drie keer achter elkaar, en je kon meestal meteen vertrekken."
+					]
+				},
+				{
+					"kop": "Na de dienst",
+					"tekst": [
+						"Het werk was zwaar en gevaarlijk, en onder de grond waren de mannen op elkaar aangewezen. Na de dienst ging iedereen naar het badlokaal, dat op Staatsmijn Maurits zo groot was als een voetbalveld. Daar schrobden ze elkaars rug: poekele, van poekel, rug. Toch bleven de randen van de ogen vaak zwart van het kolenstof.",
+						"Sint-Barbara was de beschermheilige van de mijnwerkers. Na de Tweede Wereldoorlog werd haar naamdag, 4 december, een vrije feestdag voor al het mijnpersoneel. In de mijnstreek wordt die dag nog altijd herdacht, al is het kleiner dan vroeger."
+					]
+				},
+				{
+					"kop": "Koempelmentaliteit",
+					"tekst": [
+						"Veel mijnwerkers kwamen van ver: uit Duitsland, Polen, Italië, Slovenië en nog meer landen, en uit de rest van Nederland. In 1958 werkten er meer dan 56.000 mensen in de Limburgse mijnen, meer dan ooit.",
+						"Het woord koempel bleef ook toen de mijnen dicht waren. Koempelmentaliteit staat voor hard werken, niet opgeven en er voor elkaar zijn. Dat woord is eigenlijk pas na de mijnsluiting echt gaan leven, en supporters van Roda JC noemen zich graag koempels."
+					]
+				}
+			]
+		},
+		"faq": [
+			{ "q": "Wat betekent koempel?", "a": "Mijnwerker, en ook maat of kameraad. Het Limburgse woord komt van het Duitse Kumpel en kwam begin twintigste eeuw via de mijnen in de dialecten terecht." },
+			{ "q": "Wat betekent Glück auf?", "a": "Het is de oude groet van mijnwerkers, ook in de Limburgse mijnen. Van oorsprong wens je iemand toe dat de ader zich voor hem opent, maar de groet staat ook voor weer veilig boven komen." },
+			{ "q": "Wat is koempelmentaliteit?", "a": "Hard werken, niet opgeven en er voor elkaar zijn, zoals de mijnwerkers onder de grond. Het begrip leeft vooral sinds de mijnen dicht zijn, onder meer bij Roda JC in Kerkrade." },
+			{ "q": "Wanneer sloot de laatste mijn in Limburg?", "a": "Op 31 december 1974 kwam bij de Oranje-Nassau I in Heerlen de laatste wagon kolen boven. Minister Den Uyl had de sluiting van de mijnen op 17 december 1965 in Heerlen aangekondigd. De Domaniale Mijn in Kerkrade, de oudste van Nederland, sloot al in 1969." }
+		],
 		"related": ["koempel-eend-kerst", "mijnwerkerslamp", "dr-joep"]
 	},
 	{
@@ -1439,6 +1550,31 @@
 			"title": "Vlaai sleutelhanger – Limburgse pruimenvlaai",
 			"description": "Sleutelhanger in de vorm van een punt Limburgse pruimenvlaai. Een klein cadeau met een glimlach, 3D-geprint in Limburg. €3,95."
 		},
+		"achtergrond": {
+			"kop": "Wat is een Limburgse vlaai?",
+			"intro": "Een vlaai is een ronde, zoete taart met een dunne bodem van gistdeeg en een royale vulling. Of zoals ze in Limburg zeggen: dun van leer, dik van smeer.",
+			"blokken": [
+				{
+					"kop": "Feestgebak van de boerderij",
+					"tekst": [
+						"Vlaai komt van de boerderij. De boerin bakte hem met fruit uit de eigen boomgaard. In 1878 beschreef Jacobus Craandijk een oogstfeest op een Limburgse hoeve, met op tafel \"de koek van tarwemeel met vruchtenmoes, die een Limburgsche eigenaardigheid is en vlaai wordt genoemd\".",
+						"Tot halverwege de twintigste eeuw was vlaai iets voor bijzondere dagen: kermis, processie, bruiloft of communie. Pas toen de bakker vlaaien ging bakken, werd het een gewoon zondagsgebak. Ook bij de koffietafel na een uitvaart hoort in Limburg vlaai."
+					]
+				},
+				{
+					"kop": "Open, met kruimels of met een raster",
+					"tekst": [
+						"Er zijn drie soorten: de open vlaai, de kruimelvlaai en de vlaai met reepjes deeg of een dekseltje erop. Daaronder zit van alles: pruimen, kersen, appel, abrikozen, kruisbessen, rijstpap, pudding of kwark. De pruimenvlaai met een raster van deegreepjes is een klassieker. Die hangt aan deze sleutelhanger.",
+						"De bodem is stevig genoeg om een stuk gewoon uit de hand te eten. Veel Limburgers doen dat ook zo, zonder vorkje."
+					]
+				}
+			]
+		},
+		"faq": [
+			{ "q": "Wat is een echte Limburgse vlaai?", "a": "Sinds januari 2024 is \"Limburgse vlaai\" een Europees beschermde naam (BGA), aangevraagd door Nederlandse en Belgische bakkers. Zo'n vlaai komt uit Nederlands of Belgisch Limburg, heeft een bodem van zoet gistdeeg van hooguit een centimeter dik en is 10 tot 30 centimeter groot. Vulling en bovenkant bakken mee in de oven; slagroom of gelei erop na het bakken mag niet." },
+			{ "q": "Waar komt het woord vlaai vandaan?", "a": "Van het Middelnederlandse vlade, platte koek, net als het Duitse Fladen. Vla is eigenlijk hetzelfde woord: in het westen ging het alleen nog de vulling aanduiden, en zo werd het onze vla." },
+			{ "q": "Hoe heet vlaai in het Limburgs?", "a": "Dat verschilt per plaats: vlaai, vlaoj, flaai, vlaam of vla." }
+		],
 		"related": ["poefel-sleutelhanger", "kirchroa-sleutelhanger", "koempel-eend"]
 	},
 	{
@@ -1469,6 +1605,29 @@
 			"title": "Poefel sleutelhanger – Limburgse poefel",
 			"description": "Sleutelhanger in de vorm van een echte Limburgse poefel, compleet met poedersuiker en jam. 3D-geprint in Limburg. €4,95."
 		},
+		"achtergrond": {
+			"kop": "Wat is een poefel?",
+			"intro": "Een poefel is gefrituurd gebak uit het oosten van Zuid-Limburg, familie van de oliebol en de nonnevot. Buiten de streek weten veel mensen niet wat het is. Hier in Kerkrade hoort hij bij vastelaovend.",
+			"blokken": [
+				{
+					"kop": "Rond, gevuld en wit van de suiker",
+					"tekst": [
+						"Bij de bakker is een poefel meestal een ronde bol zoet deeg uit de frituur, opengesneden en gevuld met banketbakkersroom, slagroom of jam. Er gaat poedersuiker overheen. Hij lijkt dus op een berlinerbol, al liggen ze bij de bakker vaak als twee aparte dingen naast elkaar."
+					]
+				},
+				{
+					"kop": "Een woord uit Kerkrade en omgeving",
+					"tekst": [
+						"Het Woordenboek van de Limburgse Dialecten kent de poefel uit Kerkrade, Simpelveld, Bocholtz, Nieuwenhagen, Ubachsberg en Mechelen. Daar staat ook een mooie voorbeeldzin bij: \"Mit vasteloavend bikt de mam poeffele.\" Met carnaval bakt moeder poefels.",
+						"Ook in Heerlen kennen ze hem goed. En sommige bakkers maken ze niet alleen met vastelaovend, maar ook rond oud en nieuw."
+					]
+				}
+			]
+		},
+		"faq": [
+			{ "q": "Wat is een poefel?", "a": "Een Limburgs frituurgebakje dat lijkt op een berlinerbol: een ronde bol deeg, gevuld met banketbakkersroom, slagroom of jam en bestoven met poedersuiker. Je eet hem vooral met vastelaovend, het Limburgse carnaval." },
+			{ "q": "Wat is het verschil tussen een poefel en een nonnevot?", "a": "Allebei Limburgs frituurgebak voor vastelaovend, maar een nonnevot is een geknoopte streng gistdeeg met suiker, in Zuid-Limburg ook strik of sjtrik genoemd. Een poefel is een ronde, gevulde bol. Familie dus, maar niet hetzelfde. Sommige mensen gebruiken poefel wel als verzamelnaam voor allebei." }
+		],
 		"related": ["vlaai-sleutelhanger", "kirchroa-sleutelhanger", "koempel-eend"]
 	},
 	{
