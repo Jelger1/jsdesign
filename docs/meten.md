@@ -2,7 +2,7 @@
 
 De site zet gebeurtenissen in de `dataLayer` (`track()` in `src/js/util.js`). Tag Manager (GTM-5RSJNWH6, sinds 28-11-2026; daarvoor GTM-MQLPSW9X) laadt pas
 als een bezoeker toestemming geeft voor statistieken (`src/js/consent.js`) en stuurt ze dan door naar GA4
-(G-0SLM0NK7CF, property "JelgerS3D" 555289449, die ook jelgersdesign.nl meet). Zonder toestemming gaat er niets weg.
+(G-0SLM0NK7CF, property 555289449, sinds 30-11-2026 "JelgersDesign" genoemd; daarvoor "JelgerS3D"). Zonder toestemming gaat er niets weg.
 Nooit persoonsgegevens of wat iemand typt. Ook `item_variant` in de ecommerce-items is alleen de vaste variant
 (`variantLabel` uit `cart.js`), nooit de tekst op een sleutelhanger of een kleurwens (tot 30-11-2026 ging die mee).
 
@@ -50,6 +50,13 @@ script vanaf dat pad in plaats van googletagmanager.com.
 De wizard "Google-taggateway" in Tag Manager stelt "Instellen met Fastly" voor. Dat komt doordat GitHub Pages zelf via
 Fastly wordt geserveerd (`X-Fastly-Request-ID`). Die Fastly is van GitHub, niet van ons, dus "Log in bij Fastly" kan
 niet werken: **Annuleren**. Besloten 30-11-2026: geen gateway zolang de site op GitHub Pages zonder eigen CDN staat.
+
+**Diagnostische gegevens "Urgent: toestemmingspercentage van 0%"** is verwacht en mag blijven staan. Google kijkt
+daarbij naar `ad_user_data` (advertentietoestemming). De site heeft geen Google Ads, dus de cookiemelding vraagt daar
+niet om en het staat altijd op geweigerd. Statistieken (`analytics_storage`) gaan wel goed op "granted". Niet
+"oplossen" door advertentietoestemming op granted te zetten of de standaard per regio te maken: dat is zonder
+toestemming en zonder advertenties onjuist. Komt Google Ads er ooit bij (`ads` in site.json), dan verschijnt de
+categorie Marketing in de cookiemelding en verdwijnt de melding vanzelf.
 
 Komt er een gebeurtenis bij, zet hem dan ook in de regex van de trigger. Komt er een tag met een **ander script** bij
 (Meta-pixel, Hotjar, Clarity), dan moet die eerst in de CSP (`BRONNEN` in `src/templates/csp.js`), in de cookiemelding
