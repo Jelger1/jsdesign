@@ -1,6 +1,6 @@
 # Meten: wat de site doorgeeft aan Tag Manager en GA4
 
-De site zet gebeurtenissen in de `dataLayer` (`track()` in `src/js/util.js`). Tag Manager (GTM-MQLPSW9X) laadt pas
+De site zet gebeurtenissen in de `dataLayer` (`track()` in `src/js/util.js`). Tag Manager (GTM-5RSJNWH6, sinds 28-11-2026; daarvoor GTM-MQLPSW9X) laadt pas
 als een bezoeker toestemming geeft voor statistieken (`src/js/consent.js`) en stuurt ze dan door naar GA4
 (G-0SLM0NK7CF, property "JelgerS3D" 555289449, die ook jelgersdesign.nl meet). Zonder toestemming gaat er niets weg.
 Nooit persoonsgegevens of wat iemand typt.
@@ -19,18 +19,32 @@ Nooit persoonsgegevens of wat iemand typt.
 | `chat_vraag` | een vraag aan Jelly-bot | `via` (`tip` of `typen`); nooit de vraag zelf |
 | `chat_naar_jelger` | "Stuur je vraag naar Jelger" | geen |
 | `contact_klik` | een klik naar het contactformulier | `link_tekst`, `onderdeel` (header, footer of sectie), `onderwerp` |
+| `nieuwsbrief_melding` | de nieuwsbriefmelding (pop-up) verschijnt of wordt weggeklikt | `stap` (`getoond` of `weggeklikt`), `na_seconden` |
+| `review_verstuurd` | een recensie verstuurd | `sterren` |
 
 ## Tag Manager: het importbestand
 
 `docs/gtm/jelgersdesign-gebeurtenissen.json` bevat:
+- de Google-tag (G-0SLM0NK7CF) op "All Pages": de basis van GA4, met de paginaweergaven;
 - één GA4-gebeurtenistag ("GA4 - gebeurtenissen van de site") met gebeurtenisnaam `{{Event}}` en de velden hierboven
   als parameters (`item_id` heet in GA4 `product_id`);
 - één trigger ("Gebeurtenissen van de site"): een aangepaste gebeurtenis met de lijst hierboven als regex;
-- tien gegevenslaagvariabelen ("DLV - …").
+- dertien gegevenslaagvariabelen ("DLV - …").
 
 Importeren: Tag Manager > Beheer > Container importeren > kies het bestand > werkruimte "Bestaande" (Default
 Workspace) > **Samenvoegen** > "Conflicterende tags, triggers en variabelen hernoemen" > Bevestigen. Daarna
 **Voorbeeld** (testen) en **Verzenden** (publiceren).
+
+Stand 30-11-2026: dit bestand is geïmporteerd en gepubliceerd (versie 2 van GTM-5RSJNWH6; gecontroleerd in de publieke
+gtm.js). Testen in **Voorbeeld**: klik op de site eerst "Alles accepteren" in de cookiemelding, anders laadt Tag
+Manager niet en vuurt er niets. **Tagdekking** blijft laag: hij telt alleen bezoeken mét toestemming.
+
+Plak **nooit** de installatiecode van Tag Manager in de head, ook niet de variant voor de **Google-taggateway**
+(`j.src='/4tmm'+dl`). De gewone code laadt Tag Manager vóór de toestemming (AVG) en wordt door de CSP geblokkeerd.
+De gateway serveert de tags via een pad op je eigen domein en werkt alleen achter een CDN of proxy (zoals Cloudflare)
+die dat pad doorstuurt naar Google; jelgersdesign.nl draait op GitHub Pages zonder proxy, dus `/4tmm` geeft een 404.
+Pas als de site achter Cloudflare staat, kan de gateway via Cloudflare worden aangezet, en dan laadt consent.js het
+script vanaf dat pad in plaats van googletagmanager.com.
 
 Komt er een gebeurtenis bij, zet hem dan ook in de regex van de trigger. Komt er een tag met een **ander script** bij
 (Meta-pixel, Hotjar, Clarity), dan moet die eerst in de CSP (`BRONNEN` in `src/templates/csp.js`), in de cookiemelding
@@ -46,3 +60,8 @@ en in de privacyverklaring; anders blokkeert de browser hem.
 - **Beheer > Gegevensstreams > de stream > Tagging-instellingen configureren > Intern verkeer definiëren:** je eigen
   IP-adres; daarna bij **Gegevensfilters** het filter "Internal Traffic" op **Actief**.
 - **Beheer > Productkoppelingen > Search Console-koppelingen:** jelgersdesign.nl koppelen.
+- **Privacy:** bij **Accountinstellingen** de verwerkersvoorwaarden (Data Processing Terms) accepteren en alle opties
+  voor het delen van gegevens met Google uitzetten; bij **Gegevensverzameling** Google-signalen uit laten. De
+  privacyverklaring noemt alleen statistieken na toestemming.
+- **Namen:** property "JelgerS3D" hernoemen naar JelgersDesign en de gegevensstream naar jelgersdesign.nl (de
+  meet-ID G-0SLM0NK7CF blijft gelijk, dus er verandert niets aan de site).
