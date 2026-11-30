@@ -3,7 +3,8 @@
 De site zet gebeurtenissen in de `dataLayer` (`track()` in `src/js/util.js`). Tag Manager (GTM-5RSJNWH6, sinds 28-11-2026; daarvoor GTM-MQLPSW9X) laadt pas
 als een bezoeker toestemming geeft voor statistieken (`src/js/consent.js`) en stuurt ze dan door naar GA4
 (G-0SLM0NK7CF, property "JelgerS3D" 555289449, die ook jelgersdesign.nl meet). Zonder toestemming gaat er niets weg.
-Nooit persoonsgegevens of wat iemand typt.
+Nooit persoonsgegevens of wat iemand typt. Ook `item_variant` in de ecommerce-items is alleen de vaste variant
+(`variantLabel` uit `cart.js`), nooit de tekst op een sleutelhanger of een kleurwens (tot 30-11-2026 ging die mee).
 
 ## De gebeurtenissen
 
@@ -57,6 +58,10 @@ en in de privacyverklaring; anders blokkeert de browser hem.
 - **Beheer > Aangepaste definities > Aangepaste dimensie maken** (bereik: gebeurtenis): `lead_type`, `via`,
   `onderdeel`, `link_tekst`, `onderwerp`, `bron`, `source`, `product_id`.
 - **Beheer > Gegevensverzameling en -aanpassing > Gegevensbewaring:** 14 maanden.
+- **Beheer > Gegevensstreams > de stream > Verbeterde meting > tandwiel:** **Formulierinteracties uit**. De site meldt
+  een echte aanvraag zelf als `generate_lead` (pas als het versturen gelukt is). De automatische `form_start` en
+  `form_submit` zijn ruis: ze vuren ook bij het kiezen van een variant op een productpagina (dat is een formulier) en
+  bij een poging die niet verstuurd werd. Paginaweergaven, scrollen, uitgaande klikken en downloads blijven aan.
 - **Beheer > Gegevensstreams > de stream > Tagging-instellingen configureren > Intern verkeer definiëren:** je eigen
   IP-adres; daarna bij **Gegevensfilters** het filter "Internal Traffic" op **Actief**.
 - **Beheer > Productkoppelingen > Search Console-koppelingen:** jelgersdesign.nl koppelen.

@@ -120,6 +120,8 @@ export function getLines() {
 			textLabel: product.personalize ? 'Tekst op het product' : 'Wens van de klant',
 			name: product.name,
 			label: details,
+			// Alleen de vaste variant, zonder wat de klant typte: dit gaat naar GA4 (item_variant). Laten staan.
+			variantLabel: variant.label || '',
 			fullName: product.name + (details ? ' – ' + details : ''),
 			price: variant.price,
 			lineTotal: variant.price * item.qty,

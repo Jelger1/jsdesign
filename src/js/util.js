@@ -55,9 +55,10 @@ export function track(event, params) {
 	window.dataLayer.push(Object.assign({ event: event }, params || {}));
 }
 
-// Winkelwagenregels -> GA4 "items"
+// Winkelwagenregels -> GA4 "items". item_variant is alleen de vaste variant: de tekst die een klant zelf typt
+// (naam op een sleutelhanger, kleurwens) gaat nooit naar Google.
 export function trackItems(lines) {
 	return lines.map(function (line) {
-		return { item_id: line.id, item_name: line.name, item_variant: line.label || undefined, price: line.price, quantity: line.qty };
+		return { item_id: line.id, item_name: line.name, item_variant: line.variantLabel || undefined, price: line.price, quantity: line.qty };
 	});
 }

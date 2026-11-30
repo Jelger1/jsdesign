@@ -177,7 +177,7 @@ export function addAndShow(id, variantId, source, text) {
 	if (!key) return;
 	highlightKey = key;
 	const added = cart.getLines().find(function (line) { return line.key === key; });
-	track('add_to_cart', { source: source || 'product', ecommerce: { currency: 'EUR', value: added.price, items: [{ item_id: id, item_name: added.name, item_variant: added.label || undefined, price: added.price, quantity: 1 }] } });
+	track('add_to_cart', { source: source || 'product', ecommerce: { currency: 'EUR', value: added.price, items: [{ item_id: id, item_name: added.name, item_variant: added.variantLabel || undefined, price: added.price, quantity: 1 }] } });
 	laatstWeg = null;
 	addedEl.classList.remove('is-weg');
 	addedEl.textContent = '✓ ' + added.fullName + ' is toegevoegd';
