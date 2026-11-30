@@ -835,6 +835,8 @@ async function build() {
 	Object.keys(sitemapFiles).forEach(function (file) { write(file, sitemapFiles[file]); });
 	write('feed.xml', buildFeed(products, images, site, shop));
 	write('robots.txt', discovery.robots(site, MODE));
+	// Bing Webmaster Tools: eigendomsbewijs in de hoofdmap, met dezelfde code als de metatag op de homepage. Laten staan.
+	if (site.verificatie && site.verificatie.bing) write('BingSiteAuth.xml', '<?xml version="1.0"?>\n<users>\n\t<user>' + site.verificatie.bing + '</user>\n</users>');
 	write('llms.txt', discovery.llms(ctx, false));
 	write('llms-full.txt', discovery.llms(ctx, true));
 	write('ai/kennis.json', JSON.stringify(discovery.kennis(ctx), null, '\t') + '\n');

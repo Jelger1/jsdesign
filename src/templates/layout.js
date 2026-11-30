@@ -264,6 +264,8 @@ function layout(page, ctx) {
 		+ '\t<meta name="robots" content="' + (noindex ? 'noindex, ' + (productie ? 'follow' : 'nofollow') : 'index, follow, max-snippet:-1, max-image-preview:large') + '">\n'
 		+ '\t<link rel="canonical" href="' + h.esc(canonical) + '">\n'
 		+ '\t<meta name="theme-color" content="#080a0d">\n'
+		// Bing Webmaster Tools controleert het eigendom op de homepage (ook via BingSiteAuth.xml, build.js stap 6). Laten staan.
+		+ (page.name === 'home' && site.verificatie && site.verificatie.bing ? '\t<meta name="msvalidate.01" content="' + h.esc(site.verificatie.bing) + '">\n' : '')
 		+ '\t<meta property="og:type" content="' + (page.ogType || 'website') + '">\n'
 		+ '\t<meta property="og:url" content="' + h.esc(canonical) + '">\n'
 		+ '\t<meta property="og:title" content="' + h.esc(page.ogTitle || page.title) + '">\n'
