@@ -994,7 +994,7 @@
 			{
 				"file": "3d-mijnlamp2.jpeg",
 				"subject": [29, 5, 68, 90],
-				"alt": "De mijnwerkerslamp schuin van voren, met warm licht door de geribbelde kap en strepen licht door de spleten in de kop"
+				"alt": "De 3D-geprinte mijnlamp schuin van voren, met warm licht door de geribbelde kap en strepen licht door de spleten in de kop"
 			}
 		],
 		"video": {
@@ -1004,7 +1004,7 @@
 			"alt": "Animatie waarin de onderdelen van de mijnwerkerslamp samenkomen: de voet met snoer, de fitting met lamp, de geribbelde kap en de kop met beugel. Daarna gaat de lamp in het donker aan."
 		},
 		"seo": {
-			"title": "Limburgse mijnwerkerslamp als tafellamp",
+			"title": "Mijnwerkerslamp: de mijnlamp als tafellamp",
 			"description": "De mijnwerkerslamp van vroeger als tafellamp van nu: 3D-geprint in Kerkrade, 30 cm hoog, met wifi-lamp (E14) in elke kleur en een snoer van 4 meter."
 		},
 		"achtergrond": {
@@ -1027,6 +1027,7 @@
 			]
 		},
 		"faq": [
+			{ "q": "Is dit een echte oude mijnlamp?", "a": "Nee, dit is een nieuwe tafellamp naar mijn eigen ontwerp. Oude veiligheidslampen zijn van messing, koper of ijzer en branden op olie of benzine. Deze lamp is 3D-geprint van bioplastic en geeft licht met een wifi-lamp." },
 			{ "q": "Hoe heet een mijnwerkerslamp?", "a": "Het gewone woord is mijnlamp. Ook davylamp wordt vaak gebruikt, naar Humphry Davy, die in 1815 de veiligheidslamp bedacht. In de Limburgse mijnen gebruikte men namen als benzinelamp, potlamp en petlamp." },
 			{ "q": "Hoe werkt een mijnwerkerslamp?", "a": "Bij een davylamp brandt de vlam achter fijn metaalgaas. Het gaas voert de hitte af, zodat mijngas buiten de lamp niet ontbrandt. Is er mijngas, dan verschijnt boven een klein vlammetje een lichtblauwe kegel: hoe langer die kegel, hoe meer gas." },
 			{ "q": "Welke soorten mijnlampen zijn er?", "a": "Grofweg drie groepen: lampen met een open vlam, zoals de olielamp en de carbidlamp; veiligheidslampen met een vlam achter gaas, zoals de davylamp en de benzinelamp; en elektrische lampen op een accu, zoals de potlamp en de petlamp." },
