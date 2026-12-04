@@ -24,3 +24,14 @@ node tools/mail-nieuwe-naam.mjs      # koppen als plaatje (via Edge) en beide ma
 
 Daarna bouwen en uitrollen: de plaatjes staan op `jelgersdesign.nl/assets/nieuwsbrief/2026-11/`. De koppen zijn
 plaatjes omdat Gmail geen eigen lettertypen laadt; met de site-lettertypen als tekst zou je daar Arial zien.
+
+## E-mailhandtekening (Gmail)
+
+`handtekening.html`: open hem in Chrome of Edge, klik op **Kopieer handtekening** en plak in Gmail
+(Instellingen → Alle instellingen bekijken → Algemeen → Handtekening). De stappen staan op de pagina zelf, met een
+tekstversie voor de Gmail-app op de telefoon.
+
+Het logo is `jelgersdesign.nl/assets/mail/handtekening-v1.png`, gemaakt door `build.js` (`MAIL_HANDTEKENING`) uit
+`src/partials/logo.svg`: het logo op een Midnight Slate-tegel, zodat het op wit en in donkere modus goed staat. Gmail
+bewaart plaatjes per adres: verander je het, verhoog dan `-v1` naar `-v2` en plak de handtekening opnieuw. De gegevens
+(KvK, links) staan met de hand in de pagina; verandert er iets in `data/site.json`, pas het daar ook aan.
