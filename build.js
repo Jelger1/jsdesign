@@ -441,9 +441,6 @@ function buildCatalog(products, images) {
 // De slogan is die van de webshop (shop.json), niet de merkregel van JelgersDesign: de mails gaan over bestellingen.
 // Het logo bovenaan de mails (de functie gebruikt het als winkel.json het noemt; de oude sites hebben alleen het teken)
 const MAIL_LOGO = { beeld: 'assets/mail/logo-js-design.png', breedte: 140, hoogte: 41 };
-// Het logo in de Gmail-handtekening (docs/mails/handtekening.html): tegel van breedte x hoogte met het logo erin, 3x scherp.
-// Gmail bewaart plaatjes per adres: verander je dit plaatje, geef het dan een nieuwe naam (-v2) en plak de handtekening opnieuw.
-const MAIL_HANDTEKENING = { beeld: 'assets/mail/handtekening-v1.png', breedte: 164, hoogte: 52, logo: 128, hoek: 10 };
 
 // De koppen van de functiemails als plaatje (data/mail-koppen.json, gemaakt door tools/mail-koppen-functie.mjs):
 // { tekst: { src, w, h } }. De functie gebruikt een plaatje als de tekst van een kop hier precies in staat.
@@ -487,16 +484,6 @@ function mailImageName(product, images) {
 	return path.basename(h.imgPath(images, product.images[0].file, 400, '', true)).replace(/\.\w+$/, '.jpg');
 }
 
-// Het logo uit de header met de kleuren die header.css het geeft (de drie delen van het teken in de pijlerkleuren, DESIGN
-// in Misty Sage), want een mail heeft die CSS niet. Bedoeld voor een donkere ondergrond.
-function gekleurdLogoSvg() {
-	const kleuren = { digitaal: '#03bcca', branding: '#f10067', tastbaar: '#f3fffd' };
-	return fs.readFileSync(path.join(ROOT, 'src/partials/logo.svg'), 'utf8')
-		.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
-		.replace(/class="logo-deel logo-deel--(\w+)"/g, function (m, deel) { return 'fill="' + kleuren[deel] + '"'; })
-		.replace('fill="currentColor"', 'fill="#f3fffd"');
-}
-
 async function buildMailImages(products, images) {
 	const sharp = require('sharp');
 	const dir = path.join(DIST, 'assets/mail');
@@ -505,26 +492,16 @@ async function buildMailImages(products, images) {
 		src: path.join(ROOT, 'assets/brand/js-icon.svg'), out: 'logo.png',
 		make: function () { return sharp(this.src, { density: 300 }).resize({ width: 88 }).png({ compressionLevel: 9 }); } // 2x van 44x41
 	}, {
-		// Het hele logo voor bovenaan de mails (zie MAIL_LOGO)
+		// Het hele logo voor bovenaan de mails (zie MAIL_LOGO): het logo uit de header, met de kleuren die header.css het
+		// geeft (de drie delen van het teken in de pijlerkleuren, DESIGN in Misty Sage), want een mail heeft die CSS niet
 		src: path.join(ROOT, 'src/partials/logo.svg'), out: path.basename(MAIL_LOGO.beeld),
 		make: function () {
-			return sharp(Buffer.from(gekleurdLogoSvg()), { density: 300 }).resize({ width: MAIL_LOGO.breedte * 2 }).png({ compressionLevel: 9 });
-		}
-	}, {
-		// Het logo voor de Gmail-handtekening (zie MAIL_HANDTEKENING): op een Midnight Slate-tegel met ronde hoeken, net als
-		// het app-icoon, zodat het op wit én in de donkere modus van Gmail staat. Geen lichte achtergrond: die wordt in
-		// donkere modus een witte balk. Het logo wordt eerst strak bijgesneden, zodat het precies in het midden staat.
-		src: path.join(ROOT, 'src/partials/logo.svg'), out: path.basename(MAIL_HANDTEKENING.beeld),
-		make: function () {
-			const m = MAIL_HANDTEKENING, x3 = 3, b = m.breedte * x3, hg = m.hoogte * x3;
-			return { toFile: async function (out) {
-				const logo = await sharp(Buffer.from(gekleurdLogoSvg()), { density: 600 }).trim().resize({ width: m.logo * x3 }).png().toBuffer();
-				const maat = await sharp(logo).metadata();
-				const tegel = '<svg xmlns="http://www.w3.org/2000/svg" width="' + b + '" height="' + hg + '"><rect width="' + b + '" height="' + hg + '" rx="' + m.hoek * x3 + '" fill="#080a0d"/></svg>';
-				await sharp(Buffer.from(tegel))
-					.composite([{ input: logo, left: Math.round((b - maat.width) / 2), top: Math.round((hg - maat.height) / 2) }])
-					.png({ compressionLevel: 9 }).toFile(out);
-			} };
+			const kleuren = { digitaal: '#03bcca', branding: '#f10067', tastbaar: '#f3fffd' };
+			const svg = fs.readFileSync(this.src, 'utf8')
+				.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+				.replace(/class="logo-deel logo-deel--(\w+)"/g, function (m, deel) { return 'fill="' + kleuren[deel] + '"'; })
+				.replace('fill="currentColor"', 'fill="#f3fffd"');
+			return sharp(Buffer.from(svg), { density: 300 }).resize({ width: MAIL_LOGO.breedte * 2 }).png({ compressionLevel: 9 });
 		}
 	}].concat(products.map(function (p) {
 		return {
@@ -769,6 +746,10 @@ async function build() {
 	}
 	if (fs.existsSync(path.join(ROOT, 'assets/mailkoppen'))) {
 		fs.cpSync(path.join(ROOT, 'assets/mailkoppen'), path.join(DIST, 'assets/mailkoppen'), { recursive: true });
+	}
+	// De e-mailhandtekening (tools/handtekening.mjs): verstuurde mails laden de plaatjes van de site, dus oude versies blijven staan
+	if (fs.existsSync(path.join(ROOT, 'assets/handtekening'))) {
+		fs.cpSync(path.join(ROOT, 'assets/handtekening'), path.join(DIST, 'assets/handtekening'), { recursive: true });
 	}
 
 	// Video's worden niet door de build gecomprimeerd (daar is ffmpeg voor nodig): "npm run video" maakt de

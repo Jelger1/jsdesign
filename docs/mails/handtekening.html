@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>E-mailhandtekening JelgersDesign</title>
-<!-- Alleen voor deze uitlegpagina. De handtekening zelf heeft alles inline (Gmail laadt geen stylesheets of eigen
-     lettertypen), en het logo komt van https://jelgersdesign.nl/assets/mail/handtekening-v1.png (gemaakt door build.js,
-     zie MAIL_HANDTEKENING). Gegevens komen uit data/site.json: verandert daar iets, pas het hier ook aan en plak opnieuw. -->
+<!-- Gemaakt door tools/handtekening.mjs: pas dat script aan, niet deze pagina. De plaatjes staan op
+     https://jelgersdesign.nl/assets/handtekening/v2/ en laden pas als de site is uitgerold. -->
 <style>
 	body { margin: 0; background: #eef2f2; color: #151920; font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; }
 	main { max-width: 640px; margin: 40px auto; padding: 0 20px; }
@@ -14,7 +13,7 @@
 	h2 { font-size: 16px; margin: 32px 0 8px; }
 	p { margin: 0 0 12px; }
 	.vak { background: #fff; border: 1px solid #d5dcdc; border-radius: 12px; padding: 28px; }
-	.knoppen { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0 0; }
+	.knoppen { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 20px 0 0; }
 	button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 18px; background: #080a0d; color: #f3fffd; cursor: pointer; }
 	button:hover { background: #027a84; }
 	button.licht { background: #fff; color: #151920; border: 1px solid #b4bcc4; }
@@ -29,19 +28,24 @@
 <body>
 <main>
 	<h1>E-mailhandtekening</h1>
-	<p class="klein">Voor sielerjelger@gmail.com. Gemaakt op 4 december 2026.</p>
+	<p class="klein">Voor sielerjelger@gmail.com.</p>
 
 	<div class="vak">
-		<!-- HANDTEKENING: alles tussen deze twee regels wordt gekopieerd -->
 		<div id="handtekening"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;">
-<tr><td style="padding:0;font-size:15px;line-height:20px;font-weight:bold;color:#151920;">Jelger Sieler</td></tr>
-<tr><td style="padding:2px 0 14px 0;font-size:13px;line-height:18px;color:#5b6470;">Branding &middot; Digitaal &middot; Tastbaar</td></tr>
-<tr><td style="padding:0 0 14px 0;"><a href="https://jelgersdesign.nl" style="text-decoration:none;"><img src="https://jelgersdesign.nl/assets/mail/handtekening-v1.png" width="164" height="52" alt="JelgersDesign" style="display:block;width:164px;height:52px;border:0;"></a></td></tr>
-<tr><td style="padding:0;font-size:13px;line-height:20px;"><a href="mailto:sielerjelger@gmail.com" style="color:#151920;text-decoration:none;">sielerjelger@gmail.com</a></td></tr>
-<tr><td style="padding:0;font-size:13px;line-height:20px;"><a href="https://jelgersdesign.nl" style="color:#027a84;text-decoration:none;font-weight:bold;">jelgersdesign.nl</a><span style="color:#b4bcc4;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span><a href="https://www.instagram.com/jelgersdesign.nl/" style="color:#027a84;text-decoration:none;">Instagram</a><span style="color:#b4bcc4;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span><a href="https://www.linkedin.com/in/jelger-sieler-9146a9306/" style="color:#027a84;text-decoration:none;">LinkedIn</a></td></tr>
-<tr><td style="padding:8px 0 0 0;font-size:11px;line-height:16px;color:#6b7480;">Kerkrade&nbsp;&nbsp;&middot;&nbsp;&nbsp;KvK 99394030</td></tr>
+<tr><td style="padding:0;font-size:16px;line-height:20px;font-weight:bold;color:#151920;">Jelger Sieler</td></tr>
+<tr><td style="padding:4px 0 0 0;font-size:13px;line-height:20px;"><a href="mailto:sielerjelger@gmail.com" style="color:#151920;text-decoration:none;">sielerjelger@gmail.com</a></td></tr>
+<tr><td style="padding:0 0 14px 0;font-size:13px;line-height:20px;"><a href="https://jelgersdesign.nl" style="color:#027a84;text-decoration:none;font-weight:bold;">jelgersdesign.nl</a><span style="color:#b4bcc4;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span><a href="https://www.instagram.com/jelgersdesign.nl/" style="color:#027a84;text-decoration:none;">Instagram</a><span style="color:#b4bcc4;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;</span><a href="https://www.linkedin.com/in/jelger-sieler-9146a9306/" style="color:#027a84;text-decoration:none;">LinkedIn</a></td></tr>
+<tr><td style="padding:0 0 14px 0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>
+<td style="padding:0;vertical-align:top;"><a href="https://jelgersdesign.nl" style="text-decoration:none;"><img src="https://jelgersdesign.nl/assets/handtekening/v2/logo.png" width="168" height="110" alt="JelgersDesign" style="display:block;width:168px;height:110px;border:0;"></a></td>
+<td style="padding:0;vertical-align:top;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+<tr><td style="padding:0;"><a href="https://jelgersdesign.nl/design-branding.html" style="text-decoration:none;"><img src="https://jelgersdesign.nl/assets/handtekening/v2/label-branding.png" width="117" height="40" alt="Branding" style="display:block;width:117px;height:40px;border:0;"></a></td></tr>
+<tr><td style="padding:0;"><a href="https://jelgersdesign.nl/websites-interactie.html" style="text-decoration:none;"><img src="https://jelgersdesign.nl/assets/handtekening/v2/label-digitaal.png" width="117" height="30" alt="Digitaal" style="display:block;width:117px;height:30px;border:0;"></a></td></tr>
+<tr><td style="padding:0;"><a href="https://jelgersdesign.nl/3d-printen.html" style="text-decoration:none;"><img src="https://jelgersdesign.nl/assets/handtekening/v2/label-tastbaar.png" width="117" height="40" alt="Tastbaar" style="display:block;width:117px;height:40px;border:0;"></a></td></tr>
+</table></td>
+</tr></table></td></tr>
+<tr><td style="padding:0 0 12px 0;"><a href="https://jelgersdesign.nl/portfolio/" style="text-decoration:none;"><img src="https://jelgersdesign.nl/assets/handtekening/v2/knop.png" width="147" height="38" alt="Bekijk mijn werk" style="display:block;width:147px;height:38px;border:0;"></a></td></tr>
+<tr><td style="padding:0;font-size:11px;line-height:16px;color:#6b7480;">Kerkrade&nbsp;&nbsp;&middot;&nbsp;&nbsp;KvK 99394030</td></tr>
 </table></div>
-		<!-- /HANDTEKENING -->
 		<div class="knoppen">
 			<button type="button" id="kopieer">Kopieer handtekening</button>
 			<span class="status" id="status" role="status"></span>
@@ -71,7 +75,7 @@ jelgersdesign.nl</pre>
 	</div>
 </main>
 <script>
-	// Kopieert de handtekening als opgemaakte tekst (met de inline stijlen en het logo) én als platte tekst. Lukt de
+	// Kopieert de handtekening als opgemaakte tekst (met de inline stijlen en de plaatjes) én als platte tekst. Lukt de
 	// moderne manier niet, dan selecteert hij de handtekening en kopieert die zoals Ctrl+C dat zou doen.
 	function kopieer(el, alsHtml, statusEl) {
 		var html = alsHtml ? el.innerHTML : null;

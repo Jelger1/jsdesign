@@ -31,7 +31,9 @@ plaatjes omdat Gmail geen eigen lettertypen laadt; met de site-lettertypen als t
 (Instellingen → Alle instellingen bekijken → Algemeen → Handtekening). De stappen staan op de pagina zelf, met een
 tekstversie voor de Gmail-app op de telefoon.
 
-Het logo is `jelgersdesign.nl/assets/mail/handtekening-v1.png`, gemaakt door `build.js` (`MAIL_HANDTEKENING`) uit
-`src/partials/logo.svg`: het logo op een Midnight Slate-tegel, zodat het op wit en in donkere modus goed staat. Gmail
-bewaart plaatjes per adres: verander je het, verhoog dan `-v1` naar `-v2` en plak de handtekening opnieuw. De gegevens
-(KvK, links) staan met de hand in de pagina; verandert er iets in `data/site.json`, pas het daar ook aan.
+De pagina en de plaatjes maakt `node tools/handtekening.mjs` (Edge, lettertypen uit assets/fonts, gegevens uit
+`data/site.json` en `data/pillars.json`). Het merkdeel is een donkere kaart: het logo plus de drie pijlers als label in
+de vorm van het blokje, elk een link naar de pijlerpagina, en de knop "Bekijk mijn werk" (aqua met de raspberry extrude).
+De kaart is in stukken gesneden zodat elk label apart klikbaar is. De plaatjes staan op
+`jelgersdesign.nl/assets/handtekening/v2/`. Gmail bewaart plaatjes per adres: verander je iets, verhoog dan `VERSIE` in
+het script, draai het, rol uit en plak de handtekening opnieuw. Oude versies blijven staan voor verstuurde mails.
