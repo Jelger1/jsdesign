@@ -5,7 +5,7 @@
 .klanten{--klanten-gap:clamp(2.75rem, 5vw, 4.5rem);--klanten-schaal:1;
 	padding:var(--space-8) 0 var(--space-10);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .klanten-boven.container{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-top:0;padding-bottom:0;margin-bottom:var(--space-6)}
-.klanten-kop{margin:0;font-family:var(--font-body);font-size:var(--text-sm);font-weight:500;letter-spacing:0;line-height:1.4;color:var(--fg-muted)}
+.klanten-kop{margin:0;font-family:var(--font-body);font-size:var(--text-base);font-weight:500;letter-spacing:0;line-height:1.4;color:var(--fg);text-wrap:balance}
 
 /* Pauzeren (WCAG 2.2.2). Het icoon laat zien wat de knop doet: stoppen als de band loopt, afspelen als hij stilstaat */
 .klanten-pauze{display:inline-flex;align-items:center;gap:0.5rem;flex:none;min-height:2.25rem;padding:0.35rem 0.85rem;

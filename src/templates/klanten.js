@@ -8,7 +8,7 @@ const h = require('./helpers');
 // hoogte = wortel(OPP / verhouding), binnen MIN en MAX. Op een telefoon schaalt de CSS alles kleiner.
 const OPP = 5200;
 const MIN = 22;
-const MAX = 50;
+const MAX = 58; // een bijna vierkant logo (Deurenberg, het festival) mag hoger, anders wordt het te klein
 
 function maat(logo) {
 	const hoogte = Math.min(MAX, Math.max(MIN, Math.sqrt(OPP / logo.verhouding) * (logo.schaal || 1)));

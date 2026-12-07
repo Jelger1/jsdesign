@@ -1,12 +1,14 @@
 {
-	"_uitleg": "De logoband op de home (src/templates/klanten.js, src/css/klanten.css, src/js/klanten.js). Alle klanten hebben toestemming gegeven voor hun logo op de site (Jelger, 7-12-2026). Volgorde = volgorde in de band; wissel brede en compacte logo's af en zet de twee Rolducs niet naast elkaar. Een logo staat in assets/klanten/ in één kleur, gemaakt met: node tools/klantlogos.mjs <bron> <id>. De maat rekent de build uit de verhouding van het bestand (gelijke oppervlakte per logo); 'schaal' (bijvoorbeeld 1.1) is alleen voor optische bijsturing. 'administratie' = de naam of namen van de klant in de boekhouding (factuur-maker-jelgers3d); node tools/klanten-check.mjs meldt klanten uit de boekhouding die hier nog niet staan. 'nietInDeBand' = klanten uit de boekhouding die bewust ontbreken, met de reden.",
-	"kop": "Onder meer gewerkt voor",
+	"_uitleg": "De logoband op de home (src/templates/klanten.js, src/css/klanten.css, src/js/klanten.js). Alle klanten hebben toestemming gegeven voor hun logo op de site (Jelger, 7-12-2026). Volgorde = volgorde in de band; de kop zegt dat het klanten zijn die Jelger heeft geholpen en met 'een greep uit' dat het er meer zijn (de oude strook 'Gemaakt voor' las alsof hij alleen voor hen werkt); wissel brede en compacte logo's af en zet de twee Rolducs niet naast elkaar. Een logo staat in assets/klanten/ in één kleur, gemaakt met: node tools/klantlogos.mjs <bron> <id>. De maat rekent de build uit de verhouding van het bestand (gelijke oppervlakte per logo); 'schaal' (bijvoorbeeld 1.1) is alleen voor optische bijsturing. 'administratie' = de naam of namen van de klant in de boekhouding (factuur-maker-jelgers3d), leeg als de klant daar niet onder eigen naam staat (het festival); node tools/klanten-check.mjs meldt klanten uit de boekhouding die hier nog niet staan. 'nietInDeBand' = klanten uit de boekhouding die bewust ontbreken, met de reden.",
+	"kop": "Een greep uit de klanten die ik heb geholpen",
 	"logos": [
 		{ "id": "brouwerij-rolduc", "naam": "Brouwerij Rolduc", "logo": "klanten/brouwerij-rolduc.svg", "administratie": ["Brouwerij Rolduc"] },
 		{ "id": "bonnefanten", "naam": "Bonnefanten", "logo": "klanten/bonnefanten.svg", "administratie": ["Bonnefantenmuseum"] },
+		{ "id": "festival-kirchroa-va-morje", "naam": "Festival 't Kirchroa va Mörje", "logo": "klanten/festival-kirchroa-va-morje.png", "administratie": [] },
 		{ "id": "discovery-museum", "naam": "Discovery Museum", "logo": "klanten/discovery-museum.svg", "administratie": ["Stichting Discovery Museum"] },
 		{ "id": "wmc-kerkrade", "naam": "WMC Kerkrade", "logo": "klanten/wmc-kerkrade.svg", "administratie": ["Stichting WMC Kerkrade - Bart van der Roost", "Stichting WMC Kerkrade - Josien Vermeeren", "Stichting WMC Kerkrade - Maurice de Lange"] },
 		{ "id": "visit-zuid-limburg", "naam": "Visit Zuid-Limburg", "logo": "klanten/visit-zuid-limburg.svg", "administratie": ["Visit Zuid-Limburg"] },
+		{ "id": "boekhandel-deurenberg", "naam": "Boekhandel Deurenberg", "logo": "klanten/boekhandel-deurenberg.png", "administratie": ["Boekhandel Deurenberg"] },
 		{ "id": "wieetsjaf", "naam": "dé Wieëtsjaf", "logo": "klanten/wieetsjaf.svg", "administratie": ["De Wieëtsjaf"] },
 		{ "id": "c-for-charlie", "naam": "C for Charlie", "logo": "klanten/c-for-charlie.svg", "schaal": 0.85, "administratie": ["C FOR CHARLIE"] },
 		{ "id": "nederlands-mijnmuseum", "naam": "Nederlands Mijnmuseum", "logo": "klanten/nederlands-mijnmuseum.svg", "administratie": ["Nederlands Mijnmuseum"] },
@@ -15,7 +17,6 @@
 	],
 	"nietInDeBand": [
 		{ "administratie": "Particulieren (webshop en losse verkoop)", "reden": "Geen bedrijf: losse verkoop aan particulieren." },
-		{ "administratie": "Judith Eurlings", "reden": "Een persoonsnaam zonder logo; niet tonen zonder dat Jelger dat zegt." },
-		{ "administratie": "Boekhandel Deurenberg", "reden": "Nog geen logobestand: libris.nl weigert automatische verzoeken. Zodra Jelger het logo heeft: node tools/klantlogos.mjs <bron> boekhandel-deurenberg en een regel in logos." }
+		{ "administratie": "Judith Eurlings", "reden": "Een persoonsnaam zonder logo; niet tonen zonder dat Jelger dat zegt." }
 	]
 }
