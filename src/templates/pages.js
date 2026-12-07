@@ -36,6 +36,8 @@ function privacyPage(ctx, template) {
 	const ga4 = gtm && analytics.ga4;
 	const ads = gtm && analytics.googleAds;
 	const services = [ga4 && 'Google Analytics', ads && 'Google Ads'].filter(Boolean);
+	// De Meta-pixel laadt los van Tag Manager, alleen na toestemming voor marketing (src/js/consent.js)
+	const meta = /^\d+$/.test(analytics.metaPixel || '');
 
 	const statisticsRow = ga4
 		? '\t\t<tr>\n'
@@ -46,26 +48,50 @@ function privacyPage(ctx, template) {
 			+ '\t\t</tr>'
 		: '';
 
-	const googleSharing = gtm
-		? '<p>Geef je toestemming voor statistieken' + (ads ? ' of marketing' : '') + ', dan laadt de website <strong>Google Tag Manager</strong>' + (services.length ? ', met daarin ' + joinDutch(services) : '')
-			+ '. Daarbij ontvangt Google gegevens over je bezoek. Zonder toestemming laadt de website niets van Google. Meer daarover lees je bij <a href="#cookies">cookies</a>.</p>'
+	const marketingRow = meta
+		? '\t\t<tr>\n'
+			+ '\t\t\t<th scope="row">Meten of mijn advertenties op Facebook en Instagram werken, en ze laten zien aan mensen die de website bezochten (Meta-pixel)</th>\n'
+			+ '\t\t\t<td>Welke pagina\'s je bekijkt en op welke knoppen je klikt, je IP-adres, je browser en apparaat en een willekeurig cookie-ID. Vul je een formulier in, dan kan de pixel ook je naam en e-mailadres meesturen als hash: een code waarin ze niet leesbaar staan, maar waarmee Meta je bezoek wel aan je Facebook- of Instagram-account kan koppelen.</td>\n'
+			+ '\t\t\t<td>Jouw toestemming (art. 6 lid 1 onder a), die je altijd kunt intrekken</td>\n'
+			+ '\t\t\t<td>De cookies blijven 90 dagen staan. Hoe lang Meta de gegevens zelf bewaart, staat in het privacybeleid van Meta</td>\n'
+			+ '\t\t</tr>'
 		: '';
 
-	const cookieText = gtm
+	const googleSharing = (gtm
+		? '<p>Geef je toestemming voor statistieken' + (ads ? ' of marketing' : '') + ', dan laadt de website <strong>Google Tag Manager</strong>' + (services.length ? ', met daarin ' + joinDutch(services) : '')
+			+ '. Daarbij ontvangt Google gegevens over je bezoek. Zonder toestemming laadt de website niets van Google. Meer daarover lees je bij <a href="#cookies">cookies</a>.</p>'
+		: '')
+		+ (meta
+			? (gtm ? '\n' : '') + '<p>Geef je toestemming voor marketing, dan laadt de website de <strong>Meta-pixel</strong> van Meta Platforms Ireland (Facebook en Instagram). Daarbij ontvangt Meta gegevens over je bezoek, zoals welke pagina je bekijkt en je IP-adres, en als je een formulier invult ook je naam en e-mailadres als hash (zie de tabel hierboven). '
+				+ 'Voor het verzamelen en doorgeven van die gegevens zijn Meta en ik samen verantwoordelijk; wat Meta er daarna mee doet, valt onder het <a href="https://www.facebook.com/privacy/policy/">privacybeleid van Meta</a>. '
+				+ 'Zonder toestemming voor marketing laadt de website niets van Meta.</p>'
+			: '');
+
+	const makers = [gtm && 'Google', meta && 'Meta'].filter(Boolean).join(' en ');
+	const cookieText = (gtm
 		? '<p>Pas als je toestemming geeft, laadt de website <strong>Google Tag Manager</strong>, een hulpmiddel van Google om meetcodes te beheren. Tag Manager plaatst zelf geen cookies, maar Google ontvangt daarbij wel technische gegevens, zoals je IP-adres en welke pagina je bekijkt. Zonder toestemming laadt de website niets van Google.</p>\n'
 			+ (services.length
 				? '<p>Via Tag Manager gebruik ik de volgende diensten van Google. Cookies plaatsen ze <strong>alleen met jouw toestemming</strong>:</p>\n<ul>\n'
 					+ (ga4 ? '\t<li><strong>Statistieken (Google Analytics):</strong> meet hoe de website wordt gebruikt, zodat ik hem kan verbeteren. Met je toestemming plaatst Google hiervoor de cookies <code>_ga</code> en <code>_ga_' + h.esc(analytics.ga4.replace(/^G-/, '')) + '</code>, die maximaal 2 jaar na je laatste bezoek bewaard blijven.</li>\n' : '')
 					+ (ads ? '\t<li><strong>Marketing (Google Ads):</strong> meet of een advertentie tot een bestelling heeft geleid. Met je toestemming plaatst Google hiervoor cookies.</li>\n' : '')
 					+ '</ul>\n'
-					+ '<p>Je kiest per categorie en kunt je keuze altijd aanpassen of intrekken via "Cookie-instellingen" onderaan elke pagina. Trek je je toestemming in, dan verwijdert de website ook de cookies die Google al had geplaatst. Google kan je gegevens ook buiten de EER verwerken, met de waarborgen die hierboven staan. Je keuze wordt maximaal 12 maanden onthouden; daarna vraag ik het opnieuw.</p>'
-				: '<p>Via Tag Manager worden geen diensten geladen die cookies plaatsen of je volgen.</p>')
-		: '<p>Deze website plaatst <strong>geen analytische cookies en geen marketingcookies</strong> en volgt je niet. Verandert dat ooit, dan vraag ik je eerst om toestemming via een cookiemelding waarin weigeren net zo makkelijk is als accepteren.</p>';
+				: '<p>Via Tag Manager worden geen diensten geladen die cookies plaatsen of je volgen.</p>\n')
+		: '')
+		+ (meta
+			? '<p>Geef je toestemming voor <strong>marketing</strong>, dan laadt de website de <strong>Meta-pixel</strong>. Die meet welke pagina\'s je bekijkt en op welke knoppen je klikt, zodat ik zie of mijn advertenties op Facebook en Instagram werken, en laat Meta ze tonen aan mensen die deze website bezochten. '
+				+ 'Hiervoor plaatst de pixel het cookie <code>_fbp</code> (een willekeurig ID voor je browser) en, als je via een advertentie binnenkwam, <code>_fbc</code>. Allebei blijven ze 90 dagen staan.</p>\n'
+			: '')
+		+ (gtm || meta
+			? '<p>Je kiest per categorie en kunt je keuze altijd aanpassen of intrekken via "Cookie-instellingen" onderaan elke pagina. Trek je je toestemming in, dan verwijdert de website ook de cookies die ' + makers + ' al had' + (gtm && meta ? 'den' : '') + ' geplaatst. '
+				+ makers + (gtm && meta ? ' kunnen' : ' kan') + ' je gegevens ook buiten de EER verwerken, met de waarborgen die hierboven staan. Je keuze wordt maximaal 12 maanden onthouden; daarna vraag ik het opnieuw.</p>'
+			: '<p>Deze website plaatst <strong>geen analytische cookies en geen marketingcookies</strong> en volgt je niet. Verandert dat ooit, dan vraag ik je eerst om toestemming via een cookiemelding waarin weigeren net zo makkelijk is als accepteren.</p>');
 
 	const body = h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), Object.assign(legalValues(site), {
-		usageData: ga4 ? ' en gegevens over hoe je de website gebruikt (Google Analytics, zie <a href="#cookies">cookies</a>)' : '',
+		usageData: ga4 || meta ? ' en gegevens over hoe je de website gebruikt (' + joinDutch([ga4 && 'Google Analytics', meta && 'de Meta-pixel'].filter(Boolean)) + ', zie <a href="#cookies">cookies</a>)' : '',
 		statisticsRow: statisticsRow,
+		marketingRow: marketingRow,
 		googleSharing: googleSharing,
+		profielen: meta ? ', op één ding na: geef je toestemming voor marketing, dan kan Meta je bezoek gebruiken om je mijn advertenties op Facebook en Instagram te laten zien (zie <a href="#cookies">cookies</a>)' : '',
 		cookieText: cookieText,
 		uploadMaanden: String(site.uploads ? site.uploads.keepMonths : 6)
 	}));

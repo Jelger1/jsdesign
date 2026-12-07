@@ -43,13 +43,14 @@
 	"analytics": {
 		"gtm": "GTM-5RSJNWH6",
 		"ga4": "G-0SLM0NK7CF",
-		"googleAds": ""
+		"googleAds": "",
+		"metaPixel": "1843466303568558"
 	},
 	"verificatie": {
 		"bing": "D35D2AD0D0CF78BC9104F4B3768F2B6E"
 	},
 	"legal": {
-		"updated": "2026-11-27",
+		"updated": "2026-12-07",
 		"termsUpdated": "2026-11-28"
 	},
 	"forms": {

@@ -65,8 +65,26 @@ weigerden). Daarvoor is de site ook veel te klein. De gewone rapporten werken we
 laden, ook na "Weigeren" cookieloze pings) is bewust niet gekozen (besluit 13, AVG).
 
 Komt er een gebeurtenis bij, zet hem dan ook in de regex van de trigger. Komt er een tag met een **ander script** bij
-(Meta-pixel, Hotjar, Clarity), dan moet die eerst in de CSP (`BRONNEN` in `src/templates/csp.js`), in de cookiemelding
+(Hotjar, Clarity), dan moet die eerst in de CSP (`BRONNEN` in `src/templates/csp.js`), in de cookiemelding
 en in de privacyverklaring; anders blokkeert de browser hem.
+
+## Meta-pixel
+
+Sinds 7-12-2026 staat de Meta-pixel (1843466303568558) op elke pagina: `data/site.json > analytics.metaPixel`. Hij zit
+**niet** in Tag Manager. `src/js/consent.js` (`laadMetaPixel`) laadt de basiscode van Meta pas na toestemming voor
+**Marketing** en stuurt dan één `PageView` per pagina. Zonder die toestemming gaat er niets naar Meta, en toestemming voor
+alleen marketing laadt niets van Google (Tag Manager laadt alleen bij statistieken, of bij marketing als er Google Ads is).
+Intrekken verwijdert `_fbp` en `_fbc` en herlaadt de pagina. De `<noscript>`-afbeelding uit de basiscode staat er bewust
+niet in: zonder JavaScript kan niemand toestemming geven.
+
+- CSP: `https://connect.facebook.net` bij `BRONNEN`, en `https://www.facebook.com/tr/` bij `FORMULIERDOELEN`
+  (form-action). Lange metingen, zoals op de webshop, stuurt de pixel als formulier; zonder die regel vallen ze weg.
+- De pixel stuurt uit zichzelf ook klikken op knoppen (`SubscribedButtonClick`) en paginagegevens (titel, JSON-LD).
+- **Automatische geavanceerde matching staat aan** in Events Manager. Getest: na het invullen van het contactformulier
+  stuurt de pixel bij de volgende gebeurtenis naam en e-mailadres als hash mee (`udff[em]`, `udff[fn]`). De
+  privacyverklaring zegt dat. Gaat die instelling uit (Events Manager > de pixel > Instellingen), haal dan de zinnen
+  over "naam en e-mailadres als hash" weg in `src/templates/pages.js`.
+- Meta test je niet met een headless browser: fbevents.js houdt dan elke meting tegen (botblocking).
 
 ## GA4: eenmalig instellen
 

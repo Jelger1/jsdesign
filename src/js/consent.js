@@ -1,4 +1,4 @@
-// Cookietoestemming (AVG + ePrivacy/Telecommunicatiewet) voor Google Tag Manager.
+// Cookietoestemming (AVG + ePrivacy/Telecommunicatiewet) voor Google Tag Manager en de Meta-pixel.
 //
 // Uitgangspunten:
 //   - Alle tags, ook Google Analytics, zitten in Tag Manager. Tag Manager laadt pas als de bezoeker toestemming gaf
@@ -7,8 +7,10 @@
 //     module toont de banner en geeft nieuwe keuzes door.
 //   - Tags in Tag Manager moeten die toestemming respecteren. Tags van Google doen dat zelf; bij andere tags stel je
 //     het in bij de tag. Na elke keuze komt er een dataLayer-event "cookie_consent_update".
-//   - De categorieën volgen uit data/site.json > analytics (ga4 = Statistieken, googleAds = Marketing). Zonder die
-//     ID's valt er niets te kiezen en verschijnt er geen banner; "Cookie-instellingen" in de footer werkt altijd.
+//   - De categorieën volgen uit data/site.json > analytics (ga4 = Statistieken, googleAds en metaPixel = Marketing).
+//     Zonder die ID's valt er niets te kiezen en verschijnt er geen banner; "Cookie-instellingen" in de footer werkt altijd.
+//   - De Meta-pixel staat niet in Tag Manager maar laadt hier (laadMetaPixel), alleen na toestemming voor marketing.
+//     Met alleen marketing en zonder Google Ads laadt Tag Manager niet: dan gaat er niets naar Google.
 //   - "Alles accepteren" en "Weigeren" zijn even prominent; via "Voorkeuren beheren" kies je per categorie.
 //   - De keuze wordt 12 maanden onthouden en is altijd aan te passen of in te trekken via de footer.
 //     Opslagnaam en termijn staan ook in het inline script in layout.js: houd die gelijk.
@@ -20,15 +22,23 @@ const html = document.documentElement;
 const ga4 = html.dataset.ga4 || '';
 const ads = html.dataset.ads || '';
 const gtm = html.dataset.gtm || '';
+const meta = html.dataset.meta || '';
 const root = document.body.dataset.root || '';
 // De cookies die Google per categorie plaatst; bij weigeren of intrekken ruimt de site ze op
 const GOOGLE_COOKIES = { statistics: /^_ga(_|$)/, marketing: /^_(gcl|gac)_/ };
+const META_COOKIES = /^_fb[pc]$/;
+
+// Wie er onder Marketing meet, in gewone woorden
+const MARKETING_TEXT = [
+	ads ? 'Google Ads meet of een advertentie tot een bestelling heeft geleid. Hiervoor plaatst Google cookies.' : '',
+	meta ? 'De Meta-pixel meet of mijn advertenties op Facebook en Instagram werken, en laat Meta ze tonen aan mensen die deze website bezochten. Hiervoor plaatst Meta cookies.' : ''
+].filter(Boolean).join(' ');
 
 // Welke categorieën zijn er op deze site? Alleen wat echt gebruikt wordt, wordt gevraagd.
 const CATEGORIES = [
 	{ id: 'necessary', label: 'Noodzakelijk', locked: true, active: true, text: 'Nodig om de winkel te laten werken: je winkelwagen en je cookiekeuze worden in je eigen browser bewaard. Hiermee word je niet gevolgd.' },
 	{ id: 'statistics', label: 'Statistieken', active: Boolean(ga4), text: 'Google Analytics meet hoe de website wordt gebruikt, zodat ik hem kan verbeteren. Hiervoor plaatst Google cookies.' },
-	{ id: 'marketing', label: 'Marketing', active: Boolean(ads), text: 'Google Ads meet of een advertentie tot een bestelling heeft geleid. Hiervoor plaatst Google cookies.' }
+	{ id: 'marketing', label: 'Marketing', active: Boolean(ads || meta), text: MARKETING_TEXT }
 ].filter(function (category) { return category.active; });
 const OPTIONAL = CATEGORIES.filter(function (category) { return !category.locked; });
 
@@ -37,10 +47,11 @@ let dialogEl = null;
 
 function gtag() { window.dataLayer.push(arguments); }
 
-// Tag Manager één keer laden, en alleen met toestemming (de standaardtoestemming staat al in de dataLayer)
+// Tag Manager één keer laden, en alleen met toestemming (de standaardtoestemming staat al in de dataLayer). Marketing
+// telt hier alleen mee als er Google Ads is: toestemming voor alleen de Meta-pixel laadt niets van Google.
 let tagManagerGeladen = false;
 function laadTagManager(choice) {
-	if (!gtm || tagManagerGeladen || !choice || !(choice.statistics || choice.marketing)) return;
+	if (!gtm || tagManagerGeladen || !choice || !(choice.statistics || (ads && choice.marketing))) return;
 	tagManagerGeladen = true;
 	window.dataLayer = window.dataLayer || [];
 	window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
@@ -48,6 +59,29 @@ function laadTagManager(choice) {
 	script.async = true;
 	script.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtm);
 	document.head.appendChild(script);
+}
+
+// De Meta-pixel één keer laden, alleen met toestemming voor marketing. Dit is de basiscode van Meta (fbq-wachtrij plus
+// fbevents.js), zonder de <noscript>-afbeelding: zonder JavaScript kan niemand toestemming geven. Elke pagina is een
+// nieuwe paginalading, dus PageView gaat één keer per pagina weg.
+let metaGeladen = false;
+function laadMetaPixel(choice) {
+	if (!meta || metaGeladen || !choice || !choice.marketing) return;
+	metaGeladen = true;
+	if (!window.fbq) {
+		const fbq = window.fbq = function () { if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments); else fbq.queue.push(arguments); };
+		if (!window._fbq) window._fbq = fbq;
+		fbq.push = fbq;
+		fbq.loaded = true;
+		fbq.version = '2.0';
+		fbq.queue = [];
+		const script = document.createElement('script');
+		script.async = true;
+		script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+		document.head.appendChild(script);
+	}
+	window.fbq('init', meta);
+	window.fbq('track', 'PageView');
 }
 
 function readChoice() {
@@ -108,10 +142,11 @@ function apply(choice) {
 	if (revoked && ga4 && !record.statistics) window['ga-disable-' + ga4] = true;
 	gtag('consent', 'update', consentState(record));
 	if (!record.statistics) removeCookies(GOOGLE_COOKIES.statistics);
-	if (!record.marketing) removeCookies(GOOGLE_COOKIES.marketing);
+	if (!record.marketing) { removeCookies(GOOGLE_COOKIES.marketing); removeCookies(META_COOKIES); }
 	// Tags die al draaien zijn niet netjes te stoppen: herladen is de enige manier
 	if (revoked) { location.reload(); return; }
 	laadTagManager(record);
+	laadMetaPixel(record);
 	// Voor tags in Tag Manager die pas na een keuze mogen starten (trigger: aangepaste gebeurtenis)
 	window.dataLayer.push({ event: 'cookie_consent_update', consent_statistics: record.statistics, consent_marketing: record.marketing });
 }
@@ -125,9 +160,10 @@ function showBanner() {
 		bannerEl.id = 'cookie-banner';
 		bannerEl.className = 'cookie-banner';
 		bannerEl.setAttribute('aria-label', 'Cookies');
-		// Noem alleen waar het echt om gaat: statistieken, advertenties of allebei
-		const purpose = [ga4 ? 'hoe de site wordt gebruikt' : '', ads ? 'of advertenties werken' : ''].filter(Boolean).join(' en ');
-		bannerEl.innerHTML = '<p><strong>Mag ik meten wat werkt?</strong> Met je toestemming gebruik ik cookies van Google om te zien ' + purpose + '. De winkel werkt ook prima zonder. '
+		// Noem alleen waar het echt om gaat: statistieken, advertenties of allebei, en van wie de cookies zijn
+		const purpose = [ga4 ? 'hoe de site wordt gebruikt' : '', ads || meta ? 'of advertenties werken' : ''].filter(Boolean).join(' en ');
+		const makers = [ga4 || ads ? 'Google' : '', meta ? 'Meta' : ''].filter(Boolean).join(' en ');
+		bannerEl.innerHTML = '<p><strong>Mag ik meten wat werkt?</strong> Met je toestemming gebruik ik cookies van ' + makers + ' om te zien ' + purpose + '. De winkel werkt ook prima zonder. '
 			+ '<a href="' + root + 'privacy.html#cookies">Meer uitleg</a></p>'
 			+ '<div class="cookie-banner-actions">'
 			+ '<button type="button" class="btn outline" data-consent-reject>Weigeren</button>'
@@ -205,5 +241,5 @@ export function initConsent() {
 	window.dataLayer = window.dataLayer || [];
 	// De standaardtoestemming en een eerder gemaakte keuze staan al in de dataLayer (inline script in de <head>)
 	const eerder = readChoice();
-	if (eerder) laadTagManager(eerder); else showBanner();
+	if (eerder) { laadTagManager(eerder); laadMetaPixel(eerder); } else showBanner();
 }

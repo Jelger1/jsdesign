@@ -1,6 +1,6 @@
 <!-- Privacyverklaring. Gewone HTML: pas de tekst gerust aan. {{...}} wordt door build.js ingevuld uit data/site.json
      (bedrijfsnaam, adres, KvK, btw, e-mail). Vul je adres in bij data/site.json > address.
-     De stukken over Google ({{usageData}}, {{statisticsRow}}, {{googleSharing}} en {{cookieText}}) volgen vanzelf
+     De stukken over Google en Meta ({{usageData}}, {{statisticsRow}}, {{marketingRow}}, {{googleSharing}}, {{profielen}} en {{cookieText}}) volgen vanzelf
      uit de ID's in data/site.json > analytics; de teksten zelf staan in src/templates/pages.js. -->
 <h1>Privacyverklaring</h1>
 <p class="text-page-intro">{{name}} gaat zorgvuldig om met je persoonsgegevens en houdt zich aan de Algemene Verordening Gegevensbescherming (AVG). In deze verklaring lees je welke gegevens ik verwerk, waarom, hoe lang ik ze bewaar en wat je rechten zijn.</p>
@@ -79,6 +79,7 @@
 			<td>Zolang het werk in mijn portfolio of op social media staat, of tot je bezwaar maakt of je toestemming intrekt</td>
 		</tr>
 {{statisticsRow}}
+{{marketingRow}}
 	</tbody>
 </table>
 </div>
@@ -88,7 +89,7 @@
 <p>Per vraag houdt de server alleen bij hoeveel tekst er verwerkt is, hoe lang het antwoord duurde en op welke pagina van de site je was, niet wat je typt. OpenAI kan de berichten volgens zijn eigen voorwaarden tijdelijk bewaren om misbruik tegen te gaan.</p>
 <p>Zet daarom geen persoonlijke of gevoelige gegevens in de chat; voor een vraag over je bestelling gebruik je het contactformulier.</p>
 <p>Gebruik je de chat niet, dan wordt er ook niets verstuurd: pas als je de chatknop aanwijst of opent, maakt je browser verbinding met de server. Dit doe ik op grond van mijn gerechtvaardigd belang: je vragen meteen kunnen beantwoorden.</p>
-<p>Ik verwerk geen bijzondere persoonsgegevens, neem geen geautomatiseerde besluiten en maak geen profielen. Ik verkoop of verhuur je gegevens nooit en stuur je geen nieuwsbrieven of reclame zonder dat je daar zelf om vraagt. De website is niet gericht op kinderen jonger dan 16 jaar.</p>
+<p>Ik verwerk geen bijzondere persoonsgegevens, neem geen geautomatiseerde besluiten en maak geen profielen{{profielen}}. Ik verkoop of verhuur je gegevens nooit en stuur je geen nieuwsbrieven of reclame zonder dat je daar zelf om vraagt. De website is niet gericht op kinderen jonger dan 16 jaar.</p>
 
 <h2>3. Met wie deel ik gegevens?</h2>
 <p>Alleen met partijen die nodig zijn om de website te laten werken of je bestelling te leveren:</p>

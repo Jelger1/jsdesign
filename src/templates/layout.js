@@ -239,12 +239,14 @@ function layout(page, ctx) {
 			+ 'gtag("consent","update",{analytics_storage:c.statistics?"granted":"denied",ad_storage:a,ad_user_data:a,ad_personalization:a});}'
 			+ '}catch(e){}})();</script>\n'
 		: '';
-	// Welke toestemmingscategorieën er zijn, leest consent.js hieruit (ga4 = Statistieken, googleAds = Marketing)
+	// Welke toestemmingscategorieën er zijn, leest consent.js hieruit (ga4 = Statistieken, googleAds en metaPixel = Marketing)
+	const metaPixel = /^\d+$/.test(analytics.metaPixel || '') ? analytics.metaPixel : '';
 	const analyticsAttrs = (site.backend && site.backend.url ? ' data-backend="' + h.esc(site.backend.url) + '"' : '') // waar formulieren heen gaan (src/js/util.js)
 		+ (site.chat && site.chat.url ? ' data-chat="' + h.esc(process.env.CHAT_URL || site.chat.url) + '"' : '') // de server van Jelly-bot (src/js/chat.js); CHAT_URL om lokaal te testen
 		+ (gtm ? ' data-gtm="' + gtm + '"' : '') // Tag Manager, geladen door consent.js na toestemming
 		+ (analytics.ga4 ? ' data-ga4="' + h.esc(analytics.ga4) + '"' : '')
-		+ (analytics.googleAds ? ' data-ads="' + h.esc(analytics.googleAds) + '"' : '');
+		+ (analytics.googleAds ? ' data-ads="' + h.esc(analytics.googleAds) + '"' : '')
+		+ (metaPixel ? ' data-meta="' + metaPixel + '"' : ''); // Meta-pixel, geladen door consent.js na toestemming voor marketing
 
 	const preload = page.preload
 		? '\t<link rel="preload" as="image" imagesrcset="' + h.esc(page.preload.srcset) + '" imagesizes="' + h.esc(page.preload.sizes) + '" fetchpriority="high">\n'
