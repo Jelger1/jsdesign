@@ -1,0 +1,48 @@
+/* De logoband op de home, direct onder de hero (src/templates/klanten.js, src/js/klanten.js): de logo's van klanten in
+   één kleur schuiven zonder einde van rechts naar links. De rij staat er twee keer (of vaker op een heel breed scherm);
+   het spoor schuift precies één rij op en begint dan naadloos opnieuw. Met de muis erboven of met de pauzeknop staat
+   alles stil; buiten beeld ook. Met "minder beweging" staan de logo's stil en gecentreerd, zonder kopie en knop. */
+.klanten{--klanten-gap:clamp(2.75rem, 5vw, 4.5rem);--klanten-schaal:1;
+	padding:var(--space-8) 0 var(--space-10);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.klanten-boven.container{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-top:0;padding-bottom:0;margin-bottom:var(--space-6)}
+.klanten-kop{margin:0;font-family:var(--font-body);font-size:var(--text-sm);font-weight:500;letter-spacing:0;line-height:1.4;color:var(--fg-muted)}
+
+/* Pauzeren (WCAG 2.2.2). Het icoon laat zien wat de knop doet: stoppen als de band loopt, afspelen als hij stilstaat */
+.klanten-pauze{display:inline-flex;align-items:center;gap:0.5rem;flex:none;min-height:2.25rem;padding:0.35rem 0.85rem;
+	font:500 var(--text-sm)/1 var(--font-body);color:var(--fg-muted);background:none;border:1px solid var(--border-strong);border-radius:var(--radius-full);cursor:pointer;
+	transition:color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease)}
+.klanten-pauze[hidden]{display:none}
+.klanten-pauze:hover{color:var(--fg);border-color:var(--fg-muted)}
+.klanten-pauze svg{fill:currentColor}
+.klanten-pauze-speel,
+.klanten[data-gepauzeerd] .klanten-pauze-stop{display:none}
+.klanten[data-gepauzeerd] .klanten-pauze-speel{display:block}
+
+/* De band loopt van rand tot rand; aan beide kanten lopen de logo's weg in de achtergrond */
+.klanten-band{overflow:hidden;
+	-webkit-mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)}
+.klanten-spoor{display:flex;width:max-content;animation:klanten-loop var(--duur, 60s) linear infinite}
+.klanten-rij{display:flex;align-items:center;gap:var(--klanten-gap);margin:0;padding:0 var(--klanten-gap) 0 0;list-style:none}
+.klanten-rij li{flex:none}
+.klanten-rij img{display:block;width:auto;height:calc(var(--h) * var(--klanten-schaal));opacity:0.72;transition:opacity var(--duration) var(--ease)}
+@keyframes klanten-loop{to{transform:translateX(var(--verschuif, -50%))}}
+
+.klanten[data-gepauzeerd] .klanten-spoor,
+.klanten[data-buiten-beeld] .klanten-spoor{animation-play-state:paused}
+@media (hover:hover){
+	.klanten-band:hover .klanten-spoor{animation-play-state:paused}
+	.klanten-rij li:hover img{opacity:1}
+}
+
+@media (max-width:600px){
+	.klanten{--klanten-schaal:0.78;padding:var(--space-6) 0 var(--space-8)}
+	.klanten-boven.container{margin-bottom:var(--space-5)}
+}
+
+@media (prefers-reduced-motion:reduce){
+	.klanten-band{-webkit-mask-image:none;mask-image:none}
+	.klanten-spoor{animation:none;width:auto;max-width:var(--max-width);margin:0 auto;padding:0 var(--gutter)}
+	.klanten-rij{flex-wrap:wrap;justify-content:center;row-gap:var(--space-6);padding:0}
+	.klanten-rij[aria-hidden="true"]{display:none}
+	.klanten-pauze{display:none}
+}

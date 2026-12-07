@@ -42,7 +42,7 @@ if (!BASE.startsWith('/')) {
 }
 const SALE_TYPES = ['cart', 'external', 'request', 'soon'];
 // Volgorde is van belang: later wint van eerder. Alles wordt samengevoegd tot één css/styles.css.
-const CSS_FILES = ['fonts.css', 'tokens.css', 'reset.css', 'styles.css', 'components.css', 'product.css', 'shop.css', 'checkout.css', 'home.css', 'held.css', 'pages.css', 'pijler.css', 'over.css', 'portfolio.css', 'case.css', 'wijzer.css', 'keychain.css', 'kijk.css', 'header.css', 'footer.css', 'chat.css', 'brand.css'];
+const CSS_FILES = ['fonts.css', 'tokens.css', 'reset.css', 'styles.css', 'components.css', 'product.css', 'shop.css', 'checkout.css', 'home.css', 'held.css', 'klanten.css', 'pages.css', 'pijler.css', 'over.css', 'portfolio.css', 'case.css', 'wijzer.css', 'keychain.css', 'kijk.css', 'header.css', 'footer.css', 'chat.css', 'brand.css'];
 
 // Lettertypen die elke pagina vooraf laadt: de koppen (Saira) en de lopende tekst (DM Sans). De rest staat in fonts.css.
 const PRELOAD_FONTS = ['saira-latin.woff2', 'dm-sans-latin.woff2'];
@@ -335,6 +335,37 @@ function validateCase(p, where, cases, site, assets, report) {
 	(k.verwant || []).forEach(function (id) {
 		if (cases.indexOf(id) === -1 || id === p.id) report.errors.push(where + ' > case: verwant "' + id + '" is geen andere case uit tier A');
 	});
+}
+
+// De logoband op de home (data/klanten.json, src/templates/klanten.js). Elk logo moet in assets/klanten/ staan (maak het
+// met node tools/klantlogos.mjs); de verhouding komt uit het bestand zelf: de viewBox van een SVG, de maat van een PNG.
+function laadKlanten(report) {
+	if (!fs.existsSync(path.join(ROOT, 'data/klanten.json'))) return null;
+	const klanten = readJson('data/klanten.json');
+	if (!klanten.kop) report.errors.push('klanten.json: kop ontbreekt');
+	const ids = new Set();
+	(klanten.logos || []).forEach(function (l, i) {
+		const where = 'klanten.json > logos > "' + (l.id || '#' + (i + 1)) + '"';
+		if (!l.id || !l.naam || !l.logo) { report.errors.push(where + ': id, naam en logo zijn verplicht'); return; }
+		if (ids.has(l.id)) report.errors.push(where + ': id komt dubbel voor');
+		ids.add(l.id);
+		if (!/^klanten\/[a-z0-9-]+\.(svg|png)$/.test(l.logo)) { report.errors.push(where + ': logo moet klanten/<naam>.svg of .png zijn'); return; }
+		const pad = path.join(ROOT, 'assets', l.logo);
+		if (!fs.existsSync(pad)) { report.errors.push(where + ': assets/' + l.logo + ' bestaat niet (maak het met node tools/klantlogos.mjs)'); return; }
+		l.verhouding = logoVerhouding(pad);
+		if (!(l.verhouding > 0)) report.errors.push(where + ': de verhouding van assets/' + l.logo + ' is niet te lezen (een SVG heeft een viewBox nodig)');
+		if (l.schaal !== undefined && !(l.schaal >= 0.5 && l.schaal <= 2)) report.errors.push(where + ': schaal moet tussen 0.5 en 2 liggen');
+	});
+	return klanten;
+}
+
+function logoVerhouding(pad) {
+	const buf = fs.readFileSync(pad);
+	if (/\.png$/i.test(pad)) return buf.readUInt32BE(16) / buf.readUInt32BE(20); // breedte en hoogte uit de IHDR-kop
+	const vb = (buf.toString('utf8').match(/viewBox="([^"]+)"/) || [])[1];
+	if (!vb) return NaN;
+	const d = vb.trim().split(/[\s,]+/).map(Number);
+	return d[2] / d[3];
 }
 
 // Wat ik kan, als bewijs (data/skills.json > bewijzen): een bewering (kop) met één zin bewijs uit een echte case of een
@@ -633,6 +664,7 @@ async function build() {
 	validateProjects(projects, pillars, site, report);
 	validatePagina(pillars, projects, site, skills, report);
 	validateBewijs(skills, pillars, projects, products, report);
+	const klanten = laadKlanten(report);
 	if (report.errors.length) {
 		console.error('\nBuild gestopt, los eerst deze fouten op:\n - ' + report.errors.join('\n - ') + '\n');
 		process.exit(1);
@@ -751,6 +783,10 @@ async function build() {
 	if (fs.existsSync(path.join(ROOT, 'assets/handtekening'))) {
 		fs.cpSync(path.join(ROOT, 'assets/handtekening'), path.join(DIST, 'assets/handtekening'), { recursive: true });
 	}
+	// De logo's van klanten voor de logoband op de home (tools/klantlogos.mjs)
+	if (fs.existsSync(path.join(ROOT, 'assets/klanten'))) {
+		fs.cpSync(path.join(ROOT, 'assets/klanten'), path.join(DIST, 'assets/klanten'), { recursive: true });
+	}
 
 	// Video's worden niet door de build gecomprimeerd (daar is ffmpeg voor nodig): "npm run video" maakt de
 	// webversie in assets/video/, hier gaat alleen de kopie naar dist/
@@ -775,6 +811,7 @@ async function build() {
 	const ctx = {
 		site: site, brand: brand, shop: shop, pillars: pillars, projects: projects, products: products, reviews: reviews, images: images, byId: byId,
 		skills: skills,
+		klanten: klanten, // de logoband op de home
 		// Onderzoek websites Parkstad (alleen totalen; ruwe data privé in search-work/onderzoek-parkstad)
 		onderzoek: fs.existsSync(path.join(ROOT, 'data/onderzoek-parkstad.json')) ? readJson('data/onderzoek-parkstad.json') : null,
 		handleidingen: handleidingen,

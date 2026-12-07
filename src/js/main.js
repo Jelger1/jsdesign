@@ -19,6 +19,7 @@ import { initNieuwsbrief } from './nieuwsbrief.js';
 import { initMelding } from './melding.js';
 import { initTransition } from './transition.js';
 import { initHeld } from './held.js';
+import { initKlanten } from './klanten.js';
 import { initRand } from './rand.js';
 import { initTrap } from './trap.js';
 import { initTegel } from './tegel.js';
@@ -56,6 +57,7 @@ if (page === 'checkout') initCheckout();
 if (page === 'thanks') initThanks();
 if (page === 'confirm') initBevestig(); // links uit mails: nieuwsbrief bevestigen, "Ik heb gereageerd"
 if (page === 'home') { initAnker(); initHeld(); } // oude #ankers doorsturen, dan de hero // de hero bovenaan de home: aangewezen pijler en het teken in 3D
+if (page === 'home') initKlanten(); // de logoband onder de hero: pauzeknop, tempo en kopieën voor brede schermen
 if (page === 'pillar') initTegel(); // "Je bent hier" op een smal scherm: de aankomst als de tegel in beeld komt
 if (page === 'pillar' || page === 'case') initWijzer(); // de voortgangslijn
 initOnthul(); // sectiekoppen en beelden onder de vouw: woord voor woord scherp en laag voor laag geprint; na de winkel en de rails

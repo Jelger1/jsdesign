@@ -1,4 +1,4 @@
-// De homepage: de hero (src/templates/held.js) en daaronder uitgelicht werk, de maker met per vak één bewijs uit een
+// De homepage: de hero (src/templates/held.js), de logoband met klanten (src/templates/klanten.js) en daaronder uitgelicht werk, de maker met per vak één bewijs uit een
 // case (src/templates/skills.js), de webshop, de FAQ en contact.
 // De inhoud van de oude webshophome (categorieën, rails, stappen, op maat, winkel-FAQ, reviews) staat nu op de
 // Tastbaar-pagina (3d-printen.html).
@@ -6,6 +6,7 @@ const h = require('./helpers');
 const c = require('./components');
 const { held } = require('./held');
 const skills = require('./skills');
+const { klantenBand } = require('./klanten');
 
 // Volgorde van het uitgelichte werk: het eerste project krijgt de grote tegel
 const UITGELICHT = ['rolduc', 'sanctus', 'wmc', 'heerlen'];
@@ -55,6 +56,7 @@ function homePage(ctx, template) {
 	const main = h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
 		teken: hero.teken,
 		legenda: hero.legenda,
+		klanten: klantenBand(ctx.klanten),
 		werk: werk,
 		'rail:design': c.productRail(design, ctx, { root: '' }),
 		// Eén maker, drie vakken: per pijler één bewering met bewijs (skills.json > bewijsHome), het label is de pijler
