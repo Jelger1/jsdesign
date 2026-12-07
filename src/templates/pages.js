@@ -51,7 +51,7 @@ function privacyPage(ctx, template) {
 	const marketingRow = meta
 		? '\t\t<tr>\n'
 			+ '\t\t\t<th scope="row">Meten of mijn advertenties op Facebook en Instagram werken, en ze laten zien aan mensen die de website bezochten (Meta-pixel)</th>\n'
-			+ '\t\t\t<td>Welke pagina\'s je bekijkt en op welke knoppen je klikt, je IP-adres, je browser en apparaat en een willekeurig cookie-ID. Vul je een formulier in, dan kan de pixel ook je naam en e-mailadres meesturen als hash: een code waarin ze niet leesbaar staan, maar waarmee Meta je bezoek wel aan je Facebook- of Instagram-account kan koppelen.</td>\n'
+			+ '\t\t\t<td>Welke pagina\'s je bekijkt en op welke knoppen je klikt, welke producten je bekijkt en in je winkelwagen legt, en of je een bestelling, aanvraag of bericht verstuurt (met de producten en het bedrag, niet de inhoud van je bericht). Verder je IP-adres, je browser en apparaat en een willekeurig cookie-ID. Vul je een formulier in, dan kan de pixel ook je naam en e-mailadres meesturen als hash: een code waarin ze niet leesbaar staan, maar waarmee Meta je bezoek wel aan je Facebook- of Instagram-account kan koppelen.</td>\n'
 			+ '\t\t\t<td>Jouw toestemming (art. 6 lid 1 onder a), die je altijd kunt intrekken</td>\n'
 			+ '\t\t\t<td>De cookies blijven 90 dagen staan. Hoe lang Meta de gegevens zelf bewaart, staat in het privacybeleid van Meta</td>\n'
 			+ '\t\t</tr>'
@@ -78,7 +78,7 @@ function privacyPage(ctx, template) {
 				: '<p>Via Tag Manager worden geen diensten geladen die cookies plaatsen of je volgen.</p>\n')
 		: '')
 		+ (meta
-			? '<p>Geef je toestemming voor <strong>marketing</strong>, dan laadt de website de <strong>Meta-pixel</strong>. Die meet welke pagina\'s je bekijkt en op welke knoppen je klikt, zodat ik zie of mijn advertenties op Facebook en Instagram werken, en laat Meta ze tonen aan mensen die deze website bezochten. '
+			? '<p>Geef je toestemming voor <strong>marketing</strong>, dan laadt de website de <strong>Meta-pixel</strong>. Die meet welke pagina\'s en producten je bekijkt, wat je in je winkelwagen legt, of je een aanvraag verstuurt en op welke knoppen je klikt, zodat ik zie of mijn advertenties op Facebook en Instagram werken, en laat Meta ze tonen aan mensen die deze website bezochten. '
 				+ 'Hiervoor plaatst de pixel het cookie <code>_fbp</code> (een willekeurig ID voor je browser) en, als je via een advertentie binnenkwam, <code>_fbc</code>. Allebei blijven ze 90 dagen staan.</p>\n'
 			: '')
 		+ (gtm || meta

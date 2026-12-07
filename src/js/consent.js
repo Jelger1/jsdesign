@@ -15,6 +15,7 @@
 //   - De keuze wordt 12 maanden onthouden en is altijd aan te passen of in te trekken via de footer.
 //     Opslagnaam en termijn staan ook in het inline script in layout.js: houd die gelijk.
 import { openDialog, closeDialog } from './dialog.js';
+import { startMeta } from './meta.js';
 
 const STORAGE_KEY = 'js3d-consent-v2';
 const MAX_AGE_DAYS = 365;
@@ -63,7 +64,7 @@ function laadTagManager(choice) {
 
 // De Meta-pixel één keer laden, alleen met toestemming voor marketing. Dit is de basiscode van Meta (fbq-wachtrij plus
 // fbevents.js), zonder de <noscript>-afbeelding: zonder JavaScript kan niemand toestemming geven. Elke pagina is een
-// nieuwe paginalading, dus PageView gaat één keer per pagina weg.
+// nieuwe paginalading, dus PageView gaat één keer per pagina weg. Productbezoek, winkelwagen en aanvragen volgen via meta.js.
 let metaGeladen = false;
 function laadMetaPixel(choice) {
 	if (!meta || metaGeladen || !choice || !choice.marketing) return;
@@ -82,6 +83,7 @@ function laadMetaPixel(choice) {
 	}
 	window.fbq('init', meta);
 	window.fbq('track', 'PageView');
+	startMeta(); // daarna de meetmomenten van deze pagina (product bekeken, winkelwagen, aanvraag): src/js/meta.js
 }
 
 function readChoice() {

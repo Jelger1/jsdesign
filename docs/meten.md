@@ -79,6 +79,12 @@ niet in: zonder JavaScript kan niemand toestemming geven.
 
 - CSP: `https://connect.facebook.net` bij `BRONNEN`, en `https://www.facebook.com/tr/` bij `FORMULIERDOELEN`
   (form-action). Lange metingen, zoals op de webshop, stuurt de pixel als formulier; zonder die regel vallen ze weg.
+- Standaardgebeurtenissen (sinds 7-12-2026, `src/js/meta.js`): `track()` in `util.js` zet `view_item` om naar
+  `ViewContent`, `add_to_cart` naar `AddToCart`, `begin_checkout` naar `InitiateCheckout` en `generate_lead` naar
+  `Lead` (met `content_category` = `lead_type`, of `bestelling` bij een bestelling). Ze bevatten `content_ids`,
+  `contents`, `value` en `currency`, net als GA4, en nooit getypte tekst. Gebeurtenissen van vóór de toestemming wachten
+  in het geheugen van de pagina en gaan weg zodra de bezoeker marketing accepteert. Een bestelling is een aanvraag
+  (betalen gebeurt later), dus `Lead` en geen `Purchase`.
 - De pixel stuurt uit zichzelf ook klikken op knoppen (`SubscribedButtonClick`) en paginagegevens (titel, JSON-LD).
 - **Automatische geavanceerde matching staat aan** in Events Manager. Getest: na het invullen van het contactformulier
   stuurt de pixel bij de volgende gebeurtenis naam en e-mailadres als hash mee (`udff[em]`, `udff[fn]`). De

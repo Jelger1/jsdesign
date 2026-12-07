@@ -1,3 +1,5 @@
+import { metaGebeurtenis } from './meta.js';
+
 export function esc(value) {
 	return String(value == null ? '' : value)
 		.replace(/&/g, '&amp;')
@@ -49,10 +51,12 @@ export function verstuur(gegevens) {
 
 // Zet een meetmoment klaar in de dataLayer, in de vorm die Google Tag Manager en GA4 verwachten (ecommerce-object).
 // De site verstuurt zelf niets: tags in Tag Manager bepalen wat ermee gebeurt, binnen de toestemming (zie consent.js).
+// Dezelfde meetmomenten gaan, omgezet, ook naar de Meta-pixel, maar alleen na toestemming voor marketing (meta.js).
 export function track(event, params) {
 	window.dataLayer = window.dataLayer || [];
 	if (params && params.ecommerce) window.dataLayer.push({ ecommerce: null });
 	window.dataLayer.push(Object.assign({ event: event }, params || {}));
+	metaGebeurtenis(event, params);
 }
 
 // Winkelwagenregels -> GA4 "items". item_variant is alleen de vaste variant: de tekst die een klant zelf typt
