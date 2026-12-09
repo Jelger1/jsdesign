@@ -1,6 +1,7 @@
 // Winkelwagen-opslag. Bewaart alleen product, variant, aantal en een eventuele persoonlijke tekst in localStorage;
 // naam en prijs komen altijd vers uit de catalogus (catalog.js wordt door de build gegenereerd).
 import catalog from './catalog.js';
+import { bundel } from './bundel.js';
 
 const STORAGE_KEY = 'js3d-cart-v1';
 const MAX_QTY = 99;
@@ -25,6 +26,8 @@ function cleanText(id, text) {
 
 function isValid(item) {
 	if (!item || !findVariant(item.id, item.variant) || !(item.qty >= 1)) return false;
+	// "3 naar keuze" (bundel.keuze) leg je niet zelf in de wagen: je kiest losse ornamenten en de wagen voegt ze samen
+	if (catalog[item.id].bundel && catalog[item.id].bundel.keuze) return false;
 	return !catalog[item.id].personalize || Boolean(cleanText(item.id, item.text));
 }
 
@@ -69,6 +72,22 @@ export function add(id, variantId, qty, text) {
 	return keyOf(item);
 }
 
+// Meerdere producten tegelijk (de samensteller op de kerstornamentenpagina): één keer opslaan, één melding.
+// lijst: [{ id, variant }]. Geeft de sleutels van de regels die erbij kwamen of groeiden.
+export function addMany(lijst) {
+	const keys = [];
+	lijst.forEach(function (x) {
+		const item = { id: x.id, variant: x.variant, qty: 1, text: '' };
+		if (!isValid(item)) return;
+		const existing = findByKey(keyOf(item));
+		if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + 1);
+		else items.push(item);
+		keys.push(keyOf(item));
+	});
+	if (keys.length) save();
+	return keys;
+}
+
 export function setQty(key, qty) {
 	const existing = findByKey(key);
 	if (!existing) return;
@@ -105,38 +124,58 @@ export function clear() {
 	save();
 }
 
-// Regels met alle weergavegegevens erbij
+// Een regel met alle weergavegegevens erbij
+function lineOf(item) {
+	const product = catalog[item.id];
+	const variant = product.variants.find(function (v) { return v.id === item.variant; });
+	const keuze = Boolean(product.bundel && product.bundel.keuze);
+	const details = [variant.label, item.text ? (keuze ? item.text : '“' + item.text + '”') : ''].filter(Boolean).join(' · ');
+	return {
+		key: keyOf(item),
+		id: item.id,
+		variant: item.variant,
+		qty: item.qty,
+		text: item.text,
+		textLabel: product.personalize ? 'Tekst op het product' : (keuze ? 'Jouw keuze' : 'Wens van de klant'),
+		name: product.name,
+		label: details,
+		// Alleen de vaste variant, zonder wat de klant typte: dit gaat naar GA4 (item_variant). Laten staan.
+		variantLabel: variant.label || '',
+		fullName: product.name + (details ? ' – ' + details : ''),
+		price: variant.price,
+		lineTotal: Math.round(variant.price * item.qty * 100) / 100,
+		image: product.image,
+		url: product.url
+	};
+}
+
+// Regels zoals de klant ze koos (losse ornamenten blijven los te tellen en te verwijderen)
 export function getLines() {
-	return items.map(function (item) {
-		const product = catalog[item.id];
-		const variant = findVariant(item.id, item.variant);
-		const details = [variant.label, item.text ? '“' + item.text + '”' : ''].filter(Boolean).join(' · ');
-		return {
-			key: keyOf(item),
-			id: item.id,
-			variant: item.variant,
-			qty: item.qty,
-			text: item.text,
-			textLabel: product.personalize ? 'Tekst op het product' : 'Wens van de klant',
-			name: product.name,
-			label: details,
-			// Alleen de vaste variant, zonder wat de klant typte: dit gaat naar GA4 (item_variant). Laten staan.
-			variantLabel: variant.label || '',
-			fullName: product.name + (details ? ' – ' + details : ''),
-			price: variant.price,
-			lineTotal: variant.price * item.qty,
-			image: product.image,
-			url: product.url
-		};
-	});
+	return items.map(lineOf);
+}
+
+// Regels zoals ze besteld worden: losse ornamenten samengevoegd tot "3 naar keuze" of "alle 7" (bundel.js).
+// Dit gaat naar de functie, die elke regel narekent als prijs × aantal.
+export function orderLines() {
+	return bundel(items, catalog).regels.map(lineOf);
+}
+
+// Het setvoordeel: { bedrag, uitleg } ("Setprijs kerstornamenten: 3 naar keuze"), of bedrag 0
+export function voordeel() {
+	const b = bundel(items, catalog);
+	return {
+		bedrag: b.voordeel,
+		uitleg: b.groepen.map(function (g) { return 'Setprijs ' + g.naam + ': ' + g.uitleg; }).join(' · ')
+	};
 }
 
 export function count() {
 	return items.reduce(function (sum, item) { return sum + item.qty; }, 0);
 }
 
+// Wat je betaalt voor de producten: de regels min het setvoordeel (en dat is precies de som van orderLines)
 export function total() {
-	return getLines().reduce(function (sum, line) { return sum + line.lineTotal; }, 0);
+	return Math.round(orderLines().reduce(function (sum, line) { return sum + line.lineTotal * 100; }, 0)) / 100;
 }
 
 export function subscribe(fn) {

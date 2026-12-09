@@ -20,6 +20,8 @@ function cardAction(product, root) {
 	const url = h.productUrl(product, root);
 	const naam = '<span class="sr-only">: ' + h.esc(product.name) + '</span>';
 	if (product.personalize) return '<a class="btn btn-add-cart" href="' + url + '">Ontwerp de jouwe' + naam + '</a>';
+	// "3 naar keuze": eerst kiezen welke, op de productpagina
+	if (product.bundel && product.bundel.keuze) return '<a class="btn btn-add-cart" href="' + url + '">Kies je ' + product.bundel.keuze + naam + '</a>';
 	if (product.sale === 'cart' && product.variants.length === 1) {
 		return '<button class="btn btn-add-cart" type="button" data-add="' + h.esc(product.id) + '" data-variant="' + h.esc(product.variants[0].id) + '">In winkelwagen' + naam + '</button>';
 	}

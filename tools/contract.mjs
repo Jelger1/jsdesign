@@ -56,7 +56,10 @@ const AFWIJKINGEN = {
 	'g:id trekzak-lamp*': 'nieuw product, 17 november 2026 (een feed-item per variant)',
 	'g:id paddenstoel-lamp*': 'nieuw product, 17 november 2026 (een feed-item per variant)',
 	'helio-lamp': 'altijd met snoer en LED-lamp (€39,95) of wifi-lamp (€47,90), geen versie zonder lamp meer; kleurkeuze gaat als wens mee (eigenaar, 17 november 2026)',
-	'g:id helio-lamp*': 'varianten heten nu led en wifi (17 november 2026; een feed-item per variant)'
+	'g:id helio-lamp*': 'varianten heten nu led en wifi (17 november 2026; een feed-item per variant)',
+	'product kerstornament*': 'nieuwe producten: zeven Limburgse kerstornamenten van €7,95, 3 naar keuze €21,95 en alle 7 €49,95 (eigenaar, 9 december 2026)',
+	'kerstornament*': 'setprijzen van de kerstornamenten: bundel (src/js/bundel.js), de set van alle 7 en geen kortingscode op de sets (9 december 2026)',
+	'g:id kerstornament*': 'nieuwe producten, 9 december 2026 (een feed-item per variant)'
 };
 const gebruikt = new Set();
 

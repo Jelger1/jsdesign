@@ -20,7 +20,7 @@
 	"shipping": {
 		"minimum": 19.95,
 		"tarieven": {
-			"brievenbus": { "prijs": 6.95, "label": "Brievenbuspakje", "types": ["sleutelhanger"] },
+			"brievenbus": { "prijs": 6.95, "label": "Brievenbuspakje", "types": ["sleutelhanger", "kerstornament"] },
 			"pakket": { "prijs": 7.95, "label": "Pakket" }
 		},
 		"note": "Inclusief btw, exclusief verzendkosten. Verzenden kan bij een bestelling vanaf {minimum}, zelf ophalen in Kerkrade kan altijd"
@@ -50,6 +50,11 @@
 			"label": "Lightboxen",
 			"singular": "Lightbox",
 			"heading": "Jouw logo als *lightbox*"
+		},
+		"kerstornament": {
+			"label": "Kerstornamenten",
+			"singular": "Kerstornament",
+			"heading": "Limburgse *kerstornamenten*"
 		}
 	},
 	"priceBuckets": [
@@ -96,7 +101,7 @@
 	"delivery": {
 		"leadTime": "Binnen ongeveer 1 week klaar",
 		"leadTimeLong": "Elk product wordt speciaal voor jou geprint. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade.",
-		"shipping": "Ik verzend bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
+		"shipping": "Ik verzend bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers en kerstornamenten, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
 		"pickup": "Zelf ophalen in Kerkrade kan ook, dan betaal je geen verzendkosten."
 	},
 	"deadlines": [
@@ -119,8 +124,8 @@
 	"winkel": {
 		"_uitleg": "De webshop (src/templates/shop.js). etalage: de drie producten in de kaart bovenaan; de eerste is de grote. foto moet een foto van dat product zijn (dan groeit hij bij een klik door naar de productpagina); label is de reden waarom hij er staat (leeg: het badge van het product, of de introductieprijs). ingangen: snelle links onder de kop, elk een filter. uitgelicht: blokken tussen de producten, alleen zonder filters; na = na hoeveel producten.",
 		"etalage": [
+			{ "id": "kerstornamenten-alle-7", "foto": "kerstornamenten-alle-7.jpg", "label": "Nieuw voor kerst" },
 			{ "id": "helio-lamp", "foto": "Helio-Lamp-Knop.jpg", "label": "Eigen ontwerp" },
-			{ "id": "kami-vase", "foto": "Kami-Vase-3kleuren2.jpg", "label": "Kies je kleuren" },
 			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "Tot 26 december" }
 		],
 		"ingangen": [
@@ -218,6 +223,88 @@
 	],
 	"pickupLocation": "Kerkrade",
 	"categoryPages": [
+		{
+			"slug": "kerstornamenten",
+			"label": "Kerstornamenten",
+			"filter": {
+				"type": "kerstornament"
+			},
+			"heading": "Limburgse *kerstornamenten*",
+			"intro": "Zeven platte kersthangers met een Limburgs verhaal, ontworpen en geprint in Kerkrade. Elke hanger is aan beide kanten mooi en komt met een metalen haakje. Kies hieronder je favorieten: de setprijs rekent je winkelwagen vanzelf.",
+			"seoTitle": "Limburgse kerstornamenten vanaf {prijs:kerstornament-dr-joep}",
+			"seoDescription": "Zeven platte kersthangers met een Limburgs verhaal: D'r Joep, mijnlamp, raadhuis, poefel, Koempel-eend, Nulland en vlaai. 3 naar keuze {prijs:kerstornamenten-3-naar-keuze}.",
+			"compare": false,
+			"samenstellen": {
+				"groep": "kerstornamenten",
+				"kop": "Stel je set samen",
+				"meervoud": "kerstornamenten",
+				"noot": "Twee dezelfde? Zet het aantal in je winkelwagen hoger, de setprijs telt gewoon mee."
+			},
+			"beeld": {
+				"file": "kerstornamenten-alle-7-breed.jpg",
+				"alt": "Alle zeven Limburgse kerstornamenten naast elkaar aan een dennentak: de mijnlamp, de Koempel-eend, het raadhuis van Kerkrade, D'r Joep, de poefel, schacht Nulland en een punt vlaai, met warme lichtjes erachter"
+			},
+			"sections": [
+				{
+					"heading": "Zeven Limburgse kersthangers",
+					"list": [
+						"**D'r Joep**: de mijnwerker van de Markt als zwart silhouet op een rood zeshoekig vlak. Een eigen ontwerp, geïnspireerd op D'r Joep, geen replica.",
+						"**Raadhuis Kerkrade**: de rood-wit gestreepte voorgevel met trapgevel, trap en torentje.",
+						"**Mijnlamp**: de lamp van de koempel, met geel glas alsof hij brandt.",
+						"**Poefel**: wit van de poedersuiker, met een hap en een druppel jam.",
+						"**Koempel-eend**: de gele eend met mijnhelm en lantaarntje.",
+						"**Schacht Nulland**: het schachtgebouw van de Domaniale Mijn in beige, met sneeuw op de randen.",
+						"**Vlaai**: een punt vlaai met paarse vulling onder een ruitrooster van deeg."
+					]
+				},
+				{
+					"heading": "Plat, en aan beide kanten mooi",
+					"text": [
+						"Elke hanger is plat en 3,2 mm dik. De kleuren zijn geen laagje verf: elke kleur loopt door de hele dikte. Daardoor zie je aan de achterkant hetzelfde ontwerp, in spiegelbeeld, en maakt het niet uit hoe de hanger in de boom draait.",
+						"Ze zijn ongeveer 5 tot 7 cm groot. Bovenaan zit een oogje, en bij elke hanger krijg je een metalen haakje. Ze zijn gemaakt van bioplastic op plantaardige basis en worden speciaal voor jou geprint in Kerkrade."
+					]
+				},
+				{
+					"heading": "Setprijs: 3 naar keuze of alle 7",
+					"text": [
+						"Eén kerstornament kost {prijs:kerstornament-dr-joep}. Kies je er drie, dan betaal je samen {prijs:kerstornamenten-3-naar-keuze}, en alle zeven kosten {prijs:kerstornamenten-alle-7}. Drie dezelfde mag ook.",
+						"Je hoeft daar niets voor te doen. De winkelwagen ziet zelf welke ornamenten samen een set vormen en rekent de laagste prijs. Kies je er vier, dan betaal je de setprijs voor drie en de vierde los."
+					]
+				},
+				{
+					"heading": "Zo bestel je",
+					"steps": [
+						"Kies je kerstornamenten en leg ze in je winkelwagen.",
+						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
+						"Ik neem persoonlijk contact op over levering en de verzendkosten.",
+						"Na jouw akkoord print ik ze voor je, meestal binnen een week klaar.",
+						"Je laat ze bezorgen of haalt ze op in Kerkrade."
+					]
+				}
+			],
+			"faq": [
+				{
+					"q": "Wat kosten de Limburgse kerstornamenten?",
+					"a": "Eén kerstornament kost {prijs:kerstornament-dr-joep}. Drie naar keuze kosten samen {prijs:kerstornamenten-3-naar-keuze} en alle zeven {prijs:kerstornamenten-alle-7}. De winkelwagen rekent de setprijs vanzelf, ook als je de ornamenten los toevoegt."
+				},
+				{
+					"q": "Mag ik drie dezelfde kiezen?",
+					"a": "Ja. De set van 3 is helemaal naar keuze, dus ook drie keer D'r Joep of twee poefels en een vlaai."
+				},
+				{
+					"q": "Hoe hang ik een kerstornament op?",
+					"a": "Bovenaan elke hanger zit een oogje. Je krijgt er een metalen haakje bij, zodat je hem zo in de boom hangt."
+				},
+				{
+					"q": "Is de achterkant hetzelfde als de voorkant?",
+					"a": "Ja, in spiegelbeeld. Elke kleur loopt door de hele dikte van 3,2 mm, dus je ziet aan beide kanten hetzelfde ontwerp."
+				},
+				{
+					"q": "Wat kost het verzenden van kerstornamenten?",
+					"a": "Kerstornamenten gaan als brievenbuspakje, dat kost {brievenbus}. Ik verzend bij een bestelling vanaf {minimum}, dus vanaf drie ornamenten. Ophalen in Kerkrade kan altijd en is gratis."
+				}
+			]
+		},
 		{
 			"slug": "vazen",
 			"label": "Vazen",

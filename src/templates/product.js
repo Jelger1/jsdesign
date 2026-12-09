@@ -2,6 +2,7 @@
 const h = require('./helpers');
 const c = require('./components');
 const { handleidingLink } = require('./handleiding');
+const { samensteller, groepProducten } = require('./samensteller');
 
 const GALLERY_SIZES = '(max-width: 900px) 100vw, 580px';
 
@@ -84,6 +85,16 @@ function keychainBuyBox(product, ctx, root) {
 
 function buyBox(product, ctx, root) {
 	if (product.personalize) return keychainBuyBox(product, ctx, root);
+	// "3 naar keuze" (bundel.keuze): hier kies je welke; de winkelwagen maakt er de setprijs van (src/js/bundel.js)
+	if (isKeuze(product)) {
+		// Dezelfde samensteller als op de categoriepagina (shop.json > categoryPages > samenstellen), zonder prijstrap:
+		// de prijs staat hier al boven
+		const pagina = (ctx.site.categoryPages || []).find(function (cat) { return cat.samenstellen && cat.samenstellen.groep === product.bundel.groep; });
+		if (!pagina) throw new Error(product.id + ': geen categoriepagina met samenstellen.groep "' + product.bundel.groep + '" in shop.json');
+		const cfg = Object.assign({}, pagina.samenstellen, { kop: 'Kies je ' + pagina.samenstellen.meervoud });
+		return samensteller(cfg, ctx, { root: root, huidig: product.id, compact: true }).replace(/\n(?=.)/g, '\n\t\t')
+			+ '\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(ctx.site.deadlines || [])) + '" hidden></p>';
+	}
 	if (product.sale === 'cart') {
 		const multiple = product.variants.length > 1;
 		const options = multiple
@@ -246,6 +257,24 @@ function setNote(product, ctx) {
 	return '\t\t<p class="pdp-set-note">Los gekocht kosten ze samen ' + h.euro(Math.round(los * 100) / 100) + '.</p>\n';
 }
 
+function isKeuze(product) {
+	return Boolean(product.bundel && product.bundel.keuze);
+}
+
+// Een los product uit een bundelgroep (de kerstornamenten): de setprijzen, en dat de winkelwagen ze vanzelf toepast.
+// De prijzen komen uit de setproducten zelf, zodat ze meeveranderen.
+function bundelNote(product, ctx, root) {
+	if (!(product.bundel && product.bundel.kort)) return '';
+	const g = groepProducten(product.bundel.groep, ctx.products);
+	const delen = [];
+	if (g.keuze) delen.push(g.keuze.bundel.keuze + ' naar keuze ' + h.euro(g.keuze.variants[0].price));
+	if (g.alle) delen.push('alle ' + g.leden.length + ' ' + h.euro(g.alle.variants[0].price));
+	if (!delen.length) return '';
+	const pagina = (ctx.site.categoryPages || []).find(function (cat) { return cat.samenstellen && cat.samenstellen.groep === product.bundel.groep; });
+	return '\t\t<p class="pdp-set-note">Als set voordeliger: ' + delen.join(', ') + '. Je winkelwagen rekent de setprijs vanzelf.'
+		+ (pagina ? ' <a href="' + root + pagina.slug + '.html#samenstellen">Stel je set samen</a>' : '') + '</p>\n';
+}
+
 // Wie het maakt, met een gezicht: onder de koopknop. Plus de winkels waar het product ook ligt (shop.json > verkooppunten).
 function makerBlock(product, ctx, root) {
 	const site = ctx.site;
@@ -403,6 +432,7 @@ function productPage(product, ctx) {
 		+ (price ? '\t\t<p class="pdp-price" id="pdp-price" aria-live="polite">' + price + '</p>\n' : '\t\t<p class="pdp-price pdp-price-muted">Binnenkort beschikbaar</p>\n')
 		+ introNote(product)
 		+ setNote(product, ctx)
+		+ bundelNote(product, ctx, root)
 		+ geprintNote(product)
 		+ (product.sale === 'cart' ? '\t\t<p class="pdp-price-note">' + h.esc(site.shipping.note) + '</p>\n' : '')
 		+ '\t\t' + buyBox(product, ctx, root) + '\n'
@@ -454,7 +484,7 @@ function productPage(product, ctx) {
 				+ '\t</div>\n'
 				+ '</section>\n'
 			: '')
-		+ (product.sale === 'cart' && !product.personalize
+		+ (product.sale === 'cart' && !product.personalize && !isKeuze(product)
 			? '<div class="pdp-sticky" data-sticky hidden>\n'
 				+ '\t<div><strong>' + h.esc(product.name) + '</strong><span data-sticky-price>' + price + '</span></div>\n'
 				+ '\t<button type="button" class="btn btn-primary" data-sticky-add>In winkelwagen</button>\n'

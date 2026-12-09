@@ -70,6 +70,53 @@ function write(file, content) {
 }
 
 // Controleert de data. Fouten stoppen de build, waarschuwingen en todo's niet.
+// Setprijzen (products.json > bundel, src/js/bundel.js): per groep losse producten ("kort") met één variant en dezelfde
+// prijs, hooguit één "x naar keuze" en hooguit één complete set ("alle", met set = precies alle losse producten).
+// De keuze gaat als tekst naar de functie, die 60 tekens bewaart; de winkelwagen houdt 40 aan.
+function validateBundels(products, site, errors) {
+	const groepen = {};
+	products.forEach(function (p) {
+		const b = p.bundel;
+		if (!b) return;
+		const where = 'products.json > "' + p.id + '" > bundel';
+		const soorten = ['kort', 'keuze', 'alle'].filter(function (k) { return b[k]; });
+		if (!b.groep || !/^[a-z0-9-]+$/.test(b.groep)) errors.push(where + ': groep ontbreekt of bevat andere tekens dan a-z, 0-9 en -');
+		if (soorten.length !== 1) errors.push(where + ': precies één van kort, keuze of alle');
+		if (p.sale !== 'cart' || (p.variants || []).length !== 1) errors.push(where + ': een bundelproduct heeft sale "cart" en precies één variant');
+		if (p.personalize || p.wish || p.kleuren) errors.push(where + ': een bundelproduct heeft geen personalize, wish of kleuren (de keuzetekst gebruikt dat veld)');
+		if (b.keuze && !(Number.isInteger(b.keuze) && b.keuze >= 2)) errors.push(where + ': keuze moet een geheel getal van 2 of meer zijn');
+		const g = groepen[b.groep] || (groepen[b.groep] = { leden: [], keuze: [], alle: [] });
+		if (b.kort) g.leden.push(p); else if (b.keuze) g.keuze.push(p); else if (b.alle) g.alle.push(p);
+	});
+	Object.keys(groepen).forEach(function (naam) {
+		const g = groepen[naam];
+		const where = 'products.json > bundelgroep "' + naam + '"';
+		if (!g.leden.length) { errors.push(where + ': geen losse producten (bundel.kort)'); return; }
+		const prijs = g.leden[0].variants[0].price;
+		if (g.leden.some(function (p) { return p.variants[0].price !== prijs; })) errors.push(where + ': alle losse producten moeten dezelfde prijs hebben');
+		if (g.keuze.length > 1 || g.alle.length > 1) errors.push(where + ': hooguit één keuzeproduct en één complete set');
+		const k = g.keuze[0];
+		if (k) {
+			if (k.bundel.keuze > g.leden.length * 3) errors.push(where + ': keuze is groter dan zinvol');
+			if (!(k.variants[0].price < k.bundel.keuze * prijs)) errors.push(where + ': "' + k.bundel.keuze + ' naar keuze" moet goedkoper zijn dan los');
+			const langste = g.leden.map(function (p) { return p.bundel.kort.length; }).sort(function (a, b) { return b - a; })[0];
+			if (langste * k.bundel.keuze + 2 * (k.bundel.keuze - 1) > 40) errors.push(where + ': de korte namen zijn te lang; ' + k.bundel.keuze + ' keer de langste past niet in 40 tekens');
+			if (!(site.categoryPages || []).some(function (cat) { return cat.samenstellen && cat.samenstellen.groep === naam; })) errors.push(where + ': het keuzeproduct heeft een categoriepagina met samenstellen.groep "' + naam + '" nodig (shop.json)');
+		}
+		const a = g.alle[0];
+		if (a) {
+			const setIds = (a.set || []).map(function (d) { return d.id; }).sort().join(',');
+			const ledenIds = g.leden.map(function (p) { return p.id; }).sort().join(',');
+			if (setIds !== ledenIds) errors.push(where + ': de complete set ("' + a.id + '") moet in "set" precies alle losse producten noemen');
+			if (!(a.variants[0].price < g.leden.length * prijs)) errors.push(where + ': de complete set moet goedkoper zijn dan alles los');
+		}
+	});
+	(site.categoryPages || []).forEach(function (cat) {
+		if (cat.samenstellen && !groepen[cat.samenstellen.groep]) errors.push('shop.json > categoryPages > "' + cat.slug + '": samenstellen.groep "' + cat.samenstellen.groep + '" bestaat niet in products.json');
+		if (cat.samenstellen && !(cat.samenstellen.kop && cat.samenstellen.meervoud)) errors.push('shop.json > categoryPages > "' + cat.slug + '": samenstellen heeft een kop en een meervoud nodig');
+	});
+}
+
 function validate(products, reviews, site) {
 	const errors = [], warnings = [], todos = [];
 	const ids = new Set();
@@ -145,8 +192,10 @@ function validate(products, reviews, site) {
 			if (!ids.has(id) || id === p.id) errors.push('products.json > "' + p.id + '": related "' + id + '" bestaat niet');
 		});
 	});
+	validateBundels(products, site, errors);
 	(site.categoryPages || []).forEach(function (cat) {
 		if (!/^[a-z0-9-]+$/.test(cat.slug || '')) errors.push('site.json > categoryPages: slug "' + cat.slug + '" mag alleen a-z, 0-9 en - bevatten');
+		if (cat.beeld && !(cat.beeld.file && cat.beeld.alt && fs.existsSync(path.join(ROOT, 'assets', cat.beeld.file)))) errors.push('site.json > categoryPages > "' + cat.slug + '": beeld heeft een file in assets/ en een alt nodig');
 		if (!productsFor(cat, products).length) errors.push('site.json > categoryPages > "' + cat.slug + '": geen enkel product past bij dit filter');
 		if ((cat.seoTitle || '').length + site.name.length + 3 > 60) warnings.push('site.json > categoryPages > "' + cat.slug + '": de titel wordt met " | ' + site.name + '" te lang; Google kapt af rond 60 tekens');
 		if ((cat.seoDescription || '').length > 160) warnings.push('site.json > categoryPages > "' + cat.slug + '": seoDescription is ' + cat.seoDescription.length + ' tekens (richtlijn: max 160)');
@@ -452,12 +501,15 @@ function catalogData(products, images) {
 			variants: p.variants || [],
 			related: p.related || [],
 			personalize: Boolean(p.personalize),
-			wish: Boolean(p.wish || p.kleuren)
+			// "3 naar keuze" (bundel.keuze): welke drie het zijn gaat als tekst mee, net als een wens; de functie bewaart die
+			wish: Boolean(p.wish || p.kleuren || (p.bundel && p.bundel.keuze))
 		};
 		// Een set: welke producten erin zitten, zodat de winkelwagen hem niet voorstelt naast wat er al in ligt
 		if (p.set) catalog[p.id].set = p.set.map(function (deel) { return deel.id; });
+		// Setprijzen (src/js/bundel.js): de winkelwagen voegt losse producten uit een groep vanzelf samen
+		if (p.bundel) catalog[p.id].bundel = p.bundel.kort ? { groep: p.bundel.groep, kort: p.bundel.kort } : (p.bundel.keuze ? { groep: p.bundel.groep, keuze: p.bundel.keuze } : { groep: p.bundel.groep, alle: true });
 		// Al voordeliger (een set of een lopende introductieprijs): daar geldt een kortingscode niet voor
-		if (p.set || (p.intro && p.intro.active)) catalog[p.id].geenKorting = true;
+		if (p.set || (p.bundel && p.bundel.keuze) || (p.intro && p.intro.active)) catalog[p.id].geenKorting = true;
 	});
 	return catalog;
 }
@@ -649,6 +701,13 @@ async function build() {
 	const pillars = readJson('data/pillars.json');
 	const projects = readJson('data/projects.json');
 	const products = readJson('data/products.json');
+	// Productprijzen in de teksten van shop.json (sinds 9-12-2026, de kerstornamenten): {prijs:<id>} wordt de prijs van
+	// de eerste variant, zodat een categoriepagina of vraag nooit een oude prijs noemt
+	const productPrijzen = {};
+	products.forEach(function (p) { if ((p.variants || []).length) productPrijzen['prijs:' + p.id] = h.euro(p.variants[0].price); });
+	vulMinimum(site, productPrijzen);
+	const onbekendePrijs = JSON.stringify(site).match(/\{prijs:[^}]*\}/);
+	if (onbekendePrijs) throw new Error('shop.json: ' + onbekendePrijs[0] + ' verwijst naar een product dat niet bestaat');
 	const reviews = readJson('data/reviews.json');
 	const skills = readJson('data/skills.json');
 	// Handleidingen bij producten (src/templates/handleiding.js, de pdf's via tools/handleiding-pdf.mjs)
@@ -678,7 +737,8 @@ async function build() {
 	const ogFor = products.map(function (p) { return p.images[0].file; })
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
 		.concat(cases.map(caseCover))
-		.concat(pillars.map(function (p) { return p.pagina && p.pagina.ogImage; }).filter(Boolean));
+		.concat(pillars.map(function (p) { return p.pagina && p.pagina.ogImage; }).filter(Boolean))
+		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)); // deelbeeld van een categoriepagina
 	// Elke productfoto krijgt een uitsnede met het product in het midden (zie "subject" in products.json)
 	const crops = {};
 	products.forEach(function (p) {
@@ -691,6 +751,7 @@ async function build() {
 		.concat(products.filter(function (p) { return p.opbouw; }).map(function (p) { return p.opbouw.beeld.file; }))
 		.concat(products.flatMap(function (p) { return (p.kaart || []).map(function (b) { return b.file; }); }))
 		.concat(shop.lampfamilie ? [shop.lampfamilie.beeld.file] : [])
+		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)) // breed beeld op een categoriepagina
 		.concat(products.filter(function (p) { return p.video; }).map(function (p) { return p.video.poster; })) // voorbeeldbeeld van de video
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
 		.concat(projects.filter(function (p) { return p.image; }).map(function (p) { return p.image; }))

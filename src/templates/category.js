@@ -3,6 +3,7 @@
 // Welke pagina's er zijn bepaal je in data/site.json > categoryPages.
 const h = require('./helpers');
 const c = require('./components');
+const { samensteller } = require('./samensteller');
 
 function highlight(text) {
 	return h.esc(text).replace(/\*(.+?)\*/g, '<span class="highlight">$1</span>');
@@ -80,6 +81,12 @@ function verkooppuntenSectie(page, site) {
 		+ '\t</section>\n';
 }
 
+// Een breed sfeerbeeld tussen de producten en de tekst (shop.json > categoryPages > beeld); ook het deelbeeld van de pagina
+function beeldSectie(page, ctx) {
+	if (!page.beeld) return '';
+	return '\t<figure class="category-beeld">' + h.img(ctx.images, page.beeld.file, { alt: page.beeld.alt, sizes: '(max-width: 1280px) 100vw, 1200px' }) + '</figure>\n';
+}
+
 function categoryPage(page, ctx) {
 	const site = ctx.site;
 	const products = productsFor(page, ctx.products);
@@ -103,11 +110,15 @@ function categoryPage(page, ctx) {
 		+ '\t\t<h1>' + highlight(page.heading) + '</h1>\n'
 		+ '\t\t<p class="page-description">' + h.esc(page.intro) + '</p>\n'
 		+ '\t</header>\n'
-		+ '\t<section aria-label="' + h.esc(page.label) + '">\n'
-		+ '\t\t<div class="grid grid-products products">\n'
-		+ products.map(function (p, i) { return c.productCard(p, ctx, { eager: i < 4, heading: 'h2', zonderKicker: zonderKicker, alleenCollectie: alleenCollectie }); }).join('\n') + '\n'
-		+ '\t\t</div>\n'
-		+ '\t</section>\n'
+		// Met een samensteller (kerstornamenten) zijn de tegels de producten: kiezen en de setprijs zien in één keer
+		+ (page.samenstellen
+			? samensteller(page.samenstellen, ctx)
+			: '\t<section aria-label="' + h.esc(page.label) + '">\n'
+				+ '\t\t<div class="grid grid-products products">\n'
+				+ products.map(function (p, i) { return c.productCard(p, ctx, { eager: i < 4, heading: 'h2', zonderKicker: zonderKicker, alleenCollectie: alleenCollectie }); }).join('\n') + '\n'
+				+ '\t\t</div>\n'
+				+ '\t</section>\n')
+		+ beeldSectie(page, ctx)
 		+ (page.compare ? compareTable(page, products) : '')
 		+ sections(page)
 		+ verkooppuntenSectie(page, site)
@@ -155,7 +166,7 @@ function categoryPage(page, ctx) {
 		title: page.seoTitle + ' | ' + site.name,
 		ogTitle: page.seoTitle,
 		description: page.seoDescription,
-		ogImage: ctx.images[products[0].images[0].file].og,
+		ogImage: ctx.images[page.beeld ? page.beeld.file : products[0].images[0].file].og,
 		jsonLd: ld,
 		main: main
 	};

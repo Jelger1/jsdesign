@@ -31,6 +31,7 @@ import { initHerroep } from './herroep.js';
 import { initAnker } from './anker.js';
 import { initChat } from './chat.js';
 import { initMeten } from './meten.js';
+import { initSamensteller } from './samensteller.js';
 
 const page = document.body.dataset.page;
 
@@ -52,6 +53,7 @@ if (page === 'shop') initShop();
 if (page === 'product') initProduct();
 initRequest(); // aanvraagformulier: op productpagina's met maatwerk, de printservicepagina en zakelijk.html
 initReview(); // review.html; doet elders niets
+initSamensteller(); // kerstornamenten kiezen met live setprijs (kerstornamenten.html, "3 naar keuze"); doet elders niets
 initKeychain(); // doet alleen iets op pagina's met de ontwerptool (productpagina) of de teaser (Tastbaar, oude homepage)
 if (page === 'checkout') initCheckout();
 if (page === 'thanks') initThanks();

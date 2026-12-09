@@ -11,7 +11,8 @@ const root = document.body.dataset.root || '';
 // Regels als HTML; wordt ook op de bedanktpagina gebruikt.
 // total: het totaal van de regels; korting: { code, procent, bedrag } van de functie, dan staat het totaal na korting eronder.
 // verzending: { label, bedrag } (afrekenen en bedankt): dan staat er een verzendregel en is het totaal inclusief verzending.
-export function linesHtml(lines, total, korting, verzending) {
+// voordeel: { bedrag, uitleg } van de setprijs (cart.voordeel(), bundel.js); total is dan al het bedrag ná dat voordeel.
+export function linesHtml(lines, total, korting, verzending, voordeel) {
 	return '<ul class="checkout-line-list">' + lines.map(function (line) {
 		return '<li class="checkout-line">'
 			+ '<img src="' + root + esc(line.image) + '" alt="" width="56" height="70" loading="lazy">'
@@ -21,6 +22,7 @@ export function linesHtml(lines, total, korting, verzending) {
 			+ '<span class="checkout-line-price">' + euro(line.lineTotal) + '</span>'
 			+ '</li>';
 	}).join('') + '</ul>'
+		+ (voordeel && voordeel.bedrag ? '<div class="checkout-item checkout-item-korting"><span>' + esc(voordeel.uitleg) + '</span><span>−' + euro(voordeel.bedrag) + '</span></div>' : '')
 		+ (korting
 			? '<div class="checkout-item"><span>Subtotaal</span><span>' + euro(total) + '</span></div>'
 				+ '<div class="checkout-item checkout-item-korting"><span>Korting ' + korting.procent + '% (' + esc(korting.code) + ')</span><span>−' + euro(korting.bedrag) + '</span></div>'
@@ -64,7 +66,7 @@ export function initCheckout() {
 	let korting = null;
 	let controleVoor = '';
 	function sleutel() {
-		return [codeVeld ? codeVeld.value.trim().toUpperCase() : '', form.elements.email.value.trim().toLowerCase(), JSON.stringify(regelsVoorFunctie(cart.getLines()))].join('|');
+		return [codeVeld ? codeVeld.value.trim().toUpperCase() : '', form.elements.email.value.trim().toLowerCase(), JSON.stringify(regelsVoorFunctie(cart.orderLines()))].join('|');
 	}
 	function toonStatus(tekst, soort) {
 		if (!codeStatus) return;
@@ -85,7 +87,7 @@ export function initCheckout() {
 		if (!form.elements.email.value.trim()) { toonStatus('Vul eerst je e-mailadres in: de code hoort bij het adres waarmee je je aanmeldde.', 'fout'); controleVoor = ''; return; }
 		if (!cart.count()) return;
 		toonStatus('Code controleren…', '');
-		verstuur({ actie: 'korting', code: code, email: form.elements.email.value.trim(), regels: regelsVoorFunctie(cart.getLines()) }).then(function (a) {
+		verstuur({ actie: 'korting', code: code, email: form.elements.email.value.trim(), regels: regelsVoorFunctie(cart.orderLines()) }).then(function (a) {
 			if (sleutel() !== nu) return; // intussen veranderd: de nieuwe controle telt
 			korting = { code: a.code, procent: a.procent, bedrag: a.bedrag };
 			codeVeld.value = a.code;
@@ -105,7 +107,7 @@ export function initCheckout() {
 		const lines = cart.getLines();
 		layout.hidden = lines.length === 0;
 		empty.hidden = lines.length !== 0;
-		summary.innerHTML = linesHtml(lines, cart.total(), korting, verzendKosten(lines, form.elements.delivery.value, verzendData));
+		summary.innerHTML = linesHtml(lines, cart.total(), korting, verzendKosten(lines, form.elements.delivery.value, verzendData), cart.voordeel());
 	}
 
 	cart.subscribe(render);
@@ -162,7 +164,7 @@ export function initCheckout() {
 	syncDelivery();
 
 	if (cart.count() > 0) {
-		track('begin_checkout', { ecommerce: { currency: 'EUR', value: cart.total(), items: trackItems(cart.getLines()) } });
+		track('begin_checkout', { ecommerce: { currency: 'EUR', value: cart.total(), items: trackItems(cart.orderLines()) } });
 	}
 
 	form.addEventListener('submit', function (event) {
@@ -184,6 +186,9 @@ export function initCheckout() {
 		new FormData(form).forEach(function (value, key) { values[key] = String(value).trim(); });
 		const lines = cart.getLines();
 		const total = cart.total();
+		const voordeel = cart.voordeel();
+		// Wat er besteld wordt: losse kerstornamenten samengevoegd tot de setproducten (bundel.js); de functie rekent die na
+		const regels = cart.orderLines();
 
 		sending = true;
 		submitBtn.disabled = true;
@@ -208,11 +213,11 @@ export function initCheckout() {
 				land: values.country,
 				opmerkingen: values.notes,
 				kortingscode: values.kortingscode || '', // de functie controleert hem opnieuw en markeert hem als gebruikt
-				regels: regelsVoorFunctie(lines)
+				regels: regelsVoorFunctie(regels)
 			}
 		}).then(function (antwoord) {
 			try {
-				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, total: total, verzending: verzendKosten(lines, values.delivery, verzendData), tracked: false }));
+				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, regels: regels, voordeel: voordeel, total: total, verzending: verzendKosten(lines, values.delivery, verzendData), tracked: false }));
 			} catch (e) { /* zonder sessionStorage toont de bedanktpagina alleen de algemene tekst */ }
 			cart.clear();
 			location.href = form.dataset.thanks;
@@ -259,7 +264,7 @@ export function initThanks() {
 		if (form) form.remove();
 	}
 
-	document.getElementById('thanks-lines').innerHTML = linesHtml(order.lines, order.total, korting, order.verzending || null);
+	document.getElementById('thanks-lines').innerHTML = linesHtml(order.lines, order.total, korting, order.verzending || null, order.voordeel || null);
 	box.hidden = false;
 	// Bestelnummer, en alleen als de ontvangstbevestiging echt is verstuurd ook dat het in je mail staat
 	const number = document.getElementById('thanks-number');
@@ -271,7 +276,7 @@ export function initThanks() {
 
 	if (!order.tracked) {
 		const waarde = korting ? Math.round((order.total - korting.bedrag) * 100) / 100 : order.total;
-		track('generate_lead', { ecommerce: { transaction_id: order.id, currency: 'EUR', value: waarde, coupon: korting ? 'nieuwsbrief' : undefined, items: trackItems(order.lines) } });
+		track('generate_lead', { ecommerce: { transaction_id: order.id, currency: 'EUR', value: waarde, coupon: korting ? 'nieuwsbrief' : undefined, items: trackItems(order.regels || order.lines) } });
 		order.tracked = true;
 		try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order)); } catch (e) {}
 	}

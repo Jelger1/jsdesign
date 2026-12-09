@@ -21,7 +21,7 @@ const verzendEl = document.getElementById('cart-verzend');
 const VERZEND_MINIMUM = Number((document.getElementById('cart-sidebar') || {}).dataset ? document.getElementById('cart-sidebar').dataset.verzendMinimum : 0) || 0;
 const ADDON_MAX = 15;
 
-let highlightKey = null;
+let highlightKeys = new Set(); // regels met de rand van "net toegevoegd" (de samensteller voegt er meerdere tegelijk toe)
 let laatstWeg = null; // de regel die het kruisje net weghaalde (cart.take), tot "Ongedaan maken" of tot de wagen dichtgaat
 
 // De melding bovenin de wagen (#cart-added) toont na het kruisje wat er weg is, met één knop om het terug te zetten
@@ -55,7 +55,7 @@ function render() {
 	}
 
 	itemsEl.innerHTML = '<ul class="cart-list">' + lines.map(function (line) {
-		return '<li class="cart-item' + (line.key === highlightKey ? ' is-new' : '') + '" data-key="' + esc(line.key) + '">'
+		return '<li class="cart-item' + (highlightKeys.has(line.key) ? ' is-new' : '') + '" data-key="' + esc(line.key) + '">'
 			+ '<a href="' + root + esc(line.url) + '" tabindex="-1" aria-hidden="true"><img src="' + root + esc(line.image) + '" alt="" class="cart-item-image" width="64" height="64" loading="lazy"></a>'
 			+ '<div class="cart-item-info">'
 			+ '<h3><a href="' + root + esc(line.url) + '">' + esc(line.name) + '</a></h3>'
@@ -70,7 +70,20 @@ function render() {
 			+ '</div></div>'
 			+ '<button type="button" class="cart-item-remove" data-remove aria-label="Verwijder ' + esc(line.fullName) + '">✕</button>'
 			+ '</li>';
-	}).join('') + '</ul>';
+	}).join('') + '</ul>'
+		+ voordeelHtml(cart.voordeel());
+}
+
+// Setprijs (bundel.js): losse kerstornamenten worden samen "3 naar keuze" of "alle 7". De regels blijven los staan, zodat
+// je ze los kunt tellen en weghalen; het verschil staat eronder en zit al in het totaal.
+function voordeelHtml(v) {
+	if (!v.bedrag) return '';
+	return '<p class="cart-voordeel"><span>' + esc(v.uitleg) + '</span><span>−' + euro(v.bedrag) + '</span></p>';
+}
+
+// "3 naar keuze" kun je niet met één klik toevoegen: daar kies je eerst welke drie
+function losTeKoop(p) {
+	return p.sale === 'cart' && !p.personalize && !(p.bundel && p.bundel.keuze);
 }
 
 // Het product dat het verschil tot het verzendminimum dicht: de goedkoopste uitvoering die genoeg is, bij gelijke prijs
@@ -81,7 +94,7 @@ function gapCloser(lines, inCart, tekort) {
 	const kandidaten = [];
 	Object.keys(catalog).forEach(function (id) {
 		const p = catalog[id];
-		if (p.sale !== 'cart' || p.personalize || inCart.has(id)) return;
+		if (!losTeKoop(p) || inCart.has(id)) return;
 		if ((p.set || []).some(function (deel) { return inCart.has(deel); })) return;
 		const v = p.variants.filter(function (x) { return x.price >= tekort; }).sort(function (a, b) { return a.price - b.price; })[0];
 		if (v) kandidaten.push({ id: id, variant: v, related: related.has(id) });
@@ -112,7 +125,7 @@ function renderSuggestions(lines) {
 	const isAddon = function (id) {
 		const p = catalog[id];
 		// Producten met een eigen tekst kun je niet met één klik toevoegen: die ontwerp je eerst
-		return p && p.sale === 'cart' && p.variants.length === 1 && !p.personalize && !inCart.has(id) && price(id) <= ADDON_MAX
+		return p && losTeKoop(p) && p.variants.length === 1 && !inCart.has(id) && price(id) <= ADDON_MAX
 			&& !(closer && closer.id === id) && !(p.set || []).some(function (deel) { return inCart.has(deel); });
 	};
 	const related = lines.flatMap(function (line) { return catalog[line.id].related; });
@@ -160,7 +173,7 @@ export function openCart() {
 			addedEl.hidden = true;
 			addedEl.classList.remove('is-weg');
 			laatstWeg = null;
-			highlightKey = null;
+			highlightKeys = new Set();
 		}
 	});
 }
@@ -175,7 +188,7 @@ export function closeCart() {
 export function addAndShow(id, variantId, source, text) {
 	const key = cart.add(id, variantId, 1, text);
 	if (!key) return;
-	highlightKey = key;
+	highlightKeys = new Set([key]);
 	const added = cart.getLines().find(function (line) { return line.key === key; });
 	track('add_to_cart', { source: source || 'product', ecommerce: { currency: 'EUR', value: added.price, items: [{ item_id: id, item_name: added.name, item_variant: added.variantLabel || undefined, price: added.price, quantity: 1 }] } });
 	laatstWeg = null;
@@ -187,6 +200,28 @@ export function addAndShow(id, variantId, source, text) {
 	toggle.classList.remove('is-bumped');
 	void toggle.offsetWidth; // herstart de animatie
 	toggle.classList.add('is-bumped');
+}
+
+// Meerdere tegelijk (de samensteller): lijst [{ id, variant }], melding bv. "3 kerstornamenten zijn toegevoegd"
+export function addManyAndShow(lijst, source, melding) {
+	const keys = cart.addMany(lijst);
+	if (!keys.length) return false;
+	highlightKeys = new Set(keys);
+	const items = lijst.map(function (x) {
+		const p = catalog[x.id];
+		const v = p.variants.find(function (y) { return y.id === x.variant; }) || p.variants[0];
+		return { item_id: x.id, item_name: p.name, price: v.price, quantity: 1 };
+	});
+	track('add_to_cart', { source: source || 'samensteller', ecommerce: { currency: 'EUR', value: Math.round(items.reduce(function (s, i) { return s + i.price * 100; }, 0)) / 100, items: items } });
+	laatstWeg = null;
+	addedEl.classList.remove('is-weg');
+	addedEl.textContent = '✓ ' + melding;
+	addedEl.hidden = false;
+	openCart();
+	toggle.classList.remove('is-bumped');
+	void toggle.offsetWidth;
+	toggle.classList.add('is-bumped');
+	return true;
 }
 
 export function initCartUi() {
@@ -214,7 +249,7 @@ export function initCartUi() {
 			((again && again.querySelector('[data-qty="' + qtyBtn.dataset.qty + '"]')) || document.getElementById('cart-close')).focus();
 		} else if (event.target.closest('[data-remove]')) {
 			const line = cart.getLines().find(function (l) { return l.key === key; });
-			highlightKey = null; // de groene rand van "net toegevoegd" hoort niet meer bij deze melding
+			highlightKeys = new Set(); // de groene rand van "net toegevoegd" hoort niet meer bij deze melding
 			const weg = cart.take(key);
 			if (weg && line) toonOngedaan(weg, line.fullName);
 			document.getElementById('cart-close').focus();
@@ -229,7 +264,7 @@ export function initCartUi() {
 		addedEl.hidden = true;
 		addedEl.classList.remove('is-weg');
 		if (!terug) return;
-		highlightKey = terug;
+		highlightKeys = new Set([terug]);
 		render();
 		const regel = Array.from(itemsEl.querySelectorAll('.cart-item')).find(function (el) { return el.dataset.key === terug; });
 		((regel && regel.querySelector('[data-remove]')) || document.getElementById('cart-close')).focus();
