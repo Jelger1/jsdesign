@@ -89,7 +89,13 @@
 	/* Op mobiel eerst zien wát je bestelt, dan invullen */
 	.checkout-aside{position:static;order:-1}
 	.checkout-form fieldset{padding:1.25rem}
+	/* De regels ingeklapt tot je op "Toon je artikelen" tikt; korting, verzending en totaal blijven staan (10-12-2026) */
+	.checkout-aside:not(.toont-regels) .checkout-line-list{display:none}
+	.checkout-toon-regels{display:inline-flex;align-items:center;gap:0.4rem;min-height:44px;margin:0 0 0.25rem 0;padding:0;border:0;background:none;font:inherit;font-size:0.92rem;font-weight:600;color:var(--brand);cursor:pointer}
+	.checkout-toon-regels::after{content:'';width:0.45rem;height:0.45rem;margin-top:-0.2rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform 0.2s ease}
+	.checkout-aside.toont-regels .checkout-toon-regels::after{margin-top:0.2rem;transform:rotate(-135deg)}
 }
+@media (min-width:901px){.checkout-toon-regels{display:none}}
 @media (max-width:600px){
 	.request-form .form-row{flex-direction:column;gap:0}
 	.form-group-narrow{flex:1 1 auto !important}
@@ -143,6 +149,8 @@
 .kortingscode-status.is-ok{color:var(--ok)}
 .kortingscode-status.is-fout{color:var(--danger)}
 .checkout-item-korting span:last-child{color:var(--ok);font-family:var(--font-mono)}
+/* Het bedrag blijft heel: "−€1,90" brak op een telefoon tussen het minteken en het bedrag (10-12-2026) */
+.checkout-item span:last-child{white-space:nowrap}
 .thanks-newsletter > .thanks-korting-voorwaarden{margin:0.9rem 0 0 0;font-size:0.82rem;line-height:1.5;color:var(--fg-muted)}
 .bevestig-code{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 1rem;margin:1.25rem 0;padding:1rem 1.1rem;border:1px dashed var(--brand);border-radius:var(--radius)}
 .bevestig-code p{margin:0;display:flex;flex-direction:column;gap:0.2rem}

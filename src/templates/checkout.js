@@ -118,6 +118,8 @@ function checkoutPage(ctx) {
 		+ '\t\t</form>\n'
 		+ '\t\t<aside class="checkout-aside" aria-labelledby="summary-heading">\n'
 		+ '\t\t\t<h2 id="summary-heading">Jouw aanvraag</h2>\n'
+		// Telefoon (10-12-2026): de regels zijn ingeklapt, het totaal blijft staan; zo begint het invullen een scherm eerder
+		+ '\t\t\t<button type="button" class="checkout-toon-regels" data-toon-regels aria-expanded="false" aria-controls="checkout-summary">Toon je artikelen</button>\n'
 		+ '\t\t\t<div id="checkout-summary" class="checkout-lines"></div>\n'
 		+ '\t\t\t<button type="button" class="btn-text" data-open-cart>Winkelwagen wijzigen</button>\n'
 		+ '\t\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(site.deadlines || [])) + '" hidden></p>\n'

@@ -202,26 +202,18 @@ export function addAndShow(id, variantId, source, text) {
 	toggle.classList.add('is-bumped');
 }
 
-// Meerdere tegelijk (de samensteller): lijst [{ id, variant }], melding bv. "3 kerstornamenten zijn toegevoegd"
-export function addManyAndShow(lijst, source, melding) {
+// Meerdere tegelijk in de wagen, met de meting erbij (zonder de zijbalk te openen): geeft de nieuwe regels terug.
+// De samensteller gebruikt dit voor "Bestellen" en gaat daarna meteen naar afrekenen (10-12-2026).
+export function addMany(lijst, source) {
 	const keys = cart.addMany(lijst);
-	if (!keys.length) return false;
-	highlightKeys = new Set(keys);
+	if (!keys.length) return keys;
 	const items = lijst.map(function (x) {
 		const p = catalog[x.id];
 		const v = p.variants.find(function (y) { return y.id === x.variant; }) || p.variants[0];
 		return { item_id: x.id, item_name: p.name, price: v.price, quantity: 1 };
 	});
 	track('add_to_cart', { source: source || 'samensteller', ecommerce: { currency: 'EUR', value: Math.round(items.reduce(function (s, i) { return s + i.price * 100; }, 0)) / 100, items: items } });
-	laatstWeg = null;
-	addedEl.classList.remove('is-weg');
-	addedEl.textContent = '✓ ' + melding;
-	addedEl.hidden = false;
-	openCart();
-	toggle.classList.remove('is-bumped');
-	void toggle.offsetWidth;
-	toggle.classList.add('is-bumped');
-	return true;
+	return keys;
 }
 
 export function initCartUi() {

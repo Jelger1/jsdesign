@@ -108,6 +108,24 @@ export function initCheckout() {
 		layout.hidden = lines.length === 0;
 		empty.hidden = lines.length !== 0;
 		summary.innerHTML = linesHtml(lines, cart.total(), korting, verzendKosten(lines, form.elements.delivery.value, verzendData), cart.voordeel());
+		toonRegelsLabel();
+	}
+
+	// Telefoon: de regels van het overzicht in- en uitklappen (checkout.css verbergt ze tot je erop tikt)
+	const toonRegels = document.querySelector('[data-toon-regels]');
+	const aside = toonRegels && toonRegels.closest('.checkout-aside');
+	function toonRegelsLabel() {
+		if (!toonRegels) return;
+		const open = aside.classList.contains('toont-regels');
+		const n = cart.count();
+		toonRegels.textContent = open ? 'Verberg je artikelen' : 'Toon je ' + (n === 1 ? 'artikel' : n + ' artikelen');
+		toonRegels.setAttribute('aria-expanded', String(open));
+	}
+	if (toonRegels) {
+		toonRegels.addEventListener('click', function () {
+			aside.classList.toggle('toont-regels');
+			toonRegelsLabel();
+		});
 	}
 
 	cart.subscribe(render);

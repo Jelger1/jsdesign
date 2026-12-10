@@ -18,18 +18,45 @@ function groepProducten(groep, products) {
 	return { leden: leden, keuze: keuze, alle: alle };
 }
 
-// De prijstrap: per stuk, x naar keuze, alle. De setproducten linken naar hun eigen pagina, behalve op die pagina zelf.
-function trap(g, root, huidig) {
-	function trede(aantal, prijs, tekst, product) {
-		const label = '<span class="samensteller-trap-prijs">' + h.euro(prijs) + '</span><span class="samensteller-trap-tekst">' + h.esc(tekst) + '</span>';
-		const inhoud = product && product.id !== huidig ? '<a href="' + h.productUrl(product, root) + '">' + label + '</a>' : label;
-		return '\t\t\t<li data-trede="' + aantal + '">' + inhoud + '</li>\n';
+// De prijstrap: per stuk, x naar keuze, alle. Alleen informatie, geen links: een tik op de trap haalde je weg van je
+// keuze naar de pagina van de set (10-12-2026). Elke trede is één blok (.samensteller-trede), anders viel "per stuk"
+// op een telefoon los van zijn prijs.
+function trap(g) {
+	function trede(aantal, prijs, tekst) {
+		return '\t\t\t<li data-trede="' + aantal + '"><span class="samensteller-trede"><span class="samensteller-trap-prijs">' + h.euro(prijs) + '</span>'
+			+ '<span class="samensteller-trap-tekst">' + h.esc(tekst) + '</span></span></li>\n';
 	}
 	return '\t\t<ol class="samensteller-trap" aria-label="Prijzen">\n'
-		+ trede(1, g.leden[0].variants[0].price, 'per stuk', null)
-		+ (g.keuze ? trede(g.keuze.bundel.keuze, g.keuze.variants[0].price, g.keuze.bundel.keuze + ' naar keuze', g.keuze) : '')
-		+ (g.alle ? trede(g.leden.length, g.alle.variants[0].price, 'alle ' + g.leden.length, g.alle) : '')
+		+ trede(1, g.leden[0].variants[0].price, 'per stuk')
+		+ (g.keuze ? trede(g.keuze.bundel.keuze, g.keuze.variants[0].price, g.keuze.bundel.keuze + ' naar keuze') : '')
+		+ (g.alle ? trede(g.leden.length, g.alle.variants[0].price, 'alle ' + g.leden.length) : '')
 		+ '\t\t</ol>\n';
+}
+
+const ICOON_BEKIJK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICOON_SLUIT = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICOON_PIJL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// Het bekijkvenster: één per samensteller. src/js/samensteller.js vult het met de foto, naam en tekst van de tegel
+// waarop je tikt, zodat je groot kunt kijken zonder je keuze kwijt te raken.
+function kijkVenster(id) {
+	return '\t<div class="samensteller-kijk" id="' + id + '" role="dialog" aria-modal="true" aria-labelledby="' + id + '-naam" aria-hidden="true" inert data-kijk-venster>\n'
+		+ '\t\t<div class="samensteller-kijk-achter" data-kijk-dicht></div>\n'
+		+ '\t\t<div class="samensteller-kijk-paneel">\n'
+		+ '\t\t\t<button type="button" class="samensteller-kijk-sluit" data-kijk-dicht aria-label="Sluiten">' + ICOON_SLUIT + '</button>\n'
+		+ '\t\t\t<div class="samensteller-kijk-beeld" data-kijk-beeld><img alt="" decoding="async"></div>\n'
+		+ '\t\t\t<div class="samensteller-kijk-tekst">\n'
+		+ '\t\t\t\t<h3 id="' + id + '-naam" data-kijk-naam></h3>\n'
+		+ '\t\t\t\t<p data-kijk-tekst></p>\n'
+		+ '\t\t\t\t<a class="samensteller-kijk-meer" data-kijk-meer href="#">Meer over dit ornament</a>\n'
+		+ '\t\t\t</div>\n'
+		+ '\t\t\t<div class="samensteller-kijk-knoppen">\n'
+		+ '\t\t\t\t<button type="button" class="samensteller-kijk-nav" data-kijk-stap="-1" aria-label="Vorige">' + ICOON_PIJL + '</button>\n'
+		+ '\t\t\t\t<button type="button" class="btn btn-primary samensteller-kijk-kies" data-kijk-kies aria-pressed="false">Kies deze</button>\n'
+		+ '\t\t\t\t<button type="button" class="samensteller-kijk-nav samensteller-kijk-nav--volgende" data-kijk-stap="1" aria-label="Volgende">' + ICOON_PIJL + '</button>\n'
+		+ '\t\t\t</div>\n'
+		+ '\t\t</div>\n'
+		+ '\t</div>\n';
 }
 
 // cfg: { groep, kop, meervoud, noot } (shop.json > categoryPages > samenstellen, of bij een keuzeproduct uit products.json)
@@ -40,35 +67,42 @@ function samensteller(cfg, ctx, opts) {
 	const g = groepProducten(cfg.groep, ctx.products);
 	if (!g.leden.length) throw new Error('Samensteller "' + cfg.groep + '": geen losse producten met bundel.groep "' + cfg.groep + '" in products.json');
 	const kopId = 'samenstellen-kop';
+	// Elke tegel heeft twee duidelijke delen (10-12-2026): de foto om groot te bekijken (zonder JavaScript gewoon de
+	// productpagina) en onderaan de naam met een rond vakje om te kiezen (+ wordt ✓)
 	const tegels = g.leden.map(function (p) {
 		const id = 'sk-' + p.id;
 		return '\t\t\t<li class="samensteller-item">\n'
 			+ '\t\t\t\t<input type="checkbox" class="samensteller-vak" id="' + id + '" value="' + h.esc(p.id) + '" data-lid>\n'
-			+ '\t\t\t\t<label class="samensteller-tegel" for="' + id + '">'
-			+ '<span class="samensteller-beeld">' + h.img(ctx.images, p.images[0].file, { alt: '', sizes: TEGEL_SIZES, root: root, crop: true }) + '<span class="samensteller-vink" aria-hidden="true"></span></span>'
-			+ '<span class="samensteller-naam">' + h.esc(p.bundel.kort) + '</span></label>\n'
-			+ '\t\t\t\t<a class="samensteller-meer" href="' + h.productUrl(p, root) + '">Bekijk<span class="sr-only"> ' + h.esc(p.name) + '</span></a>\n'
+			+ '\t\t\t\t<div class="samensteller-tegel">\n'
+			+ '\t\t\t\t\t<a class="samensteller-beeld" href="' + h.productUrl(p, root) + '" data-kijk data-naam="' + h.esc(p.bundel.kort) + '" data-tekst="' + h.esc(p.tagline || '') + '">'
+			+ h.img(ctx.images, p.images[0].file, { alt: '', sizes: TEGEL_SIZES, root: root, crop: true })
+			+ '<span class="samensteller-bekijk">' + ICOON_BEKIJK + '<span class="samensteller-bekijk-tekst">Bekijk</span></span>'
+			+ '<span class="sr-only">Bekijk ' + h.esc(p.name) + '</span></a>\n'
+			+ '\t\t\t\t\t<label class="samensteller-kies" for="' + id + '"><span class="samensteller-naam">' + h.esc(p.bundel.kort) + '</span><span class="samensteller-vink" aria-hidden="true"></span></label>\n'
+			+ '\t\t\t\t</div>\n'
 			+ '\t\t\t</li>\n';
 	}).join('');
+	const n = g.leden.length;
 
 	return '<section class="samensteller' + (opts.compact ? ' samensteller--compact' : '') + '" id="samenstellen" aria-labelledby="' + kopId + '"'
-		+ ' data-samensteller="' + h.esc(cfg.groep) + '" data-meervoud="' + h.esc(cfg.meervoud) + '"' + (opts.huidig ? ' data-product="' + h.esc(opts.huidig) + '"' : '') + '>\n'
+		+ ' data-samensteller="' + h.esc(cfg.groep) + '" data-meervoud="' + h.esc(cfg.meervoud) + '" data-afrekenen="' + root + 'afrekenen.html"' + (opts.huidig ? ' data-product="' + h.esc(opts.huidig) + '"' : '') + '>\n'
 		+ '\t<div class="samensteller-kop">\n'
 		+ '\t\t<h2 id="' + kopId + '">' + h.esc(cfg.kop) + '</h2>\n'
-		+ (opts.compact ? '' : trap(g, root, opts.huidig))
+		+ (opts.compact ? '' : trap(g))
 		+ '\t</div>\n'
+		+ (opts.compact ? '' : '\t<p class="deadline-note samensteller-deadline" data-deadlines="' + h.esc(JSON.stringify(ctx.site.deadlines || [])) + '" hidden></p>\n')
 		+ '\t<fieldset class="samensteller-keuzes">\n'
 		+ '\t\t<legend class="sr-only">Kies je ' + h.esc(cfg.meervoud) + '</legend>\n'
 		+ '\t\t<ul class="samensteller-lijst">\n' + tegels + '\t\t</ul>\n'
 		+ '\t</fieldset>\n'
-		+ '\t<div class="samensteller-balk">\n'
-		+ '\t\t<p class="samensteller-stand" aria-live="polite"><span data-stand>Nog niets gekozen</span> <strong class="samensteller-totaal" data-totaal></strong> <span class="samensteller-bespaar" data-bespaar hidden></span></p>\n'
-		+ '\t\t<div class="samensteller-knoppen">\n'
-		+ '\t\t\t<button type="button" class="btn outline" data-alles>Kies alle ' + g.leden.length + '</button>\n'
-		+ '\t\t\t<button type="button" class="btn btn-primary" data-in-wagen disabled>In winkelwagen</button>\n'
-		+ '\t\t</div>\n'
+		+ '\t<p class="samensteller-alles-rij"><button type="button" class="btn outline samensteller-alles" data-alles>Kies alle ' + n + '</button></p>\n'
+		// De bestelbalk. Op een telefoon staat hij vast onderin zodra je iets kiest, ook als je verder leest (shop.css)
+		+ '\t<div class="samensteller-balk" data-balk>\n'
+		+ '\t\t<p class="samensteller-stand" aria-live="polite"><strong class="samensteller-totaal" data-totaal></strong> <span data-stand>Nog niets gekozen</span> <span class="samensteller-hint" data-hint hidden></span></p>\n'
+		+ '\t\t<button type="button" class="btn btn-primary samensteller-bestel" data-in-wagen disabled>Bestellen</button>\n'
 		+ '\t</div>\n'
 		+ (cfg.noot ? '\t<p class="samensteller-noot">' + h.esc(cfg.noot) + '</p>\n' : '')
+		+ kijkVenster('sk-kijk')
 		+ '</section>\n';
 }
 
