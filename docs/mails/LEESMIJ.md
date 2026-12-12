@@ -37,3 +37,17 @@ de vorm van het blokje, elk een link naar de pijlerpagina, en de knop "Bekijk mi
 De kaart is in stukken gesneden zodat elk label apart klikbaar is. De plaatjes staan op
 `jelgersdesign.nl/assets/handtekening/v2/`. Gmail bewaart plaatjes per adres: verander je iets, verhoog dan `VERSIE` in
 het script, draai het, rol uit en plak de handtekening opnieuw. Oude versies blijven staan voor verstuurde mails.
+
+## Nieuwsbrief december 2026: "Kom je langs op de kerstmarkt op Rolduc?"
+
+`nieuwsbrief-kerstmarkt.html` / `.txt` (onderwerp en preheader in `.json`): de kraam op Kerstwereld Kerkrade
+(11-13 en 18-20 december), de kersthangers met ophalen op de kraam, en de Koempel-eend Kerst-editie uitgelicht.
+Geen label "3D-weergave" in deze mail (Jelger, 12-12-2026).
+
+```
+node tools/nieuwsbrief-kerstmarkt-beelden.mjs     # plaatjes in assets/nieuwsbrief/2026-12/
+node tools/mail-kerstmarkt.mjs 2026-12-12         # koppen + mail; de datum = verzenddag (voorbije marktdagen gedimd)
+```
+
+Voor de echte verzending: eerst bouwen en uitrollen (de plaatjes moeten op jelgersdesign.nl staan), dan de mail
+opnieuw maken met de verzenddag en als Resend-broadcast naar het segment "Nieuwsbrief" sturen.
