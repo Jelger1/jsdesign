@@ -946,14 +946,14 @@
 			{ "label": "Kleur", "value": "Custom kleuren mogelijk" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 24.95 }
+			{ "id": "standaard", "label": "", "price": 34.95 }
 		],
 		"images": [
 			{ "file": "Orbits-Lamp-Wood-White.jpeg", "subject": [31, 12, 69, 97], "alt": "Brandende witte Orbits Lamp van gestapelde schijven op een houten voet" }
 		],
 		"seo": {
 			"title": "Orbits Lamp – dimbare 3D-geprinte tafellamp",
-			"description": "De Orbits Lamp: een slanke 3D-geprinte tafellamp geïnspireerd op UFO-vormen. Dimbaar, met warm én wit licht, 22 cm hoog. €24,95."
+			"description": "De Orbits Lamp: een slanke 3D-geprinte tafellamp geïnspireerd op UFO-vormen. Dimbaar, met warm én wit licht, 22 cm hoog. €34,95."
 		},
 		"related": ["mijnwerkerslamp", "helio-lamp", "kami-vase"]
 	},

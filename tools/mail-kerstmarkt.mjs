@@ -161,26 +161,33 @@ function eend() {
 }
 const eendFoto = () => '<a href="' + esc(u('producten/koempel-eend-kerst.html', 'kerst-eend-foto')) + '"><img class="vol" src="' + BEELD + 'kerst-eend.jpg" width="600" height="450" alt="' + esc(EEND_ALT) + '" style="display:block;border:0;width:100%;max-width:600px;height:auto;border-radius:19px 19px 0 0"></a>';
 
-// 4. Ook op de kraam: echte foto's, geen prijzen (op de kraam kunnen die anders zijn)
+// 4. Ook op de kraam: vier vlakken, ook op een telefoon twee naast elkaar. Echte foto's, geen prijzen (op de kraam
+// kunnen die anders zijn). Vlak 4 is wat nog niet in de webshop staat; dat heeft geen link.
 const KRAAM = [
 	['kraam-joep.png', 'D’r Joep', 'Mijn eigen ontwerp, geïnspireerd op de mijnwerker van de Markt.', 'producten/dr-joep.html', 'D’r Joep, zwart 3D-geprint beeldje van een mijnwerker op een sokkel'],
 	['kraam-lamp.png', 'Mijnwerkerslamp', 'De mijnlamp van vroeger als tafellamp van nu.', 'producten/mijnwerkerslamp.html', 'De Mijnwerkerslamp, een zwarte 3D-geprinte mijnlamp die warm geel brandt'],
-	['kraam-sleutelhangers.png', 'Sleutelhangers', 'Kirchroa, een punt vlaai en een poefel, voor aan je sleutelbos.', 'webshop.html', 'Drie 3D-geprinte sleutelhangers: een blauw plaatsnaambord Kirchroa, een punt vlaai en een poefel']
+	['kraam-sleutelhangers.png', 'Sleutelhangers', 'Kirchroa, een punt vlaai en een poefel, voor aan je sleutelbos.', 'webshop.html', 'Drie 3D-geprinte sleutelhangers: een blauw plaatsnaambord Kirchroa, een punt vlaai en een poefel'],
+	['kraam-meer.png', 'En nog meer', 'Nieuwe ontwerpen, zoals lampen, die nog niet in de webshop staan.', null, 'Drie gestapelde blokjes in roze, aqua en een stippellijn']
 ];
-function kraam() {
-	return kop('kraam', '0 0 20px 0')
-		+ '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
-		+ KRAAM.map(function (k, i) {
-			const href = u(k[3], 'kraam-' + (i + 1));
-			return (i > 0 ? '<td class="verberg-mobiel" width="15" style="width:15px;font-size:0;line-height:0">&nbsp;</td>' : '')
-				+ '<td class="raster-cel" width="166" valign="top" style="width:166px;vertical-align:top">'
-				+ '<a href="' + esc(href) + '"><img class="raster-beeld" src="' + BEELD + k[0] + '" width="166" height="208" alt="' + esc(k[4]) + '" style="display:block;border:0;width:100%;max-width:166px;height:auto"></a>'
-				+ '<p style="margin:12px 0 4px 0;font:700 15px/1.3 ' + LETTER + '"><a href="' + esc(href) + '" style="color:' + K.donker + ';text-decoration:none">' + esc(k[1]) + '</a></p>'
-				+ '<p style="margin:0;font:13px/1.5 ' + LETTER + ';color:' + K.gedempt + '">' + esc(k[2]) + '</p>'
-				+ '</td>';
-		}).join('') + '</tr></table>';
+function kraamVlak(k, i) {
+	const href = k[3] && u(k[3], 'kraam-' + (i + 1));
+	const beeld = '<img src="' + BEELD + k[0] + '" width="256" height="256" alt="' + esc(k[4]) + '" style="display:block;border:0;width:100%;max-width:256px;height:auto">';
+	return '<td width="48%" valign="top" style="width:48%;vertical-align:top">'
+		+ (href ? '<a href="' + esc(href) + '">' + beeld + '</a>' : beeld)
+		+ '<p style="margin:12px 0 4px 0;font:700 15px/1.3 ' + LETTER + '">' + (href ? '<a href="' + esc(href) + '" style="color:' + K.donker + ';text-decoration:none">' + esc(k[1]) + '</a>' : '<span style="color:' + K.donker + '">' + esc(k[1]) + '</span>') + '</p>'
+		+ '<p style="margin:0;font:13px/1.5 ' + LETTER + ';color:' + K.gedempt + '">' + esc(k[2]) + '</p>'
+		+ '</td>';
 }
-for (const k of KRAAM) if (!k[3].includes('webshop') && !producten.some((p) => 'producten/' + p.id + '.html' === k[3])) throw new Error('Geen product voor ' + k[3]);
+function kraam() {
+	const rij = (a, b) => '<tr>' + kraamVlak(KRAAM[a], a) + '<td width="4%" style="width:4%;font-size:0;line-height:0">&nbsp;</td>' + kraamVlak(KRAAM[b], b) + '</tr>';
+	return kop('kraam', '0 0 20px 0')
+		+ '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+		+ rij(0, 1)
+		+ '<tr><td colspan="3" height="22" style="height:22px;line-height:22px;font-size:0">&nbsp;</td></tr>'
+		+ rij(2, 3)
+		+ '</table>';
+}
+for (const k of KRAAM) if (k[3] && !k[3].includes('webshop') && !producten.some((p) => 'producten/' + p.id + '.html' === k[3])) throw new Error('Geen product voor ' + k[3]);
 
 // 5. Afsluiting, met de lichtroute als P.S.
 function afsluiting() {
@@ -219,9 +226,7 @@ function mail() {
 		+ '.kolom-ruimte-smal{padding:0 0 10px 0!important}'
 		+ '.paneel{padding:26px 22px 26px 22px!important}'
 		+ '.uitgelicht{width:100%!important;max-width:320px!important}'
-		+ '.raster-cel{display:block!important;width:100%!important;padding:0 0 26px 0!important}'
-		+ '.raster-beeld{max-width:220px!important}'
-		+ '.verberg-mobiel{display:none!important}}'
+				+ '.verberg-mobiel{display:none!important}}'
 		+ '</style></head>'
 		+ '<body style="margin:0;padding:0;background:' + K.donker + '">'
 		+ '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:' + K.donker + '">' + esc(PREHEADER) + '&#847;&zwnj;&nbsp;'.repeat(40) + '</div>'

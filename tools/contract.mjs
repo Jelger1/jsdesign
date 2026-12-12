@@ -43,6 +43,7 @@ const AFWIJKINGEN = {
 	'kami-vase.wish': 'kleurwensveld op de vaas: de pagina belooft "Kies jouw kleuren" maar had geen veld (audit 27-11-2026)',
 	'wavase.wish': 'kleurwensveld op de vaas, zoals bij de Kami Vase (audit 27-11-2026)',
 	'bold-vase.wish': 'kleurwensveld op de vaas, zoals bij de Kami Vase (audit 27-11-2026)',
+	'orbits-lamp/standaard': 'nieuwe prijs €34,95 (was €24,95), op verzoek van Jelger, 12-12-2026',
 	'mijnwerkerslamp/standaard': '€49,95 is voortaan de gewone prijs, geen introductieprijs meer (keuzepagina website-audit, 28-11-2026)',
 	'mijnwerkerslamp: introductieprijs': 'de introductieprijs vervalt: €49,95 is de gewone prijs geworden (keuzepagina website-audit, 28-11-2026)',
 	'product swirl-lamp': 'nieuw product uit de lampenfamilie, €39,95 met LED-lamp (keuzepagina lampencollectie, 17 november 2026)',

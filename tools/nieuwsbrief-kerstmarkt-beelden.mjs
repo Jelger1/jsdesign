@@ -36,11 +36,12 @@ async function kerstEend() {
 		.jpeg(jpg).toFile(path.join(UIT, 'kerst-eend.jpg'));
 }
 
-// 4. Ook op de kraam: echte productfoto's (vrijstaand) op een licht tegeltje, 166 x 208 in de mail.
-// Het tegeltje zit in het plaatje, zodat een zwarte D'r Joep ook in een donkere modus zichtbaar blijft.
-const TEGEL = { b: 332, h: 416, kleur: '#e1efed' };
-function tegel() {
-	return Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + TEGEL.b + '" height="' + TEGEL.h + '"><rect width="' + TEGEL.b + '" height="' + TEGEL.h + '" rx="24" fill="' + TEGEL.kleur + '"/></svg>');
+// 4. Ook op de kraam, in vier vlakken van 2 x 2 (256 x 256 in de mail): echte productfoto's (vrijstaand) op een licht
+// tegeltje, en een vierde vlak voor wat nog niet in de webshop staat. Het tegeltje zit in het plaatje, zodat een zwarte
+// D'r Joep ook in een donkere modus zichtbaar blijft.
+const TEGEL = { b: 512, h: 512, kleur: '#e1efed' };
+function tegel(kleur) {
+	return Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + TEGEL.b + '" height="' + TEGEL.h + '"><rect width="' + TEGEL.b + '" height="' + TEGEL.h + '" rx="28" fill="' + (kleur || TEGEL.kleur) + '"/></svg>');
 }
 async function past(bestand, b, h) {
 	return sharp(path.join(POSTS, bestand)).trim().resize(b, h, { fit: 'inside' }).png().toBuffer({ resolveWithObject: true });
@@ -53,14 +54,32 @@ async function opTegel(naar, lagen) {
 	}
 	await sharp(tegel()).composite(delen).png({ compressionLevel: 9 }).toFile(path.join(UIT, naar));
 }
+// Vlak 4: drie blokjes uit de huisstijl (--js-blok) op elkaar, als lagen van een print. De bovenste is nog een
+// stippellijn: nog in de maak. Geen tekst in het beeld, die staat eronder in de mail.
+const BLOK = [[100, 43.5], [50.3, 100], [0, 56.5], [49.7, 0]];
+function blok(x, y, breed, stijl) {
+	const pts = BLOK.map(([a, b]) => (x + a * breed / 100).toFixed(1) + ',' + (y + b * breed / 100).toFixed(1)).join(' ');
+	return '<polygon points="' + pts + '" ' + stijl + '/>';
+}
+async function meer() {
+	const B = 250, x = (TEGEL.b - B) / 2;
+	const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + TEGEL.b + '" height="' + TEGEL.h + '">'
+		// de stippellijn eerst, zodat het aqua blokje eroverheen valt en de lijn er alleen bovenuit steekt
+		+ blok(x, 56, B, 'fill="none" stroke="#f3fffd" stroke-width="6" stroke-dasharray="18 14" stroke-linejoin="round"')
+		+ blok(x, 214, B, 'fill="#f10067"')
+		+ blok(x, 135, B, 'fill="#03bcca"')
+		+ '</svg>';
+	await sharp(tegel('#151920')).composite([{ input: Buffer.from(svg) }]).png({ compressionLevel: 9 }).toFile(path.join(UIT, 'kraam-meer.png'));
+}
 async function kraam() {
-	await opTegel('kraam-joep.png', [{ bestand: 'dr-joep-zwart.png', b: 260, h: 360, x: 166, y: 208 }]);
-	await opTegel('kraam-lamp.png', [{ bestand: '3d-mijnlamp2.png', b: 260, h: 360, x: 166, y: 208 }]);
+	await opTegel('kraam-joep.png', [{ bestand: 'dr-joep-zwart.png', b: 300, h: 440, x: 256, y: 256 }]);
+	await opTegel('kraam-lamp.png', [{ bestand: '3d-mijnlamp2.png', b: 300, h: 440, x: 256, y: 256 }]);
 	await opTegel('kraam-sleutelhangers.png', [
-		{ bestand: 'Kirchroa-Sleutelhanger.png', b: 250, h: 180, x: 166, y: 120 },
-		{ bestand: 'Vlaai-sleutelhanger.png', b: 150, h: 150, x: 92, y: 300 },
-		{ bestand: 'Poefel-Sleutelhanger.png', b: 150, h: 150, x: 244, y: 304 }
+		{ bestand: 'Kirchroa-Sleutelhanger.png', b: 380, h: 200, x: 256, y: 150 },
+		{ bestand: 'Vlaai-sleutelhanger.png', b: 210, h: 190, x: 142, y: 368 },
+		{ bestand: 'Poefel-Sleutelhanger.png', b: 210, h: 180, x: 372, y: 374 }
 	]);
+	await meer();
 }
 
 await Promise.all([rolduc(), kersthangers(), kerstEend(), kraam()]);
