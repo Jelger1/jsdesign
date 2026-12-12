@@ -143,9 +143,20 @@ function initDeadlines() {
 	});
 }
 
+// Tijdelijke meldingen met een einddatum (data-tot, bijvoorbeeld de kraam op een markt: src/templates/markt.js).
+// De build laat ze na die datum weg; dit haalt ze ook weg als de site een tijd niet opnieuw is gebouwd.
+function initTot() {
+	const now = new Date();
+	const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+	document.querySelectorAll('[data-tot]').forEach(function (el) {
+		if (today > el.dataset.tot) el.remove();
+	});
+}
+
 export function initUi() {
 	initNav();
 	initSubmenus();
 	initReveal();
 	initDeadlines();
+	initTot();
 }

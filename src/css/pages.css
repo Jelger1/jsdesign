@@ -4,6 +4,12 @@
 /* Categoriepagina */
 .category-header{margin-top:1.5rem}
 .category-header h1{margin-bottom:1rem}
+/* Een kraam op een markt (shop.json > markt, src/templates/markt.js): tijdelijk, tussen de kop en de samensteller */
+.markt-melding{max-width:820px;margin:clamp(1rem, 2.5vw, 1.5rem) 0 0 0;padding:clamp(1rem, 2.5vw, 1.4rem) clamp(1rem, 3vw, 1.6rem);border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
+.markt-melding h2{display:flex;align-items:center;gap:0.6rem;margin:0 0 0.55rem 0;font-size:var(--text-lg)}
+.markt-melding h2::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--raspberry)}
+.markt-melding p{margin:0.45rem 0 0 0;color:var(--fg-muted);line-height:1.65}
+.markt-melding strong{color:var(--soft)}
 .category-more{margin:3.5rem 0 1rem;padding-top:2rem;border-top:1px solid var(--border)}
 .category-more p{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-muted);margin:0 0 0.85rem 0}
 .chip-link{display:inline-flex;align-items:center;padding:0.5rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--dark-secondary);color:var(--soft);font-size:0.88rem;text-decoration:none}

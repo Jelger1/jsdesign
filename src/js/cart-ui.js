@@ -74,7 +74,7 @@ function render() {
 		+ voordeelHtml(cart.voordeel());
 }
 
-// Setprijs (bundel.js): losse kerstornamenten worden samen "3 naar keuze" of "alle 7". De regels blijven los staan, zodat
+// Setprijs (bundel.js): losse kerstornamenten worden samen "3 naar keuze" (of "alle", als een groep die set heeft). De regels blijven los staan, zodat
 // je ze los kunt tellen en weghalen; het verschil staat eronder en zit al in het totaal.
 function voordeelHtml(v) {
 	if (!v.bedrag) return '';

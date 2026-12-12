@@ -1493,63 +1493,6 @@
 		"related": ["koempel-eend", "mijnstreek-set", "dr-joep-kirchroa"]
 	},
 	{
-		"id": "kerstornamenten-alle-7",
-		"name": "Kerstornamenten, alle 7",
-		"type": "kerstornament",
-		"collection": "limburg",
-		"material": "Bioplastic op plantaardige basis",
-		"sale": "cart",
-		"featured": false,
-		"badge": "Set",
-		"bundel": {
-			"groep": "kerstornamenten",
-			"alle": true
-		},
-		"set": [
-			{ "id": "kerstornament-dr-joep" },
-			{ "id": "kerstornament-raadhuis-kerkrade" },
-			{ "id": "kerstornament-mijnlamp" },
-			{ "id": "kerstornament-poefel" },
-			{ "id": "kerstornament-koempel-eend" },
-			{ "id": "kerstornament-schacht-nulland" },
-			{ "id": "kerstornament-vlaai" }
-		],
-		"tagline": "Alle zeven Limburgse kersthangers in één keer, van D'r Joep tot de vlaai.",
-		"description": [
-			"De hele Limburgse kerstcollectie: D'r Joep, het raadhuis van Kerkrade, de mijnlamp, de poefel, de Koempel-eend, schacht Nulland en een punt vlaai. Zeven platte hangers met een Limburgs verhaal, elk met een metalen haakje. D'r Joep is een eigen ontwerp, geïnspireerd op D'r Joep, geen replica.",
-			"Alle hangers zijn 3,2 mm dik en aan beide kanten mooi, want elke kleur loopt door de hele dikte. Ze zijn ongeveer 5 tot 7 cm groot en worden geprint in Kerkrade."
-		],
-		"highlights": [
-			"Alle zeven Limburgse kerstornamenten",
-			"Voordeliger dan los",
-			"Elk met een metalen haakje"
-		],
-		"specs": [
-			{ "label": "Inhoud", "value": "D'r Joep, Raadhuis Kerkrade, Mijnlamp, Poefel, Koempel-eend, Schacht Nulland en Vlaai" },
-			{ "label": "Formaat", "value": "Ongeveer 5 tot 7 cm, elk 3,2 mm dik" },
-			{ "label": "Ophangen", "value": "Elk met een oogje en een metalen haakje" },
-			{ "label": "Ontwerp", "value": "Eigen ontwerpen, geprint in Kerkrade" }
-		],
-		"variants": [
-			{ "id": "standaard", "label": "", "price": 49.95 }
-		],
-		"images": [
-			{ "file": "kerstornamenten-alle-7.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Alle zeven Limburgse kerstornamenten aan twee dennentakken. Boven: D'r Joep op rood, het raadhuis van Kerkrade, de mijnlamp en de poefel. Onder: de Koempel-eend, schacht Nulland en een punt vlaai" },
-			{ "file": "kerstornament-dr-joep.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament D'r Joep aan een dennentak: een zwart silhouet van D'r Joep met een witte rand op een rood zeshoekig vlak met een witte lijst, met warme lichtjes op de achtergrond" },
-			{ "file": "kerstornament-raadhuis-kerkrade.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Raadhuis Kerkrade aan een dennentak: de rood-wit gestreepte voorgevel met een grijs dak, dakkapellen en een torentje, met warme lichtjes op de achtergrond" },
-			{ "file": "kerstornament-mijnlamp.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Mijnlamp aan een dennentak: een zwarte mijnlamp met geel glas en gele sleuven in de kap, met warme lichtjes op de achtergrond" },
-			{ "file": "kerstornament-poefel.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Poefel aan een dennentak: een oranje poefel met witte poedersuiker en een hap met rode jam, met warme lichtjes op de achtergrond" },
-			{ "file": "kerstornament-koempel-eend.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Koempel-eend aan een dennentak: een gele eend met een zwarte mijnhelm, een oranje snavel en een lantaarntje, met warme lichtjes op de achtergrond" },
-			{ "file": "kerstornament-schacht-nulland.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Schacht Nulland aan een dennentak: het schachtgebouw als beige silhouet met open bogen en witte sneeuw op de randen, met warme lichtjes op de achtergrond" },
-			{ "file": "kerstornament-vlaai.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Vlaai aan een dennentak: een punt vlaai met paarse vulling onder een geel ruitrooster van deeg, met warme lichtjes op de achtergrond" }
-		],
-		"seo": {
-			"title": "Limburgse kerstornamenten, set van 7",
-			"description": "Alle zeven Limburgse kersthangers in één set: D'r Joep, raadhuis, mijnlamp, poefel, Koempel-eend, Nulland en vlaai. Elk met metalen haakje."
-		},
-		"related": ["kerstornamenten-3-naar-keuze", "mijnstreek-set", "koempel-eend-kerst"]
-	},
-	{
 		"id": "kerstornamenten-3-naar-keuze",
 		"name": "Kerstornamenten, 3 naar keuze",
 		"type": "kerstornament",
@@ -1565,7 +1508,7 @@
 		"tagline": "Kies drie Limburgse kersthangers en betaal de setprijs. Drie dezelfde mag ook.",
 		"description": [
 			"Kies drie van de zeven Limburgse kerstornamenten: D'r Joep, het raadhuis van Kerkrade, de mijnlamp, de poefel, de Koempel-eend, schacht Nulland en de vlaai. Samen ben je voordeliger uit dan los.",
-			"Kies je er meer, dan rekent de winkelwagen elke drie als set, en alle zeven verschillende als de complete set. Elke hanger is plat, 3,2 mm dik, aan beide kanten mooi en komt met een metalen haakje."
+			"Kies je er meer, dan rekent de winkelwagen elke drie als set. Elke hanger is plat, 3,2 mm dik, aan beide kanten mooi en komt met een metalen haakje."
 		],
 		"highlights": [
 			"3 hangers naar keuze",
@@ -1579,7 +1522,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerpen, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 21.95 }
+			{ "id": "standaard", "label": "", "price": 10.00 }
 		],
 		"images": [
 			{ "file": "kerstornamenten-3-naar-keuze.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Drie Limburgse kerstornamenten aan dennentakken: D'r Joep op rood, de mijnlamp met geel glas en een punt vlaai, met warme lichtjes op de achtergrond" }
@@ -1588,7 +1531,7 @@
 			"title": "Limburgse kerstornamenten, 3 naar keuze",
 			"description": "Kies 3 Limburgse kersthangers: D'r Joep, raadhuis, mijnlamp, poefel, Koempel-eend, Nulland of vlaai. Plat, aan beide kanten mooi, met metalen haakje."
 		},
-		"related": ["kerstornamenten-alle-7", "mijnstreek-set", "koempel-eend-kerst"]
+		"related": ["kerstornament-dr-joep", "mijnstreek-set", "koempel-eend-kerst"]
 	},
 	{
 		"id": "kerstornament-dr-joep",
@@ -1619,7 +1562,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geïnspireerd op D'r Joep, geen replica. Geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-dr-joep.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament D'r Joep aan een dennentak: een zwart silhouet van D'r Joep met een witte rand op een rood zeshoekig vlak met een witte lijst, met warme lichtjes op de achtergrond" }
@@ -1628,7 +1571,7 @@
 			"title": "Kerstornament D'r Joep: Limburgse hanger",
 			"description": "D'r Joep als kersthanger: zwart silhouet op een rood zeshoekig vlak, plat en aan beide kanten mooi, met metalen haakje. Eigen ontwerp uit Kerkrade."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-raadhuis-kerkrade", "dr-joep"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-raadhuis-kerkrade", "dr-joep"]
 	},
 	{
 		"id": "kerstornament-raadhuis-kerkrade",
@@ -1659,7 +1602,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-raadhuis-kerkrade.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Raadhuis Kerkrade aan een dennentak: de rood-wit gestreepte voorgevel met een grijs dak, dakkapellen en een torentje, met warme lichtjes op de achtergrond" }
@@ -1668,7 +1611,7 @@
 			"title": "Kerstornament Raadhuis Kerkrade",
 			"description": "Het raadhuis van Kerkrade als kersthanger: de rood-wit gestreepte voorgevel met trapgevel en torentje. Plat, aan beide kanten mooi, met metalen haakje."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-dr-joep", "raadhuis-kerkrade"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-dr-joep", "raadhuis-kerkrade"]
 	},
 	{
 		"id": "kerstornament-mijnlamp",
@@ -1699,7 +1642,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-mijnlamp.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Mijnlamp aan een dennentak: een zwarte mijnlamp met geel glas en gele sleuven in de kap, met warme lichtjes op de achtergrond" }
@@ -1708,7 +1651,7 @@
 			"title": "Kerstornament Mijnlamp: mijnwerkerslamp",
 			"description": "De mijnlamp van de koempel als kersthanger: zwart met geel glas, alsof hij brandt. Plat, aan beide kanten mooi, met metalen haakje. Geprint in Kerkrade."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-schacht-nulland", "mijnwerkerslamp"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-schacht-nulland", "mijnwerkerslamp"]
 	},
 	{
 		"id": "kerstornament-poefel",
@@ -1739,7 +1682,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-poefel.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Poefel aan een dennentak: een oranje poefel met witte poedersuiker en een hap met rode jam, met warme lichtjes op de achtergrond" }
@@ -1748,7 +1691,7 @@
 			"title": "Kerstornament Poefel: Limburgse kersthanger",
 			"description": "De Limburgse poefel als kersthanger: poedersuiker, een hap en een druppel jam. Plat, aan beide kanten mooi, met metalen haakje. Geprint in Kerkrade."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-vlaai", "poefel-sleutelhanger"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-vlaai", "poefel-sleutelhanger"]
 	},
 	{
 		"id": "kerstornament-koempel-eend",
@@ -1779,7 +1722,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-koempel-eend.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Koempel-eend aan een dennentak: een gele eend met een zwarte mijnhelm, een oranje snavel en een lantaarntje, met warme lichtjes op de achtergrond" }
@@ -1788,7 +1731,7 @@
 			"title": "Kerstornament Koempel-eend",
 			"description": "De Koempel-eend als kersthanger: geel, met zwarte mijnhelm en een lantaarntje. Plat, aan beide kanten mooi, met metalen haakje. Geprint in Kerkrade."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-mijnlamp", "koempel-eend-kerst"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-mijnlamp", "koempel-eend-kerst"]
 	},
 	{
 		"id": "kerstornament-schacht-nulland",
@@ -1819,7 +1762,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-schacht-nulland.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Schacht Nulland aan een dennentak: het schachtgebouw als beige silhouet met open bogen en witte sneeuw op de randen, met warme lichtjes op de achtergrond" }
@@ -1828,7 +1771,7 @@
 			"title": "Kerstornament Schacht Nulland, Kerkrade",
 			"description": "Schacht Nulland van de Domaniale Mijn als kersthanger: beige silhouet met sneeuw op de randen. Plat, aan beide kanten mooi, met metalen haakje."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-mijnlamp", "mijnschacht-nulland"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-mijnlamp", "mijnschacht-nulland"]
 	},
 	{
 		"id": "kerstornament-vlaai",
@@ -1859,7 +1802,7 @@
 			{ "label": "Ontwerp", "value": "Eigen ontwerp, geprint in Kerkrade" }
 		],
 		"variants": [
-			{ "id": "standaard", "label": "", "price": 7.95 }
+			{ "id": "standaard", "label": "", "price": 3.95 }
 		],
 		"images": [
 			{ "file": "kerstornament-vlaai.jpg", "subject": [0, 0, 100, 100], "fill": 1, "alt": "Kerstornament Vlaai aan een dennentak: een punt vlaai met paarse vulling onder een geel ruitrooster van deeg, met warme lichtjes op de achtergrond" }
@@ -1868,7 +1811,7 @@
 			"title": "Kerstornament Vlaai: Limburgse kersthanger",
 			"description": "Een punt Limburgse vlaai als kersthanger: paarse vulling onder een ruitrooster van deeg. Plat, aan beide kanten mooi, met metalen haakje."
 		},
-		"related": ["kerstornamenten-alle-7", "kerstornament-poefel", "vlaai-sleutelhanger"]
+		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-poefel", "vlaai-sleutelhanger"]
 	},
 	{
 		"id": "mijnstreek-set",

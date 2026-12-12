@@ -3,6 +3,7 @@ const h = require('./helpers');
 const c = require('./components');
 const { handleidingLink } = require('./handleiding');
 const { samensteller, groepProducten } = require('./samensteller');
+const { marktRegel } = require('./markt');
 
 const GALLERY_SIZES = '(max-width: 900px) 100vw, 580px';
 
@@ -275,6 +276,14 @@ function bundelNote(product, ctx, root) {
 		+ (pagina ? ' <a href="' + root + pagina.slug + '.html#samenstellen">Stel je set samen</a>' : '') + '</p>\n';
 }
 
+// Een kraam op een markt (shop.json > markt): op de productpagina's van die groep een regel met een link naar de melding
+function marktNote(product, ctx, root) {
+	const groep = product.bundel && product.bundel.groep;
+	if (!groep) return '';
+	const pagina = (ctx.site.categoryPages || []).find(function (cat) { return cat.samenstellen && cat.samenstellen.groep === groep; });
+	return marktRegel(ctx.site, groep, pagina ? root + pagina.slug + '.html' : '');
+}
+
 // Wie het maakt, met een gezicht: onder de koopknop. Plus de winkels waar het product ook ligt (shop.json > verkooppunten).
 function makerBlock(product, ctx, root) {
 	const site = ctx.site;
@@ -433,6 +442,7 @@ function productPage(product, ctx) {
 		+ introNote(product)
 		+ setNote(product, ctx)
 		+ bundelNote(product, ctx, root)
+		+ marktNote(product, ctx, root)
 		+ geprintNote(product)
 		+ (product.sale === 'cart' ? '\t\t<p class="pdp-price-note">' + h.esc(site.shipping.note) + '</p>\n' : '')
 		+ '\t\t' + buyBox(product, ctx, root) + '\n'

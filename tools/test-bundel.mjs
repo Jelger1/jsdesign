@@ -1,5 +1,5 @@
 // Tests voor de setprijzen (src/js/bundel.js): de winkelwagen voegt losse kerstornamenten vanzelf samen tot
-// "3 naar keuze" en "alle 7", en de functie rekent die regels na als prijs × aantal. Draai met: npm test
+// "3 naar keuze" (en "alle 7" zolang een groep zo'n set heeft), en de functie rekent die regels na als prijs × aantal. Draai met: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bundel, groepen } from '../src/js/bundel.js';
@@ -139,4 +139,28 @@ test('elke mand van 0 tot 3 stuks per ornament: nooit duurder dan los, en wat de
 		const telUit = r.regels.reduce(function (s, x) { return s + x.qty * (x.id === 'alle' ? 7 : x.id === 'drie' ? 3 : 1); }, 0);
 		assert.equal(telUit, telIn);
 	}
+});
+
+// De prijzen sinds 12-12-2026 (eigenaar): €3,95 per stuk en 3 voor €10, zonder set van alle 7
+const nu = {};
+IDS.forEach(function (id) {
+	nu[id] = { sale: 'cart', variants: [{ id: 'standaard', label: '', price: 3.95 }], bundel: { groep: 'kerst', kort: NAMEN[id] } };
+});
+nu.drie = { sale: 'cart', variants: [{ id: 'standaard', label: '', price: 10 }], bundel: { groep: 'kerst', keuze: 3 }, wish: true };
+function totaalIn(cat, regels) {
+	return Math.round(regels.reduce(function (som, r) { return som + cat[r.id].variants[0].price * 100 * r.qty; }, 0)) / 100;
+}
+
+test('12-12-2026: €3,95 per stuk, 3 voor €10, geen set van 7', function () {
+	assert.equal(groepen(nu).kerst.alle, null);
+	const verwacht = { 1: 3.95, 2: 7.9, 3: 10, 4: 13.95, 5: 17.9, 6: 20, 7: 23.95 };
+	Object.keys(verwacht).forEach(function (n) {
+		const regels = IDS.slice(0, Number(n)).map(function (id) { return los(id); });
+		const r = bundel(regels, nu);
+		assert.equal(totaalIn(nu, r.regels), verwacht[n], n + ' ornamenten');
+		assert.ok(r.regels.every(function (x) { return x.id !== 'alle'; }));
+	});
+	// Verzenden kan vanaf €19,95 (shop.json > shipping.minimum): met alleen ornamenten is dat vanaf zes stuks
+	assert.ok(totaalIn(nu, bundel(IDS.slice(0, 5).map(function (id) { return los(id); }), nu).regels) < 19.95);
+	assert.ok(totaalIn(nu, bundel(IDS.slice(0, 6).map(function (id) { return los(id); }), nu).regels) >= 19.95);
 });

@@ -1,6 +1,7 @@
 // Setprijzen (products.json > bundel). Losse producten uit één groep worden in de winkelwagen vanzelf zo voordelig
 // mogelijk samengevoegd, zodat de prijs altijd klopt, hoe iemand ook kiest. Eerste groep: de Limburgse kerstornamenten
-// (eigenaar 9-12-2026): €7,95 per stuk, 3 naar keuze €21,95, alle 7 €49,95.
+// (eigenaar 9-12-2026, prijzen 12-12-2026): €3,95 per stuk en 3 naar keuze €10. De set van alle 7 is vervallen;
+// de code kan zo'n set nog steeds aan, voor een groep die hem wel heeft.
 //
 // Drie soorten producten in een groep (build.js controleert de opbouw):
 // - los:      bundel { groep, kort }      kort = de naam in de keuzetekst ("D'r Joep")

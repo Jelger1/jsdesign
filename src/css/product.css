@@ -122,6 +122,8 @@
 .pdp-bewijs{display:flex;align-items:center;gap:0.55rem;margin:0.65rem 0 0 0;font-size:0.92rem;font-weight:600;color:var(--fg)}
 .pdp-bewijs::before{content:'';flex:none;width:10px;height:10px;background:var(--brand)}
 .pdp-set-note{margin:0.4rem 0 0 0;font-size:0.9rem;color:var(--fg-muted)}
+.pdp-markt{margin:0.4rem 0 0 0;font-size:0.9rem;color:var(--fg-muted)}
+.pdp-markt a{color:var(--brand)}
 .pdp-maker{display:flex;align-items:center;gap:0.9rem;margin-top:1.25rem;padding:0.9rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
 .pdp-maker-foto{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 18%;background:var(--dark-secondary)}
 .pdp-maker p{margin:0;font-size:0.9rem;line-height:1.5;color:var(--soft)}

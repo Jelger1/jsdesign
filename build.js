@@ -193,6 +193,13 @@ function validate(products, reviews, site) {
 		});
 	});
 	validateBundels(products, site, errors);
+	// Een kraam op een markt (shop.json > markt, src/templates/markt.js): een datum, een bestaande groep en tekst
+	if (site.markt) {
+		const m = site.markt;
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(m.tot || '')) errors.push('shop.json > markt: "tot" is een datum als "2026-12-20"');
+		if (!products.some(function (p) { return p.bundel && p.bundel.groep === m.groep; })) errors.push('shop.json > markt: groep "' + m.groep + '" bestaat niet in products.json');
+		if (!m.kop || !(m.tekst || []).length) errors.push('shop.json > markt: een kop en tekst zijn nodig');
+	}
 	(site.categoryPages || []).forEach(function (cat) {
 		if (!/^[a-z0-9-]+$/.test(cat.slug || '')) errors.push('site.json > categoryPages: slug "' + cat.slug + '" mag alleen a-z, 0-9 en - bevatten');
 		if (cat.beeld && !(cat.beeld.file && cat.beeld.alt && fs.existsSync(path.join(ROOT, 'assets', cat.beeld.file)))) errors.push('site.json > categoryPages > "' + cat.slug + '": beeld heeft een file in assets/ en een alt nodig');
@@ -729,6 +736,7 @@ async function build() {
 		process.exit(1);
 	}
 	applyIntro(products, today);
+	if (site.markt) site.markt.actief = site.markt.tot >= today; // na "tot" staat de marktmelding nergens meer
 
 	// 1. Afbeeldingen (incrementeel)
 	// Elke foto die een pagina als deelbeeld gebruikt, krijgt een OG-versie (1200x630). Eerder kreeg de foto bovenaan
@@ -955,6 +963,7 @@ async function build() {
 		if (!p.intro.active) console.log('\nDe introductieprijs van de ' + p.name + ' is voorbij (' + p.intro.until + '): de site rekent nu ' + h.euro(p.variants[0].price) + '.');
 		else if (days <= 14) console.log('\nLet op: de introductieprijs van de ' + p.name + ' loopt nog ' + days + ' dag(en), tot ' + p.intro.until + '. Daarna wordt het vanzelf ' + h.euro(p.variants[0].regularPrice) + '.');
 	});
+	if (site.markt && !site.markt.actief) console.log('\nDe marktmelding (shop.json > markt, tot ' + site.markt.tot + ') is voorbij en staat niet meer op de site: haal hem gerust weg uit shop.json.');
 	const address = site.address || {};
 	if (!address.street && !address.onRequest) {
 		console.log('\n⚠ WETTELIJK VERPLICHT: vul je vestigingsadres in bij data/site.json > address (street en postcode).\n  Nu staat alleen "' + (address.city || '') + '" in de footer, de privacyverklaring en de algemene voorwaarden.');

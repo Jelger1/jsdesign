@@ -154,7 +154,7 @@ export function getLines() {
 	return items.map(lineOf);
 }
 
-// Regels zoals ze besteld worden: losse ornamenten samengevoegd tot "3 naar keuze" of "alle 7" (bundel.js).
+// Regels zoals ze besteld worden: losse ornamenten samengevoegd tot "3 naar keuze" (of "alle", als een groep die set heeft; bundel.js).
 // Dit gaat naar de functie, die elke regel narekent als prijs × aantal.
 export function orderLines() {
 	return bundel(items, catalog).regels.map(lineOf);

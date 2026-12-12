@@ -108,6 +108,17 @@
 		{ "occasion": "Sinterklaas", "showFrom": "2026-11-06", "orderBefore": "2026-11-22" },
 		{ "occasion": "Kerst", "showFrom": "2026-11-23", "orderBefore": "2026-12-13" }
 	],
+	"markt": {
+		"_uitleg": "Een kraam op een markt, tijdelijk (eigenaar 12-12-2026: de kerstornamenten liggen beide weekenden op Kerstwereld Kerkrade). Een melding bovenaan de categoriepagina van de groep en een regel op de productpagina's van die groep (src/templates/markt.js). Na 'tot' verbergt de browser hem en laat de build hem weg.",
+		"groep": "kerstornamenten",
+		"tot": "2026-12-20",
+		"kop": "Ook op Kerstwereld Kerkrade",
+		"tekst": [
+			"Vrijdag t/m zondag 11–13 en 18–20 december sta ik met mijn kraam op Kerstwereld Kerkrade, op Abdij Rolduc. Elke dag van 14:00 tot 21:00. Daar kun je de kerstornamenten meteen bekijken en kopen.",
+			"Liever vooraf bestellen? Kies bij het afrekenen **Zelf ophalen** en zet **Kerstwereld** bij Opmerkingen. Dan neem ik contact met je op en leg ik je bestelling klaar op de kraam."
+		],
+		"kort": "Op 11–13 en 18–20 december liggen ze ook op mijn kraam op Kerstwereld Kerkrade, op Abdij Rolduc."
+	},
 	"geprint": {
 		"totaal": 1022,
 		"jaar": 2026,
@@ -124,7 +135,7 @@
 	"winkel": {
 		"_uitleg": "De webshop (src/templates/shop.js). etalage: de drie producten in de kaart bovenaan; de eerste is de grote. foto moet een foto van dat product zijn (dan groeit hij bij een klik door naar de productpagina); label is de reden waarom hij er staat (leeg: het badge van het product, of de introductieprijs). ingangen: snelle links onder de kop, elk een filter. uitgelicht: blokken tussen de producten, alleen zonder filters; na = na hoeveel producten.",
 		"etalage": [
-			{ "id": "kerstornamenten-alle-7", "foto": "kerstornamenten-alle-7.jpg", "label": "Nieuw voor kerst" },
+			{ "id": "kerstornamenten-3-naar-keuze", "foto": "kerstornamenten-3-naar-keuze.jpg", "label": "Nieuw voor kerst" },
 			{ "id": "helio-lamp", "foto": "Helio-Lamp-Knop.jpg", "label": "Eigen ontwerp" },
 			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "Tot 26 december" }
 		],
@@ -265,9 +276,9 @@
 					]
 				},
 				{
-					"heading": "Setprijs: 3 naar keuze of alle 7",
+					"heading": "Setprijs: 3 naar keuze",
 					"text": [
-						"Eén kerstornament kost {prijs:kerstornament-dr-joep}. Kies je er drie, dan betaal je samen {prijs:kerstornamenten-3-naar-keuze}, en alle zeven kosten {prijs:kerstornamenten-alle-7}. Drie dezelfde mag ook.",
+						"Eén kerstornament kost {prijs:kerstornament-dr-joep}. Kies je er drie, dan betaal je samen {prijs:kerstornamenten-3-naar-keuze}. Drie dezelfde mag ook.",
 						"Je hoeft daar niets voor te doen. De winkelwagen ziet zelf welke ornamenten samen een set vormen en rekent de laagste prijs. Kies je er vier, dan betaal je de setprijs voor drie en de vierde los."
 					]
 				},
@@ -285,7 +296,7 @@
 			"faq": [
 				{
 					"q": "Wat kosten de Limburgse kerstornamenten?",
-					"a": "Eén kerstornament kost {prijs:kerstornament-dr-joep}. Drie naar keuze kosten samen {prijs:kerstornamenten-3-naar-keuze} en alle zeven {prijs:kerstornamenten-alle-7}. De winkelwagen rekent de setprijs vanzelf, ook als je de ornamenten los toevoegt."
+					"a": "Eén kerstornament kost {prijs:kerstornament-dr-joep}. Drie naar keuze kosten samen {prijs:kerstornamenten-3-naar-keuze}. De winkelwagen rekent de setprijs vanzelf, ook als je de ornamenten los toevoegt."
 				},
 				{
 					"q": "Mag ik drie dezelfde kiezen?",
@@ -301,7 +312,7 @@
 				},
 				{
 					"q": "Wat kost het verzenden van kerstornamenten?",
-					"a": "Kerstornamenten gaan als brievenbuspakje, dat kost {brievenbus}. Ik verzend bij een bestelling vanaf {minimum}, dus vanaf drie ornamenten. Ophalen in Kerkrade kan altijd en is gratis."
+					"a": "Kerstornamenten gaan als brievenbuspakje, dat kost {brievenbus}. Ik verzend bij een bestelling vanaf {minimum}, dus vanaf zes ornamenten, of minder samen met iets anders uit de webshop. Ophalen in Kerkrade kan altijd en is gratis."
 				}
 			]
 		},

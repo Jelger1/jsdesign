@@ -4,6 +4,7 @@
 const h = require('./helpers');
 const c = require('./components');
 const { samensteller } = require('./samensteller');
+const { marktMelding } = require('./markt');
 
 function highlight(text) {
 	return h.esc(text).replace(/\*(.+?)\*/g, '<span class="highlight">$1</span>');
@@ -110,6 +111,8 @@ function categoryPage(page, ctx) {
 		+ '\t\t<h1>' + highlight(page.heading) + '</h1>\n'
 		+ '\t\t<p class="page-description">' + h.esc(page.intro) + '</p>\n'
 		+ '\t</header>\n'
+		// Een kraam op een markt (shop.json > markt): tijdelijk, bovenaan, vóór het kiezen
+		+ marktMelding(site, page.samenstellen && page.samenstellen.groep)
 		// Met een samensteller (kerstornamenten) zijn de tegels de producten: kiezen en de setprijs zien in één keer
 		+ (page.samenstellen
 			? samensteller(page.samenstellen, ctx)
