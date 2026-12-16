@@ -279,7 +279,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .nb-melding .newsletter-row .btn{padding:0.7rem 1.05rem}
 .nb-melding-voet{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0.35rem 0 0}
 /* Ondertekend, zoals het notitie-blok op de productpagina */
-.nb-melding-naam{font-family:var(--font-accent);font-style:italic;font-size:1.35rem;color:var(--soft)}
+.nb-melding-naam{font-family:var(--font-display);font-weight:800;font-stretch:112%;font-size:1.05rem;color:var(--soft)}
 .nb-melding-niet{padding:0.55rem 0;font-size:0.9rem;color:var(--fg-muted)}
 .nb-melding-niet:hover{color:var(--soft)}
 @keyframes melding-in{from{clip-path:polygon(0 calc(100% + 30rem), 100% 100%, 100% 100%, 0 100%)}to{clip-path:polygon(0 -1rem, calc(100% + 1rem) -16rem, calc(100% + 1rem) calc(100% + 1rem), 0 calc(100% + 1rem))}}

@@ -46,9 +46,8 @@
 	--danger:#ff6b6b;
 	--warning:#f4b400;
 
-	/* Typografie "optie 2B" (zie fonts.css): koppen, klassiek accent, tekst, labels/prijzen, naam bij het logo */
+	/* Typografie (zie fonts.css): koppen, tekst, labels/prijzen, naam bij het logo. Geen cursieve schreefletter. */
 	--font-display:'Saira', 'Arial Narrow', sans-serif;
-	--font-accent:'Instrument Serif', Georgia, serif;
 	--font-body:'DM Sans', 'Segoe UI', sans-serif;
 	--font-mono:'JetBrains Mono', Consolas, monospace;
 	--font-logo:'DM Sans', 'Segoe UI', sans-serif; /* woordmerk wordt een SVG; geen Stevie Sans als webfont */

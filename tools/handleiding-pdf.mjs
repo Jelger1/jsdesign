@@ -34,7 +34,6 @@ function html(id, hd) {
 	return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>${esc(hd.label)}</title><style>
 @font-face{font-family:Saira;font-weight:600 900;font-stretch:100% 125%;src:url('${url('assets/fonts/saira-latin.woff2')}')}
 @font-face{font-family:'DM Sans';font-weight:300 700;src:url('${url('assets/fonts/dm-sans-latin.woff2')}')}
-@font-face{font-family:'Instrument Serif';font-style:italic;src:url('${url('assets/fonts/instrument-serif-italic-latin.woff2')}')}
 @font-face{font-family:'JetBrains Mono';font-weight:300 800;src:url('${url('assets/fonts/jetbrains-mono-latin.woff2')}')}
 @page{size:148mm 210mm;margin:0}
 *{box-sizing:border-box}
@@ -51,7 +50,7 @@ body{font:400 8.6pt/1.45 'DM Sans',sans-serif;color:#080a0d;-webkit-print-color-
 .kop-label{margin:0;text-align:right;font:500 6.6pt/1.35 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#3c4450}
 .kop-label strong{color:#080a0d;font-weight:700}
 h1{margin:0 0 3mm;font:900 21pt/1.02 Saira,sans-serif;font-stretch:112%;letter-spacing:-.01em}
-h1 em{font:italic 400 25pt/1 'Instrument Serif',serif;letter-spacing:0;background:linear-gradient(90deg,#f10067,#03bcca);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:1mm}
+h1 em{font-style:normal;background:linear-gradient(90deg,#f10067,#03bcca);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro{margin:0 0 3.5mm;font-size:9pt;color:#2a313b;max-width:118mm}
 .nodig{display:flex;align-items:center;gap:3mm;flex-wrap:wrap;margin:0 0 6mm;font-size:8.6pt}
 .label{display:inline-flex;align-items:center;gap:2mm;padding:1.4mm 3.2mm;border-radius:99px;background:#080a0d;color:#f3fffd;font-weight:700;font-size:7.6pt}
@@ -87,7 +86,7 @@ h1 em{font:italic 400 25pt/1 'Instrument Serif',serif;letter-spacing:0;backgroun
 .hulp p{margin:0 0 1.6mm;font-size:8.4pt}
 .hulp strong{font-family:Saira,sans-serif;font-weight:800}
 .nw{white-space:nowrap}
-.naam{font:italic 400 15pt/1 'Instrument Serif',serif}
+.naam{font:800 11pt/1 Saira,sans-serif;font-stretch:112%}
 .voet{position:absolute;left:11mm;right:11mm;bottom:7mm;display:flex;justify-content:space-between;font:500 6.6pt/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#5b6370}
 </style></head><body>
 <section class="pagina">

@@ -1,126 +1,126 @@
 {
 	"Bedankt voor je bestelling!": {
-		"bestand": "kop-bedankt-bestelling-t2.png",
-		"breedte": 387,
-		"hoogte": 43
+		"bestand": "kop-bedankt-bestelling-t3.png",
+		"breedte": 432,
+		"hoogte": 38
 	},
 	"Bedankt voor je bericht!": {
-		"bestand": "kop-bedankt-bericht-t2.png",
-		"breedte": 359,
-		"hoogte": 43
+		"bestand": "kop-bedankt-bericht-t3.png",
+		"breedte": 387,
+		"hoogte": 38
 	},
 	"Bedankt voor je aanvraag!": {
-		"bestand": "kop-bedankt-aanvraag-t2.png",
-		"breedte": 394,
-		"hoogte": 43
+		"bestand": "kop-bedankt-aanvraag-t3.png",
+		"breedte": 423,
+		"hoogte": 38
 	},
 	"Bedankt voor je printaanvraag!": {
-		"bestand": "kop-bedankt-printaanvraag-t2.png",
-		"breedte": 457,
-		"hoogte": 43
+		"bestand": "kop-bedankt-printaanvraag-t3.png",
+		"breedte": 501,
+		"hoogte": 38
 	},
 	"Je herroeping is binnen": {
-		"bestand": "kop-herroeping-binnen-t2.png",
-		"breedte": 354,
-		"hoogte": 43
+		"bestand": "kop-herroeping-binnen-t3.png",
+		"breedte": 371,
+		"hoogte": 38
 	},
 	"Je hoort het als eerste": {
-		"bestand": "kop-als-eerste-t2.png",
-		"breedte": 310,
-		"hoogte": 43
+		"bestand": "kop-als-eerste-t3.png",
+		"breedte": 358,
+		"hoogte": 38
 	},
 	"Bevestig je aanmelding": {
-		"bestand": "kop-bevestig-aanmelding-t2.png",
-		"breedte": 341,
-		"hoogte": 43
+		"bestand": "kop-bevestig-aanmelding-t3.png",
+		"breedte": 373,
+		"hoogte": 38
 	},
 	"Je kortingscode": {
-		"bestand": "kop-kortingscode-t2.png",
-		"breedte": 200,
-		"hoogte": 43
+		"bestand": "kop-kortingscode-t3.png",
+		"breedte": 252,
+		"hoogte": 38
 	},
 	"Dit heb je besteld": {
-		"bestand": "kop-dit-heb-je-besteld-t2.png",
+		"bestand": "kop-dit-heb-je-besteld-t3.png",
 		"breedte": 168,
 		"hoogte": 24
 	},
 	"Dit heb je aangevraagd": {
-		"bestand": "kop-dit-heb-je-aangevraagd-t2.png",
+		"bestand": "kop-dit-heb-je-aangevraagd-t3.png",
 		"breedte": 221,
 		"hoogte": 24
 	},
 	"Hoe gaat het nu verder?": {
-		"bestand": "kop-hoe-verder-t2.png",
+		"bestand": "kop-hoe-verder-t3.png",
 		"breedte": 231,
 		"hoogte": 24
 	},
 	"Je verklaring": {
-		"bestand": "kop-je-verklaring-t2.png",
+		"bestand": "kop-je-verklaring-t3.png",
 		"breedte": 124,
 		"hoogte": 24
 	},
 	"Wat je hebt gestuurd": {
-		"bestand": "kop-wat-je-stuurde-t2.png",
+		"bestand": "kop-wat-je-stuurde-t3.png",
 		"breedte": 202,
 		"hoogte": 24
 	},
 	"Nieuwe bestelling": {
-		"bestand": "kop-nieuwe-bestelling-t2.png",
-		"breedte": 247,
-		"hoogte": 43
+		"bestand": "kop-nieuwe-bestelling-t3.png",
+		"breedte": 289,
+		"hoogte": 38
 	},
 	"Nieuw bericht": {
-		"bestand": "kop-nieuw-bericht-t2.png",
-		"breedte": 200,
-		"hoogte": 43
+		"bestand": "kop-nieuw-bericht-t3.png",
+		"breedte": 225,
+		"hoogte": 38
 	},
 	"Nieuwe aanvraag": {
-		"bestand": "kop-nieuwe-aanvraag-t2.png",
-		"breedte": 254,
-		"hoogte": 43
+		"bestand": "kop-nieuwe-aanvraag-t3.png",
+		"breedte": 281,
+		"hoogte": 38
 	},
 	"Nieuwe printaanvraag": {
-		"bestand": "kop-nieuwe-printaanvraag-t2.png",
-		"breedte": 317,
-		"hoogte": 43
+		"bestand": "kop-nieuwe-printaanvraag-t3.png",
+		"breedte": 358,
+		"hoogte": 38
 	},
 	"Seintje gevraagd": {
-		"bestand": "kop-seintje-t2.png",
-		"breedte": 237,
-		"hoogte": 43
+		"bestand": "kop-seintje-t3.png",
+		"breedte": 273,
+		"hoogte": 38
 	},
 	"Herroeping": {
-		"bestand": "kop-herroeping-t2.png",
-		"breedte": 139,
-		"hoogte": 43
+		"bestand": "kop-herroeping-t3.png",
+		"breedte": 181,
+		"hoogte": 38
 	},
 	"Nog niet gereageerd": {
-		"bestand": "kop-niet-gereageerd-t2.png",
-		"breedte": 276,
-		"hoogte": 43
+		"bestand": "kop-niet-gereageerd-t3.png",
+		"breedte": 328,
+		"hoogte": 38
 	},
 	"Besteld": {
-		"bestand": "kop-besteld-t2.png",
+		"bestand": "kop-besteld-t3.png",
 		"breedte": 74,
 		"hoogte": 24
 	},
 	"Klant": {
-		"bestand": "kop-klant-t2.png",
+		"bestand": "kop-klant-t3.png",
 		"breedte": 53,
 		"hoogte": 24
 	},
 	"Afzender": {
-		"bestand": "kop-afzender-t2.png",
+		"bestand": "kop-afzender-t3.png",
 		"breedte": 90,
 		"hoogte": 24
 	},
 	"Bestand": {
-		"bestand": "kop-bestand-t2.png",
+		"bestand": "kop-bestand-t3.png",
 		"breedte": 80,
 		"hoogte": 24
 	},
 	"Bestanden": {
-		"bestand": "kop-bestanden-t2.png",
+		"bestand": "kop-bestanden-t3.png",
 		"breedte": 104,
 		"hoogte": 24
 	}

@@ -5,12 +5,13 @@
 /* Geselecteerde tekst: Midnight Slate op raspberry (4,7:1; sage haalde 4,2:1) */
 ::selection{background:var(--raspberry);color:var(--dark)}
 
-/* Typografie "optie 2B": koppen in Saira Expanded (breedte 125%, het skelet van het JS-teken), kleinere koppen iets
-   smaller, accentwoorden in koppen in de klassieke Instrument Serif Italic, labels en prijzen in JetBrains Mono.
+/* Typografie: koppen in Saira Expanded (breedte 125%, het skelet van het JS-teken), kleinere koppen iets smaller,
+   labels en prijzen in JetBrains Mono. Een accentwoord in een kop is dezelfde Saira in het merkverloop: geen ander
+   lettertype en nooit een cursieve schreefletter (keuze van Jelger, 16-12-2026).
    Op een telefoon worden de koppen smaller, zodat lange Nederlandse woorden passen. */
 h1,h2{font-weight:800;font-stretch:125%}
 h3,h4,h5,h6{font-stretch:112%}
-:is(h1,h2,h3) .highlight{font-family:var(--font-accent);font-style:italic;font-weight:400;font-stretch:normal;font-size:1.14em;letter-spacing:-0.01em;padding-right:0.08em}
+:is(h1,h2,h3) .highlight{font-weight:inherit}
 .kicker,.product-kicker,.filter-group legend,.product-options legend,.category-more p,.cart-suggest h3,.price-from,.pdp-badge,.keychain-stage-label{font-family:var(--font-mono);font-weight:500;letter-spacing:0.08em}
 .product-price,.pdp-price,.cart-item-price,#cart-total-price,.checkout-line-price,.checkout-item-total strong:last-child{font-family:var(--font-mono);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
 .category-tile-text strong,.custom-choice strong,.checkout-form legend{font-stretch:112%}

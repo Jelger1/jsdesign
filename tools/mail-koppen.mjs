@@ -3,7 +3,8 @@
 // plaatjes uit heeft, leest de kop gewoon.
 //
 // Opmaak zoals de site (src/css/styles.css en brand.css): Saira ExtraBold op 125% breedte voor h1/h2, 112% en 700 voor
-// h3, en het accent (.highlight) in Instrument Serif cursief met het verloop van roze naar aqua. De lettertypen komen uit
+// h3, en het accent (.highlight) in dezelfde Saira met het verloop van roze naar aqua. Nooit een cursieve schreefletter
+// (Instrument Serif is sinds 16-12-2026 nergens meer in gebruik, keuze van Jelger). De lettertypen komen uit
 // assets/fonts via de build (dist/assets/fonts). Edge (headless) tekent ze op dubbele grootte; de achtergrond van het
 // paneel zit in het plaatje, zodat een donkere modus de kop niet onleesbaar maakt.
 import { spawn } from 'node:child_process';
@@ -21,15 +22,13 @@ const BROWSERS = [
 function css(fonts) {
 	const f = (naam, bestand, extra) => '@font-face{font-family:"' + naam + '";' + extra + 'src:url("' + fonts + '/' + bestand + '") format("woff2")}';
 	return f('Saira', 'saira-latin.woff2', 'font-weight:600 900;font-stretch:100% 125%;')
-		+ f('Instrument Serif', 'instrument-serif-italic-latin.woff2', 'font-style:italic;font-weight:400;')
 		+ f('DM Sans', 'dm-sans-latin.woff2', 'font-weight:300 700;')
 		+ 'html,body{margin:0;padding:0;background:transparent}'
 		+ '.kop{display:inline-block;font-family:Saira;line-height:1.1;-webkit-font-smoothing:antialiased;padding:0.06em 0.12em 0.14em 0}'
 		+ '.h1{font-weight:800;font-stretch:125%}'
 		+ '.h2{font-weight:800;font-stretch:125%;letter-spacing:-0.01em}'
 		+ '.h3{font-weight:700;font-stretch:112%}'
-		+ '.hl{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-stretch:normal;font-size:1.14em;letter-spacing:-0.01em;padding-right:0.08em;'
-		+ 'background:linear-gradient(100deg,#f10067,#03bcca 75%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}'
+		+ '.hl{background:linear-gradient(100deg,#f10067,#03bcca 75%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}'
 		+ '.hl-effen{background:none;-webkit-text-fill-color:currentColor}'
 		// Voor een doorzichtige kop (functiemails): een verloop dat op licht en donker leesbaar blijft (minstens 3:1)
 		+ '.hl-mail{background-image:linear-gradient(100deg,#f10067,#0596a3 75%)}'

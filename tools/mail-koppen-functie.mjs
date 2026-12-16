@@ -24,9 +24,10 @@ const TEKST = '#027a84';
 const BREED = 536; // binnenbreedte van de kaart: 600 min 2 x 32
 const HL = (t) => '<span class="hl hl-mail">' + t + '</span>';
 
-// tekst: precies zoals de functie hem gebruikt (en de alt van het plaatje). html: met het accent in Instrument Serif.
-// Versie in de bestandsnaam: Gmail bewaart plaatjes per adres, dus een nieuwe versie krijgt een nieuwe naam
-const V = 't2';
+// tekst: precies zoals de functie hem gebruikt (en de alt van het plaatje). html: met het accent in het verloop.
+// Versie in de bestandsnaam: Gmail bewaart plaatjes per adres, dus een nieuwe versie krijgt een nieuwe naam.
+// t3 (16-12-2026): accent in Saira in plaats van Instrument Serif cursief.
+const V = 't3';
 const titel = (naam, tekst, html) => ({ naam: naam + '-' + V, tekst, html, niveau: 'h2', grootte: 30, kleur: TEKST, achter: KAART, max: BREED });
 const tussen = (naam, tekst) => ({ naam: naam + '-' + V, tekst, html: tekst, niveau: 'h3', grootte: 19, kleur: TEKST, achter: KAART, max: BREED });
 
