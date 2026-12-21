@@ -44,6 +44,8 @@ const AFWIJKINGEN = {
 	'wavase.wish': 'kleurwensveld op de vaas, zoals bij de Kami Vase (audit 27-11-2026)',
 	'bold-vase.wish': 'kleurwensveld op de vaas, zoals bij de Kami Vase (audit 27-11-2026)',
 	'orbits-lamp/standaard': 'nieuwe prijs €34,95 (was €24,95), op verzoek van Jelger, 12-12-2026',
+	'product abdij-rolduc-3d-plattegrond': 'nieuw product: Abdij Rolduc 3D-plattegrond in lijst, €34,95, met eigen tekst €44,95 (eigenaar, 21-12-2026)',
+	'g:id abdij-rolduc-3d-plattegrond*': 'nieuw product, 21 december 2026 (een feed-item per variant)',
 	'assets/img/orbits-lamp-wood-white-c-774.webp': 'nieuwe productfoto (oranje kap op houten driepoot) onder dezelfde bestandsnaam; de productuitsnede is nu 800 breed en heet -c-800.webp (eigenaar, 21-12-2026)',
 	'mijnwerkerslamp/standaard': '€49,95 is voortaan de gewone prijs, geen introductieprijs meer (keuzepagina website-audit, 28-11-2026)',
 	'mijnwerkerslamp: introductieprijs': 'de introductieprijs vervalt: €49,95 is de gewone prijs geworden (keuzepagina website-audit, 28-11-2026)',
