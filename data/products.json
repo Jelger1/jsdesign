@@ -930,30 +930,39 @@
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": true,
-		"tagline": "Slanke tafellamp geïnspireerd op UFO-vormen. Dimbaar, warm én wit licht.",
+		"tagline": "Vier vliegende schotels op een driepoot, geïnspireerd op de space age. Met warm, gezellig licht.",
 		"description": [
-			"Gestapelde schijven, alsof er een kleine vloot boven je bijzettafel zweeft. De Orbits Lamp is geïnspireerd op UFO-vormen en laat het licht tussen de lagen door naar buiten komen. Zacht, gelaagd en nooit verblindend.",
-			"Hij is dimbaar en je wisselt tussen warm en wit licht: gedempt voor de avond, helder als je wilt lezen. Met zijn 22 centimeter past hij op elk nachtkastje of bureau. Custom kleuren zijn mogelijk, stuur je wens mee bij je bestelling."
+			"Ik ben al jaren fan van retro design, en vooral van de space age: lampen en meubels uit de jaren zestig die eruitzagen alsof ze zo uit een ruimteschip kwamen. Inmiddels ontwerp ik zelf lampen, en ik maak alleen lampen die ik zelf echt gaaf vind.",
+			"De Orbits bestaat uit vier gestapelde schotels, als een kleine vloot die net geland is. Hij staat op een driepoot die aan een maanlander doet denken.",
+			"Aan gloeit de kap van warm oranje bovenin naar geel onderin, waar het licht zit. Het oppervlak is mat met een fijne korrel, dus je kijkt niet in een fel lampje maar naar een zachte gloed. Zet hem 's avonds aan en de kamer wordt meteen gezelliger.",
+			"In de voet zit een platte LED-schijf in warmwit licht die op usb werkt. De kap draai je met schroefdraad vast op de driepoot. Met 30 centimeter past hij op een nachtkastje, bureau of dressoir. Liever een andere kleur, bijvoorbeeld een witte kap op een zwarte driepoot? Zet je wens bij je bestelling."
 		],
 		"highlights": [
-			"Dimbaar",
-			"Schakelbaar tussen warm en wit licht",
+			"Eigen ontwerp, geïnspireerd op de space age",
+			"Warm, gezellig licht op usb",
 			"Custom kleuren mogelijk"
 		],
 		"specs": [
-			{ "label": "Hoogte", "value": "22 cm" },
-			{ "label": "Licht", "value": "Dimbaar, warm en wit licht" },
+			{ "label": "Hoogte", "value": "30 cm" },
+			{ "label": "Licht", "value": "LED-schijf in warmwit licht, op usb" },
+			{ "label": "Voet", "value": "Driepoot, de kap draait erop vast" },
 			{ "label": "Kleur", "value": "Custom kleuren mogelijk" }
 		],
 		"variants": [
 			{ "id": "standaard", "label": "", "price": 34.95 }
 		],
 		"images": [
-			{ "file": "Orbits-Lamp-Wood-White.jpeg", "subject": [31, 12, 69, 97], "alt": "Brandende witte Orbits Lamp van gestapelde schijven op een houten voet" }
+			{ "file": "Orbits-Lamp-Wood-White.jpeg", "subject": [35, 13, 67, 86], "weergave": "3d", "alt": "3D-weergave van de brandende Orbits Lamp met oranje kap op een houten driepoot" },
+			{ "file": "orbits-lamp-nachtkastje.jpg", "subject": [32, 23, 63, 90], "weergave": "3d", "alt": "3D-weergave van de brandende oranje Orbits Lamp op een nachtkastje, 's avonds" },
+			{ "file": "orbits-lamp-dressoir.jpg", "subject": [19, 20, 78, 80], "weergave": "3d", "alt": "3D-weergave van de brandende oranje Orbits Lamp op een dressoir naast een witte vaas, bij schemer" },
+			{ "file": "orbits-lamp-detail.jpg", "subject": [0, 0, 100, 97], "weergave": "3d", "alt": "Close-up van de gestapelde schotels van de brandende Orbits Lamp, oranje bovenin en geel onderin (3D-weergave)" },
+			{ "file": "orbits-lamp-bureau-dag.jpg", "subject": [41, 28, 66, 78], "weergave": "3d", "alt": "3D-weergave van de oranje Orbits Lamp op een houten bureau bij daglicht, uit" },
+			{ "file": "orbits-lamp-wit-zwart.jpg", "subject": [34, 13, 66, 89], "weergave": "3d", "alt": "3D-weergave van de brandende Orbits Lamp met witte kap op een zwarte driepoot" },
+			{ "file": "orbits-lamp-wit-zwart-nachtkastje.jpg", "subject": [32, 24, 63, 93], "weergave": "3d", "alt": "3D-weergave van de brandende Orbits Lamp met witte kap en zwarte driepoot op een nachtkastje" }
 		],
 		"seo": {
-			"title": "Orbits Lamp – dimbare 3D-geprinte tafellamp",
-			"description": "De Orbits Lamp: een slanke 3D-geprinte tafellamp geïnspireerd op UFO-vormen. Dimbaar, met warm én wit licht, 22 cm hoog. €34,95."
+			"title": "Orbits Lamp – retro space age tafellamp",
+			"description": "De Orbits Lamp: vier gestapelde schotels op een driepoot, geïnspireerd op de space age van de jaren zestig. Warm, gezellig licht op usb, 30 cm hoog. €34,95."
 		},
 		"related": ["mijnwerkerslamp", "helio-lamp", "kami-vase"]
 	},
