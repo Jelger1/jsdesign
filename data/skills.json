@@ -207,6 +207,14 @@
 			"tekst": "{D'r Joep} ontwierp ik eerst glad, toen in strakke vlakken, naar het hoekige van steenkool.",
 			"project": "jelgers3d",
 			"hoofdstuk": "Ontwerp en prototype"
+		},
+		{
+			"id": "zelf-beheren",
+			"label": "Beheer",
+			"kop": "Zelf je site bijwerken",
+			"tekst": "Bij {Dé Wieëtsjaf} past de zaak zelf menukaart, agenda en openingstijden aan.",
+			"project": "wieetsjaf",
+			"hoofdstuk": "Zelf beheren"
 		}
 	],
 	"bewijsHome": {
@@ -222,6 +230,7 @@
 		],
 		"digitaal": [
 			"licht",
+			"zelf-beheren",
 			"klankstad",
 			"voorlezen"
 		],

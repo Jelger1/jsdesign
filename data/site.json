@@ -106,6 +106,7 @@
 			],
 			"werk": [
 				{ "id": "rolduc", "label": "Brouwerij Rolduc" },
+				{ "id": "wieetsjaf", "label": "Dé Wieëtsjaf" },
 				{ "id": "wmc", "label": "WMC Kerkrade" },
 				{ "id": "heerlen", "label": "Heerlen" },
 				{ "id": "kunstroute", "label": "Kunstroute Zuyderland" }

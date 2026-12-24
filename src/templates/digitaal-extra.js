@@ -191,6 +191,7 @@ function parkstadPage(ctx) {
 	// Eigen werk uit de regio; Heerlen en Kunstroute waren teamprojecten, geen opdrachten (projects.json > team)
 	const werk = [
 		{ id: 'rolduc', plaats: 'Kerkrade', tekst: 'website en webshop, een bezoekpagina in drie talen en een besloten bestelportaal voor 76 horecazaken.' },
+		{ id: 'wieetsjaf', plaats: 'Kerkrade', tekst: 'een website met een eigen beheersysteem, aanvragen per mail en een nieuwsbrief.' },
 		{ id: 'wmc', plaats: 'Kerkrade', tekst: 'een keuzeverhaal voor 75 jaar WMC Kerkrade, in het Nederlands en het Engels.' },
 		{ id: 'heerlen', plaats: 'Heerlen', tekst: 'een interactieve geschiedenis van Heerlen in 31 hoofdstukken, gemaakt als teamproject.' },
 		{ id: 'kunstroute', plaats: 'Heerlen', tekst: 'een tabletapp voor de kunstroute in het Zuyderland-ziekenhuis, gemaakt als teamproject.' }

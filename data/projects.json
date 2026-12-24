@@ -157,6 +157,234 @@
 		}
 	},
 	{
+		"id": "wieetsjaf",
+		"tier": "A",
+		"title": "Dé Wieëtsjaf",
+		"pillar": "digitaal",
+		"tags": "Website · beheersysteem · nieuwsbrief",
+		"short": "Website, beheersysteem en nieuwsbrief",
+		"text": "Een nieuwe website voor een restaurant en speciaalbiercafé: met een eigen beheer, een doorzoekbare menukaart, aanvragen per mail en een nieuwsbrief.",
+		"image": "Portfolio-Wieetsjaf.jpg",
+		"alt": "De homepage van Dé Wieëtsjaf, met de titel in donkere blokken en een foto van de bar",
+		"url": "https://www.wieetsjaf.nl",
+		"urlLabel": "wieetsjaf.nl",
+		"case": {
+			"seoTitel": "Dé Wieëtsjaf: website met beheersysteem",
+			"gemaakt": "2026-12-24",
+			"akkoord": true,
+			"jaar": "2026",
+			"context": "Klantopdracht voor Dé Wieëtsjaf",
+			"rol": "Ontwerp, bouw, beheersysteem, nieuwsbrief en social",
+			"team": "Solo; de zaak leverde informatie en feedback",
+			"techniek": [
+				"HTML, CSS en JavaScript",
+				"Node.js",
+				"Supabase",
+				"Resend",
+				"Cloudflare",
+				"Guestplan",
+				"Untappd"
+			],
+			"kader": "browser",
+			"lead": "Een nieuwe website voor een restaurant en speciaalbiercafé in Kerkrade, met een eigen beheer, aanvragen per mail en een nieuwsbrief.",
+			"beschrijving": "Case: de website van Dé Wieëtsjaf in Kerkrade. Met een eigen beheersysteem, een doorzoekbare menukaart, aanvragen per mail en een nieuwsbrief.",
+			"kort": "Dé Wieëtsjaf is een restaurant en speciaalbiercafé aan de Markt in Kerkrade. Ik ontwierp en bouwde een nieuwe website, met een beheer waarin de zaak zelf de agenda, menukaart, arrangementen en openingstijden aanpast. Ook de mails horen erbij: de bevestiging van een aanvraag, de aanmelding en de nieuwsbrief zelf.",
+			"hoofdstukken": [
+				{
+					"titel": "Aanleiding",
+					"alineas": [
+						"Dé Wieëtsjaf zit in het oude Rabobank-gebouw aan de Markt in Kerkrade. Midden in de zaak staat een walk-in fridge met meer dan 200 bieren. In de kelder zit nog de oude bankkluis, waar je kunt vergaderen, proeven of eten.",
+						"De vorige website had zijn werk gedaan. De zaak heeft ondertussen zoveel te bieden, van bierproeverijen tot dineren in een gondel, dat het tijd was voor een site waarop je alles snel vindt."
+					]
+				},
+				{
+					"titel": "Mijn rol",
+					"alineas": [
+						"Ik deed het ontwerp, de bouw en de livegang van de website. Ook het beheer, de formulieren en de nieuwsbrief zijn van mij.",
+						"De zaak leverde volop informatie en feedback. We werkten al vaker samen, onder meer aan de etiketten van hun Sanctus-bieren. Dat merkte je: veel was al snel goed.",
+						"Reserveren loopt via Guestplan, het systeem dat de zaak al gebruikte. Ik bouwde dat in de nieuwe site in. Wie een gondel of een kerstdiner kiest, komt meteen bij de juiste tijden uit."
+					]
+				},
+				{
+					"titel": "Onderzoek",
+					"alineas": [
+						"Ik begon bij de vraag waarom iemand de site opent. Meestal is dat iets kleins: zijn ze open, wat staat er op de kaart, kan ik een tafel reserveren? Met die vragen liep ik de vorige website na, op een telefoon en op een computer.",
+						"Daarna bekeek ik hoe andere restaurants en biercafés het doen, ook zaken in een oud bankgebouw. Wat goed werkte, was steeds concreet: een menukaart als tekst, een vaste reserveerknop en een zaal met duidelijke feiten."
+					],
+					"paar": true,
+					"beelden": [
+						{
+							"file": "case-wieetsjaf-01.jpg",
+							"alt": "De vorige homepage op een telefoon, met een foto van de bar en de titel Hét restaurant van Kerkrade",
+							"bijschrift": "Voorheen: de vorige homepage op een telefoon."
+						},
+						{
+							"file": "case-wieetsjaf-02.jpg",
+							"alt": "De nieuwe homepage op een telefoon, met een foto van iemand die een biertje tapt, de titel in donkere blokken en onderaan knoppen voor bellen, route en reserveren",
+							"bijschrift": "Nu: bellen, de route en reserveren staan altijd onderaan."
+						}
+					]
+				},
+				{
+					"titel": "Ontwerp en prototype",
+					"alineas": [
+						"De stijl lag er al: op de papieren menukaart. De titel in donkere blokken, de foto’s met een scheurrand en de lichte papierkleur komen daarvandaan. Zo horen de kaart op tafel en de website bij elkaar.",
+						"Op een telefoon staan bellen, route en reserveren altijd onderaan. De menukaart kun je doorzoeken en filteren op vegetarisch. Op de homepage zie je of de zaak op dit moment open is."
+					],
+					"meer": [
+						"De walk-in fridge en De Kluis kregen een eigen pagina. In De Kluis, de fridge en de zaal kun je rondkijken in 360°-foto’s.",
+						"De bierkaart komt van Untappd, waar de zaak hem al bijhoudt. Die kaart en het reserveringsscherm laden pas als je erop klikt. Zo blijft elke pagina licht."
+					],
+					"paar": true,
+					"beelden": [
+						{
+							"file": "case-wieetsjaf-03.jpg",
+							"alt": "De borrelkaart op papier, met donkere titelblokken en een foto met een scheurrand",
+							"bijschrift": "De papieren kaart: donkere blokken, papierkleur en een foto met een scheurrand."
+						},
+						{
+							"file": "case-wieetsjaf-04.jpg",
+							"alt": "Dezelfde borrelkaart als tekst op een telefoon, met knoppen voor lunch, diner, borrel, kids en desserts",
+							"bijschrift": "Dezelfde kaart op de site, als tekst die je op een telefoon goed leest."
+						},
+						{
+							"file": "case-wieetsjaf-05.jpg",
+							"alt": "De pagina over borrelen of dineren in een gondel, met links een video van de verlichte gondel en rechts de titel en een knop om te reserveren",
+							"bijschrift": "De pagina over de gondels op het terras. Links speelt een korte video."
+						},
+						{
+							"file": "case-wieetsjaf-12.jpg",
+							"alt": "Rondkijken in een 360°-foto van De Kluis: een lange houten tafel in U-vorm, met knoppen om van plek te wisselen",
+							"bijschrift": "Rondkijken in De Kluis, vóór je een aanvraag doet."
+						}
+					]
+				},
+				{
+					"titel": "Zelf beheren",
+					"alineas": [
+						"De zaak houdt de site zelf bij, in een beheer dat ik op maat bouwde. Daar staan de agenda, Beermonday, de arrangementen, 69 gerechten, de openingstijden en de feestdagen. Een wijziging staat na ongeveer tien minuten op de site.",
+						"Tijdens het typen zie je al hoe het eruit komt te zien. Toch iets fout? Dan zet je de vorige versie terug. Wie voor het eerst inlogt, krijgt een korte rondleiding."
+					],
+					"meer": [
+						"Een account krijg je alleen op uitnodiging, met een rol: redacteur of eigenaar. De database controleert die rechten zelf, niet alleen het scherm.",
+						"Past een collega tegelijk hetzelfde aan, dan krijg je een melding. Zo verdwijnt er niet stil werk van een ander.",
+						"Wat voorbij is, gaat vanzelf van de site, zoals een kerstmenu na de laatste dag. Beermonday komt elke eerste maandag van de maand automatisch in de agenda."
+					],
+					"paar": true,
+					"beelden": [
+						{
+							"file": "case-wieetsjaf-06.jpg",
+							"alt": "Het beheer op een telefoon: het prijsveld van een gerecht met 22,50 en de knoppen Voorbeeld, Annuleren en Opslaan",
+							"bijschrift": "In het beheer: de prijs van het Limburgs zuurvlees."
+						},
+						{
+							"file": "case-wieetsjaf-07.jpg",
+							"alt": "De menukaart op een telefoon met Limburgs zuurvlees voor 22,50",
+							"bijschrift": "Op de site: dezelfde prijs op de menukaart."
+						},
+						{
+							"file": "case-wieetsjaf-08.jpg",
+							"alt": "Het overzicht van het beheer met tegels voor een nieuw evenement, Beermonday, arrangementen, gerechten en openingstijden",
+							"bijschrift": "Het overzicht van het beheer, met voorbeeldgegevens."
+						},
+						{
+							"file": "case-wieetsjaf-09.jpg",
+							"alt": "Het formulier voor een nieuw evenement met links de velden en rechts een voorbeeld van de kaart in de agenda",
+							"bijschrift": "Een nieuw evenement: rechts zie je meteen hoe het in de agenda komt. Het evenement is een voorbeeld."
+						}
+					]
+				},
+				{
+					"titel": "Mails en nieuwsbrief",
+					"alineas": [
+						"Een aanvraag voor De Kluis of een groep komt als overzichtelijke mail bij de zaak binnen. De gast krijgt meteen een bevestiging met dezelfde gegevens, en leest daarin dat de reservering nog niet vaststaat.",
+						"Ook de nieuwsbrief bouwde ik zelf, van de aanmelding tot het versturen. Hij gaat naar ruim 7.000 adressen, in de stijl van de zaak. Wie zich aanmeldt, bevestigt dat eerst via een mail. Afmelden kan met één klik."
+					],
+					"meer": [
+						"Gmail en Outlook laden geen eigen lettertypen. De koppen staan daarom als beeld in de mail. De lopende tekst is gewone tekst.",
+						"De nieuwsbrief gaat in rondes weg, ook als mijn laptop uit staat. Voor elke ronde controleert het systeem of alles klopt. Zijn er te veel spammeldingen, dan stopt het vanzelf. Na elke ronde komt er een verslag per mail.",
+						"Een adres dat niet meer bestaat, valt vanzelf van de lijst."
+					],
+					"beelden": [
+						{
+							"file": "case-wieetsjaf-10.jpg",
+							"alt": "Het aanvraagformulier voor De Kluis op een telefoon, met datum, tijd, aantal personen en waarvoor je komt",
+							"bijschrift": "Het aanvraagformulier voor De Kluis, met voorbeeldgegevens."
+						},
+						{
+							"file": "case-wieetsjaf-11.jpg",
+							"alt": "Drie mails naast elkaar: de bevestiging van een aanvraag voor De Kluis, de nieuwsbrief over de gondels en de mail om een aanmelding te bevestigen",
+							"bijschrift": "Drie mails: de bevestiging van een aanvraag, de nieuwsbrief over de gondels en de aanmelding.",
+							"breed": true
+						}
+					]
+				},
+				{
+					"titel": "Social en advertenties",
+					"alineas": [
+						"Voor de gondels op het terras maakte ik ook de campagne op Instagram en Facebook: posts, korte video’s en acht advertenties, elk in twee formaten. Met dezelfde foto’s, kleuren en korte koppen als de site en de nieuwsbrief. Zo herken je het meteen."
+					],
+					"beelden": [
+						{
+							"file": "case-wieetsjaf-13.jpg",
+							"alt": "Twee omslagen van video’s en twee advertenties voor de gondels, met koppen als Ski’s niet nodig, honger wel en De Alpen? Gewoon in Kerkrade",
+							"bijschrift": "Twee omslagen van video’s en twee advertenties voor de gondels.",
+							"breed": true
+						}
+					]
+				},
+				{
+					"titel": "Testen en iteraties",
+					"alineas": [
+						"Na feedback werd de agenda rustiger. Je ziet nu alleen titel, datum en prijs; de beschrijving klapt open onder Meer info.",
+						"Gmail laat een nieuwe afzender eerst vertrouwen opbouwen. Dat wist ik vooraf, dus de eerste nieuwsbrief ging in rondes de deur uit. Toen Gmail na zo’n 280 mails even pauze nam, kregen die adressen een eigen, rustiger schema. Zo kwam bijna elke mail aan."
+					],
+					"meer": [
+						"Automatische tests lopen de site na in vijf browsers en telefoonprofielen, ook de formulieren en het beheer. In Safari werkte Opslaan in het beheer eerst niet meteen als je nog in een tekstvak stond. Dat is opgelost.",
+						"De tweede nieuwsbrief kreeg 30% minder tekst en 7 beelden in plaats van 19. De beelden wegen samen nog 390 kB, eerst was dat 964 kB.",
+						"De homepage heb ik voor telefoons nog flink ingekort. Gerechten met twee prijzen kregen op smalle schermen een eigen regel."
+					]
+				}
+			],
+			"resultaat": {
+				"alineas": [
+					"De site staat sinds 24 december 2026 live. Je ziet snel of de zaak open is, leest de kaart op je telefoon en reserveert in een paar tikken.",
+					"Ten opzichte van de vorige site is er veel bijgekomen. De Kluis heeft een eigen pagina, evenementen staan in een agenda en in de menukaart kun je zoeken. Het reserveringsscherm laadt pas als je het nodig hebt. Dat scheelt ruim 3 MB per pagina.",
+					"Ik mat vier pagina’s met Google Lighthouse, in de telefoonstand. Bij de laatste meting haalden ze 99 of 100 van de 100 punten voor snelheid, en 100 voor toegankelijkheid en vindbaarheid. Oude links blijven werken: 655 adressen sturen door naar de juiste nieuwe pagina."
+				],
+				"paar": true,
+				"beelden": [
+					{
+						"file": "case-wieetsjaf-14.jpg",
+						"alt": "De vorige homepage van Dé Wieëtsjaf op een computer: een grote foto van de bar met de titel Hét restaurant van Kerkrade en daaronder het blok Impressie",
+						"bijschrift": "Voorheen: de vorige homepage."
+					},
+					{
+						"file": "case-wieetsjaf-15.jpg",
+						"alt": "De nieuwe homepage van Dé Wieëtsjaf op een computer, met knoppen voor reserveren en de menukaart, de melding dat de zaak open is, het adres, het telefoonnummer en de openingstijden met de feestdagen",
+						"bijschrift": "Nu: reserveren, de menukaart, openingstijden en het adres in één oogopslag."
+					}
+				]
+			},
+			"geleerd": [
+				"Hoe je een goede mailcampagne opzet: met een mail die in elke inbox klopt en een rustige opbouw, zodat hij ook echt aankomt.",
+				"Hoe je een snelle, moderne site bouwt waarop je meteen vindt waarvoor je komt, van zien of de zaak open is tot makkelijk een tafel reserveren."
+			],
+			"noot": "De schermen uit het beheer, het formulier en de mails tonen voorbeeldgegevens. De beelden van de vorige website komen uit een kopie van november 2026, die van de nieuwe van de live site. De 360°-foto’s zijn van Filmerij.",
+			"verwant": [
+				"sanctus",
+				"rolduc"
+			]
+		},
+		"klantopdracht": true,
+		"kaart": {
+			"43": "kaart-wieetsjaf-43.jpg",
+			"219": "kaart-wieetsjaf-219.jpg",
+			"1610": "kaart-wieetsjaf-1610.jpg",
+			"alt": "De website van Dé Wieëtsjaf als schuine platen, met het beheer en de nieuwsbrief op een telefoon"
+		}
+	},
+	{
 		"id": "wmc",
 		"tier": "A",
 		"title": "Klankstad: WMC Kerkrade 1951",

@@ -9,7 +9,7 @@ const skills = require('./skills');
 const { klantenBand } = require('./klanten');
 
 // Volgorde van het uitgelichte werk: het eerste project krijgt de grote tegel
-const UITGELICHT = ['rolduc', 'sanctus', 'wmc', 'heerlen'];
+const UITGELICHT = ['rolduc', 'sanctus', 'wmc', 'wieetsjaf'];
 
 // Het beeld van een tegel. Heeft het project een kaartbeeld (projects.json > kaart: speciaal voor de tegels gemaakt,
 // met een rustige onderkant voor de tekst), dan dat: 4:3 op elke breedte en vanaf 900px het staande beeld voor de
