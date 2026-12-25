@@ -43,6 +43,7 @@
 	},
 	{
 		"id": "wavase",
+		"seizoen": "even-niet",
 		"name": "Wavase",
 		"type": "vaas",
 		"collection": "design",

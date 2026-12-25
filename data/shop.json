@@ -107,9 +107,10 @@
 		"paymentCustom": "betaal je vooraf met een betaalverzoek, ook als je het ophaalt."
 	},
 	"seizoenen": {
-		"_uitleg": "Producten die er maar een deel van het jaar zijn. In products.json noemt \"seizoen\" een van deze namen; hier staan de datums, van en tot en met (van mag weg). De nachtelijke build zet ze op de site en haalt ze eraf. Volgend jaar weer: pas hier de datums aan. Let op: bij de Kerst-eend staat de laatste dag ook in woorden, in products.json en in het label van de etalage.",
+		"_uitleg": "Producten die er maar een deel van het jaar zijn. In products.json noemt \"seizoen\" een van deze namen; hier staan de datums, van en tot en met (van mag weg). De nachtelijke build zet ze op de site en haalt ze eraf. Volgend jaar weer: pas hier de datums aan. Let op: bij de Kerst-eend staat de laatste dag ook in woorden, in products.json en in het label van de etalage. even-niet is voor een ontwerp dat er tijdelijk niet is; \"tekst\" staat dan op zijn oude adres. Weer te koop? Haal \"seizoen\" weg bij het product in products.json en noem het ontwerp weer in de teksten van zijn categorie (categoryPages).",
 		"kerstornamenten": { "naam": "kerst", "van": "2026-12-09", "tot": "2026-12-25" },
-		"kerst-eend": { "naam": "kerst", "van": "2026-11-12", "tot": "2026-12-26" }
+		"kerst-eend": { "naam": "kerst", "van": "2026-11-12", "tot": "2026-12-26" },
+		"even-niet": { "naam": "even niet te koop", "tekst": "Dit ontwerp kun je op dit moment niet bestellen.", "tot": "2026-12-24" }
 	},
 	"deadlines": [
 		{ "occasion": "Sinterklaas", "showFrom": "2026-11-06", "orderBefore": "2026-11-22" },
@@ -182,7 +183,7 @@
 			"label": "Vazen",
 			"text": "Sculpturaal en in jouw kleur",
 			"href": "vazen.html",
-			"image": "Wavase-Keuken.jpg"
+			"image": "Kami-Vase-3kleuren2.jpg"
 		},
 		{
 			"label": "Lampen",
@@ -336,26 +337,25 @@
 				"type": "vaas"
 			},
 			"heading": "3D-geprinte *designvazen*",
-			"intro": "Een 3D-geprinte vaas van JelgersDesign is een vaas van eigen ontwerp die pas na je bestelling wordt geprint, in de kleur die jij kiest. Je kiest uit drie modellen van elk €34,95: de Kami Vase, de Wavase en de Bold Vase.",
+			"intro": "Een 3D-geprinte vaas van JelgersDesign is een vaas van eigen ontwerp die pas na je bestelling wordt geprint, in de kleur die jij kiest. Je kiest uit twee modellen van elk €34,95: de Kami Vase en de Bold Vase.",
 			"seoTitle": "3D-geprinte vaas kopen, in jouw kleur",
-			"seoDescription": "Een 3D-geprinte vaas kopen van eigen ontwerp: Kami Vase, Wavase en Bold Vase. In jouw kleur geprint in Limburg, elk €34,95.",
+			"seoDescription": "Een 3D-geprinte vaas kopen van eigen ontwerp: Kami Vase en Bold Vase. In jouw kleur geprint in Limburg, elk €34,95.",
 			"compare": false,
 			"sections": [
 				{
 					"heading": "Welke vaas past bij jou?",
 					"text": [
-						"De drie vazen verschillen in vorm en in wat je ermee kunt doen."
+						"De twee vazen verschillen in vorm en in wat je ermee kunt doen."
 					],
 					"list": [
 						"**Kami Vase** – gevouwen vlakken, alsof de vaas uit papier is gevouwen. Je kiest één kleur of drie kleurvlakken.",
-						"**Wavase** – organische golven die het licht vangen. Waterdicht, dus geschikt voor verse bloemen.",
-						"**Bold Vase** – stoere, brede vorm met ribbels. Ook waterdicht."
+						"**Bold Vase** – stoere, brede vorm met ribbels. Waterdicht, dus geschikt voor verse bloemen."
 					]
 				},
 				{
 					"heading": "Verse bloemen of droogbloemen?",
 					"text": [
-						"Bij de Wavase en de Bold Vase staat \"waterdicht\" in de specificaties: daar kun je water en verse bloemen in doen. Bij de Kami Vase staat dat niet vermeld; gebruik daar een glas of reageerbuis in als je verse bloemen wilt, of zet er droogbloemen in."
+						"Bij de Bold Vase staat \"waterdicht\" in de specificaties: daar kun je water en verse bloemen in doen. Bij de Kami Vase staat dat niet vermeld; gebruik daar een glas of reageerbuis in als je verse bloemen wilt, of zet er droogbloemen in."
 					]
 				},
 				{
@@ -385,7 +385,7 @@
 				},
 				{
 					"q": "Is een 3D-geprinte vaas waterdicht?",
-					"a": "Dat verschilt per vaas en staat bij de specificaties. De Wavase en de Bold Vase zijn waterdicht, dus daar kunnen water en verse bloemen in. Bij de Kami Vase zet je er een glas of reageerbuis in."
+					"a": "Dat verschilt per vaas en staat bij de specificaties. De Bold Vase is waterdicht, dus daar kunnen water en verse bloemen in. Bij de Kami Vase zet je er een glas of reageerbuis in."
 				},
 				{
 					"q": "Hoe lang duurt het voordat ik mijn vaas heb?",

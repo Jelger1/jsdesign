@@ -295,7 +295,7 @@ function seizoenPages(ctx, producten, categorieen) {
 			name: 'seizoen',
 			noindex: true,
 			title: o.naam + ' | ' + site.name,
-			description: o.naam + ': alleen rond ' + o.seizoen + ' te koop bij ' + site.name + '. Bekijk in de webshop wat er nu wel is.',
+			description: o.naam + ': ' + (o.even ? 'op dit moment niet' : 'alleen rond ' + o.seizoen) + ' te koop bij ' + site.name + '. Bekijk in de webshop wat er nu wel is.',
 			ogImage: ctx.images[o.beeld].og,
 			main: '<div class="container text-page not-found">\n'
 				+ '\t<p class="kicker">Nu niet te koop</p>\n'
@@ -309,8 +309,8 @@ function seizoenPages(ctx, producten, categorieen) {
 	return producten.map(function (p) {
 		const lijkt = (p.related || []).map(function (id) { return ctx.byId[id]; }).filter(Boolean)[0];
 		return pagina({
-			path: h.productUrl(p), root: '../', naam: p.name, seizoen: p.seizoen.naam, beeld: p.images[0].file,
-			tekst: 'Dit ontwerp is er alleen rond ' + p.seizoen.naam + '. Je kunt het nu niet bestellen.',
+			path: h.productUrl(p), root: '../', naam: p.name, seizoen: p.seizoen.naam, even: Boolean(p.seizoen.tekst), beeld: p.images[0].file,
+			tekst: p.seizoen.tekst || 'Dit ontwerp is er alleen rond ' + p.seizoen.naam + '. Je kunt het nu niet bestellen.',
 			ook: lijkt && { url: h.productUrl(lijkt), label: 'Bekijk ' + lijkt.name }
 		});
 	}).concat(categorieen.map(function (cat) {
