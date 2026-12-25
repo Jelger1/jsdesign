@@ -11,7 +11,7 @@ const shopPage = require('./src/templates/shop');
 const productPage = require('./src/templates/product');
 const { checkoutPage, thanksPage } = require('./src/templates/checkout');
 const { categoryPage, productsFor } = require('./src/templates/category');
-const { privacyPage, termsPage, notFoundPage, printServicePage, newsletterPage, repliedPage, contactPage, archivePages, herroepPage, winactiePage, websitecheckPage } = require('./src/templates/pages');
+const { privacyPage, termsPage, notFoundPage, printServicePage, newsletterPage, repliedPage, contactPage, archivePages, herroepPage, garantiePage, winactiePage, websitecheckPage, seizoenPages } = require('./src/templates/pages');
 const { pillarPage } = require('./src/templates/pillar');
 const { reviewPage, zakelijkPage } = require('./src/templates/winkel-extra');
 const { prototypePage, gebouwPage } = require('./src/templates/maatwerk');
@@ -141,6 +141,12 @@ function validate(products, reviews, site) {
 			if (!(p.intro.price > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(p.intro.until || '')) errors.push(where + ': "intro" heeft een price en een until nodig (datum als "2026-12-31")');
 			else if ((p.variants || []).length !== 1) errors.push(where + ': een introductieprijs kan alleen bij precies één variant (anders is onduidelijk welke prijs verlaagd wordt)');
 			else if (p.intro.price >= p.variants[0].price) errors.push(where + ': de introductieprijs moet lager zijn dan de gewone prijs in "variants"');
+		}
+		if (p.wish && p.wish.variant && !(p.variants || []).some(function (v) { return v.id === p.wish.variant; })) errors.push(where + ': "wish" hoort bij variant "' + p.wish.variant + '", maar die bestaat niet');
+		if (p.seizoen) {
+			const datum = /^\d{4}-\d{2}-\d{2}$/;
+			if (!p.seizoen.naam || !datum.test(p.seizoen.tot || '') || (p.seizoen.van && !datum.test(p.seizoen.van))) errors.push(where + ': het seizoen heeft in shop.json > seizoenen een naam en een tot nodig, en eventueel een van (datums als "2026-12-26")');
+			else if (p.seizoen.van && p.seizoen.van > p.seizoen.tot) errors.push(where + ': het seizoen begint na de laatste dag (shop.json > seizoenen)');
 		}
 		if (p.video) {
 			if (!p.video.file || !fs.existsSync(path.join(ROOT, 'assets/video', p.video.file))) errors.push(where + ': video "' + (p.video.file || '') + '" staat niet in assets/video/ (maak hem met "npm run video")');
@@ -472,6 +478,32 @@ function validateBewijs(skills, pillars, projects, products, report) {
 // 5 december, die heeft 7 dagen om te reageren. Daarna bouwt de nachtelijke build de pagina niet meer (keuze 27-11-2026: weg).
 const WINACTIE_TOT = '2026-12-12';
 
+// Seizoensproducten ("seizoen" in products.json noemt een naam uit shop.json > seizoenen, daar staan de datums): alleen
+// van en tot en met die dagen op de site; "van" mag weg. Daarbuiten staan ze nergens meer (webshop, menu, zoekwoorden,
+// feed, sitemap, Jelly-bot) en geeft hun oude adres een korte melding (seizoenPages). De nachtelijke build regelt het
+// wisselen, dus volgend jaar hoeven alleen de datums anders. Eerste keer: de kerstspullen van 2026 (eigenaar, 25-12-2026).
+function inSeizoen(product, today) {
+	const s = product.seizoen;
+	return !s || ((!s.van || s.van <= today) && s.tot >= today); // ISO-datums zijn als tekst te vergelijken
+}
+
+// Welke producten er nu zijn, en wat er buiten het seizoen valt. Een categoriepagina zonder producten gaat mee weg, en
+// geen enkel product verwijst nog naar iets dat er niet is.
+function volgSeizoen(alle, site, today) {
+	const products = alle.filter(function (p) { return inSeizoen(p, today); });
+	const ids = products.map(function (p) { return p.id; });
+	products.forEach(function (p) {
+		if (p.related) p.related = p.related.filter(function (id) { return ids.indexOf(id) !== -1; });
+	});
+	const categorieen = site.categoryPages || [];
+	site.categoryPages = categorieen.filter(function (cat) { return productsFor(cat, products).length; });
+	return {
+		products: products,
+		weg: alle.filter(function (p) { return ids.indexOf(p.id) === -1; }),
+		wegCategorieen: categorieen.filter(function (cat) { return site.categoryPages.indexOf(cat) === -1; })
+	};
+}
+
 function applyIntro(products, today) {
 	products.forEach(function (product) {
 		if (!product.intro) return;
@@ -521,8 +553,19 @@ function catalogData(products, images) {
 	return catalog;
 }
 
+// De catalogus voor de browser: ook wat alleen de winkelwagen nodig heeft (src/js/regels.js)
 function buildCatalog(products, images) {
-	return 'export default ' + JSON.stringify(catalogData(products, images), null, '\t') + ';\n';
+	const catalog = catalogData(products, images);
+	products.forEach(function (p) {
+		// Per vaste kleur de foto van die kleur; de winkelwagen herkent de kleur aan de tekst die met de regel meegaat
+		if (p.kleuren && p.kleuren.length) {
+			catalog[p.id].kleurFotos = {};
+			p.kleuren.forEach(function (k) { catalog[p.id].kleurFotos[k.tekst] = h.imgPath(images, k.aan.file, 400, '', true); });
+		}
+		// Een eigen tekst die bij één uitvoering hoort, met zijn eigen prijs
+		if (p.wish && p.wish.variant) catalog[p.id].tekstBij = p.wish.variant;
+	});
+	return 'export default ' + JSON.stringify(catalog, null, '\t') + ';\n';
 }
 
 // Voor de Supabase-functie "formulier" (supabase/functions/formulier): bedrijfsgegevens, de actuele prijzen en de
@@ -648,10 +691,6 @@ async function buildBrandImages() {
 // Productfeed voor Google Merchant Center (dist/feed.xml): één regel per bestelbare variant.
 function buildFeed(products, images, site, shop) {
 	function x(value) { return h.esc(value).replace(/'/g, '&apos;'); }
-	const tarieven = (site.shipping && site.shipping.tarieven) || {};
-	function verzendLabel(p) {
-		return Object.keys(tarieven).find(function (k) { return (tarieven[k].types || []).indexOf(p.type) > -1; }) || 'pakket';
-	}
 	const items = [];
 	products.filter(function (p) { return p.sale === 'cart'; }).forEach(function (p) {
 		p.variants.forEach(function (v) {
@@ -672,7 +711,7 @@ function buildFeed(products, images, site, shop) {
 				+ '\t\t\t<g:product_type>' + x(site.types[p.type].label) + '</g:product_type>\n'
 				+ (p.material ? '\t\t\t<g:material>' + x(p.material) + '</g:material>\n' : '')
 				// Verzendlabel voor de verzendregels in Merchant Center (shop.json > shipping.tarieven): brievenbus of pakket
-				+ '\t\t\t<g:shipping_label>' + x(verzendLabel(p)) + '</g:shipping_label>\n'
+				+ '\t\t\t<g:shipping_label>' + x(h.verzendTarief(site, p)) + '</g:shipping_label>\n'
 				+ '\t\t</item>');
 		});
 	});
@@ -707,11 +746,11 @@ async function build() {
 	}
 	const pillars = readJson('data/pillars.json');
 	const projects = readJson('data/projects.json');
-	const products = readJson('data/products.json');
+	const alleProducten = h.zetSeizoenen(readJson('data/products.json'), shop); // ook wat nu buiten het seizoen valt; "products" (verderop) is wat er te koop is
 	// Productprijzen in de teksten van shop.json (sinds 9-12-2026, de kerstornamenten): {prijs:<id>} wordt de prijs van
 	// de eerste variant, zodat een categoriepagina of vraag nooit een oude prijs noemt
 	const productPrijzen = {};
-	products.forEach(function (p) { if ((p.variants || []).length) productPrijzen['prijs:' + p.id] = h.euro(p.variants[0].price); });
+	alleProducten.forEach(function (p) { if ((p.variants || []).length) productPrijzen['prijs:' + p.id] = h.euro(p.variants[0].price); });
 	vulMinimum(site, productPrijzen);
 	const onbekendePrijs = JSON.stringify(site).match(/\{prijs:[^}]*\}/);
 	if (onbekendePrijs) throw new Error('shop.json: ' + onbekendePrijs[0] + ' verwijst naar een product dat niet bestaat');
@@ -719,48 +758,49 @@ async function build() {
 	const skills = readJson('data/skills.json');
 	// Handleidingen bij producten (src/templates/handleiding.js, de pdf's via tools/handleiding-pdf.mjs)
 	const handleidingen = fs.existsSync(path.join(ROOT, 'data/handleidingen.json')) ? readJson('data/handleidingen.json') : {};
-	products.forEach(function (p) {
+	alleProducten.forEach(function (p) {
 		if (p.handleiding && !handleidingen[p.handleiding]) throw new Error('products.json > "' + p.id + '": handleiding "' + p.handleiding + '" staat niet in data/handleidingen.json');
 		if (p.handleiding && !fs.existsSync(path.join(ROOT, 'assets/handleidingen', handleidingen[p.handleiding].pdf))) throw new Error('Handleiding-pdf ontbreekt: assets/handleidingen/' + handleidingen[p.handleiding].pdf + ' (draai node tools/handleiding-pdf.mjs)');
 	});
 
 	const today = new Date().toISOString().slice(0, 10);
-	const report = validate(products, reviews, site); // eerst controleren, daarna pas prijzen aanpassen
+	const report = validate(alleProducten, reviews, site); // eerst controleren, daarna pas prijzen aanpassen
 	validatePillars(pillars, site, report);
 	validateProjects(projects, pillars, site, report);
 	validatePagina(pillars, projects, site, skills, report);
-	validateBewijs(skills, pillars, projects, products, report);
+	validateBewijs(skills, pillars, projects, alleProducten, report);
 	const klanten = laadKlanten(report);
 	if (report.errors.length) {
 		console.error('\nBuild gestopt, los eerst deze fouten op:\n - ' + report.errors.join('\n - ') + '\n');
 		process.exit(1);
 	}
-	applyIntro(products, today);
+	applyIntro(alleProducten, today);
 	if (site.markt) site.markt.actief = site.markt.tot >= today; // na "tot" staat de marktmelding nergens meer
 
 	// 1. Afbeeldingen (incrementeel)
 	// Elke foto die een pagina als deelbeeld gebruikt, krijgt een OG-versie (1200x630). Eerder kreeg de foto bovenaan
 	// de 3D-printservice er geen, waardoor die pagina og:image ".../og/undefined" had. Een casepagina deelt haar cover.
 	const cases = projects.filter(function (p) { return p.tier === 'A'; });
-	const ogFor = products.map(function (p) { return p.images[0].file; })
+	// Ook van seizoensproducten die nu niet te koop zijn: verstuurde mails en gedeelde links houden zo hun foto
+	const ogFor = alleProducten.map(function (p) { return p.images[0].file; })
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
 		.concat(cases.map(caseCover))
 		.concat(pillars.map(function (p) { return p.pagina && p.pagina.ogImage; }).filter(Boolean))
 		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)); // deelbeeld van een categoriepagina
 	// Elke productfoto krijgt een uitsnede met het product in het midden (zie "subject" in products.json)
 	const crops = {};
-	products.forEach(function (p) {
+	alleProducten.forEach(function (p) {
 		p.images.concat(kleurBeelden(p)).forEach(function (image) {
 			crops[image.file] = { subject: image.subject || null, background: image.background || null, fill: image.fill || null };
 		});
 	});
 	// Alleen foto's die de site echt toont worden verwerkt en meegestuurd
-	const used = products.flatMap(function (p) { return p.images.concat(kleurBeelden(p)).map(function (image) { return image.file; }); })
-		.concat(products.filter(function (p) { return p.opbouw; }).map(function (p) { return p.opbouw.beeld.file; }))
-		.concat(products.flatMap(function (p) { return (p.kaart || []).map(function (b) { return b.file; }); }))
+	const used = alleProducten.flatMap(function (p) { return p.images.concat(kleurBeelden(p)).map(function (image) { return image.file; }); })
+		.concat(alleProducten.filter(function (p) { return p.opbouw; }).map(function (p) { return p.opbouw.beeld.file; }))
+		.concat(alleProducten.flatMap(function (p) { return (p.kaart || []).map(function (b) { return b.file; }); }))
 		.concat(shop.lampfamilie ? [shop.lampfamilie.beeld.file] : [])
 		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)) // breed beeld op een categoriepagina
-		.concat(products.filter(function (p) { return p.video; }).map(function (p) { return p.video.poster; })) // voorbeeldbeeld van de video
+		.concat(alleProducten.filter(function (p) { return p.video; }).map(function (p) { return p.video.poster; })) // voorbeeldbeeld van de video
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
 		.concat(projects.filter(function (p) { return p.image; }).map(function (p) { return p.image; }))
 		.concat(projects.flatMap(kaartBeelden)) // de beelden die speciaal voor de tegels en kaarten zijn gemaakt
@@ -775,6 +815,10 @@ async function build() {
 		frame: site.productFrame
 	});
 	const images = imageResult.manifest;
+
+	// Vanaf hier telt alleen wat er vandaag te koop is (shop.json > seizoenen)
+	const seizoen = volgSeizoen(alleProducten, site, today);
+	const products = seizoen.products;
 
 	// 2. Oude gegenereerde bestanden opruimen (de afbeeldingen blijven staan)
 	['css', 'js', 'producten', 'portfolio', 'ai'].forEach(function (dir) {
@@ -852,6 +896,8 @@ async function build() {
 	if (fs.existsSync(path.join(ROOT, 'assets/handtekening'))) {
 		fs.cpSync(path.join(ROOT, 'assets/handtekening'), path.join(DIST, 'assets/handtekening'), { recursive: true });
 	}
+	// De officiële EU-kennisgeving over de wettelijke garantie (garantie.html): ongewijzigd kopiëren, nooit omzetten
+	fs.cpSync(path.join(ROOT, 'assets/garantie'), path.join(DIST, 'assets/garantie'), { recursive: true });
 	// De logo's van klanten voor de logoband op de home (tools/klantlogos.mjs)
 	if (fs.existsSync(path.join(ROOT, 'assets/klanten'))) {
 		fs.cpSync(path.join(ROOT, 'assets/klanten'), path.join(DIST, 'assets/klanten'), { recursive: true });
@@ -872,13 +918,13 @@ async function build() {
 		fs.copyFileSync(path.join(ROOT, 'assets/fonts', f), path.join(DIST, 'assets/fonts', f));
 	});
 
-	await buildMailImages(products, images);
+	await buildMailImages(alleProducten, images);
 
 	// 5. Pagina's
 	const byId = {};
 	products.forEach(function (p) { byId[p.id] = p; });
 	const ctx = {
-		site: site, brand: brand, shop: shop, pillars: pillars, projects: projects, products: products, reviews: reviews, images: images, byId: byId,
+		site: site, brand: brand, shop: shop, pillars: pillars, projects: projects, products: products, alleProducten: alleProducten, reviews: reviews, images: images, byId: byId,
 		skills: skills,
 		klanten: klanten, // de logoband op de home
 		// Onderzoek websites Parkstad (alleen totalen; ruwe data privé in search-work/onderzoek-parkstad)
@@ -908,9 +954,10 @@ async function build() {
 		.concat([contactPage(ctx, read('src/pages/contact.html'))])
 		.concat([shopPage(ctx)])
 		.concat((site.categoryPages || []).map(function (cat) { return categoryPage(cat, ctx); }))
-		.concat([checkoutPage(ctx), thanksPage(ctx), printServicePage(ctx, read('src/pages/3d-printservice.html')), privacyPage(ctx, read('src/pages/privacy.html')), termsPage(ctx, read('src/pages/voorwaarden.html')), herroepPage(ctx, read('src/pages/herroepen.html')), ...(today <= WINACTIE_TOT ? [winactiePage(ctx, read('src/pages/winactie.html'))] : []), websitecheckPage(ctx, read('src/pages/websitecheck.html')), reviewPage(ctx), zakelijkPage(ctx), prototypePage(ctx), gebouwPage(ctx), websitePrijsPage(ctx), parkstadPage(ctx), ...[onderzoekPage(ctx)].filter(Boolean), ...handleidingPages(ctx), notFoundPage(ctx), newsletterPage(ctx), repliedPage(ctx)])
+		.concat([checkoutPage(ctx), thanksPage(ctx), printServicePage(ctx, read('src/pages/3d-printservice.html')), privacyPage(ctx, read('src/pages/privacy.html')), termsPage(ctx, read('src/pages/voorwaarden.html')), herroepPage(ctx, read('src/pages/herroepen.html')), garantiePage(ctx, read('src/pages/garantie.html')), ...(today <= WINACTIE_TOT ? [winactiePage(ctx, read('src/pages/winactie.html'))] : []), websitecheckPage(ctx, read('src/pages/websitecheck.html')), reviewPage(ctx), zakelijkPage(ctx), prototypePage(ctx), gebouwPage(ctx), websitePrijsPage(ctx), parkstadPage(ctx), ...[onderzoekPage(ctx)].filter(Boolean), ...handleidingPages(ctx), notFoundPage(ctx), newsletterPage(ctx), repliedPage(ctx)])
 		.concat(archivePages(ctx, read))
-		.concat(products.map(function (p) { return productPage(p, ctx); }));
+		.concat(products.map(function (p) { return productPage(p, ctx); }))
+		.concat(seizoenPages(ctx, seizoen.weg, seizoen.wegCategorieen));
 	// De leesbare sitemap: alle pagina's die in Google horen
 	pages.push(sitemap.sitemapPage(ctx, pages.filter(function (p) { return !p.noindex; })));
 	const seen = new Set();
@@ -963,6 +1010,9 @@ async function build() {
 		if (!p.intro.active) console.log('\nDe introductieprijs van de ' + p.name + ' is voorbij (' + p.intro.until + '): de site rekent nu ' + h.euro(p.variants[0].price) + '.');
 		else if (days <= 14) console.log('\nLet op: de introductieprijs van de ' + p.name + ' loopt nog ' + days + ' dag(en), tot ' + p.intro.until + '. Daarna wordt het vanzelf ' + h.euro(p.variants[0].regularPrice) + '.');
 	});
+	// Seizoensproducten: wat er nu niet op staat, en wat er nog wel op staat en tot wanneer
+	if (seizoen.weg.length) console.log('\nBuiten het seizoen, dus niet op de site: ' + seizoen.weg.map(function (p) { return p.name; }).join(', ') + '.');
+	products.filter(function (p) { return p.seizoen; }).forEach(function (p) { console.log('\nNog tot en met ' + p.seizoen.tot + ' op de site: ' + p.name + '.'); });
 	if (site.markt && !site.markt.actief) console.log('\nDe marktmelding (shop.json > markt, tot ' + site.markt.tot + ') is voorbij en staat niet meer op de site: haal hem gerust weg uit shop.json.');
 	const address = site.address || {};
 	if (!address.street && !address.onRequest) {

@@ -76,11 +76,16 @@ function reden(item, product) {
 	return item.label || product.badge || '';
 }
 
+// De eerste drie uit de lijst die er nu zijn. Valt er een uit het seizoen, dan schuift de volgende vanzelf op.
+function etalageItems(winkel, ctx) {
+	return (winkel.etalage || []).filter(function (item) { return ctx.byId[item.id]; }).slice(0, 3);
+}
+
 // De etalage: een donkere tegel met het isometrische raster (zoals "Je bent hier" op de pijlerpagina's), met drie
 // producten. De eerste is groot. Onderaan een gestippeld vak: gestippeld betekent in de huisstijl "nog niet", hier
 // "jouw idee". De foto is die van de productpagina, zodat hij bij een klik doorgroeit (transition.js).
 function etalageStukken(winkel, ctx) {
-	const items = (winkel.etalage || []).filter(function (item) { return ctx.byId[item.id]; });
+	const items = etalageItems(winkel, ctx);
 	if (!items.length) return '';
 	const stukken = items.map(function (item, i) {
 		const p = ctx.byId[item.id];
@@ -98,7 +103,7 @@ function etalageStukken(winkel, ctx) {
 	}).join('\n');
 	return '\t\t<div class="winkel-etalage">\n'
 		+ '\t\t\t<ul class="etalage-lijst" aria-label="Uitgelicht">\n' + stukken + '\n\t\t\t</ul>\n'
-		+ '\t\t\t<a class="etalage-maatwerk" href="3d-printservice.html"><span>Eigen idee of 3D-bestand?</span> <strong>Ik print het voor je <span aria-hidden="true">→</span></strong></a>\n'
+		+ '\t\t\t<a class="etalage-maatwerk" href="3d-printservice.html"><span>Eigen 3D-bestand?</span> <strong>Ik print het voor je <span aria-hidden="true">→</span></strong></a>\n'
 		+ '\t\t</div>\n';
 }
 
@@ -178,6 +183,7 @@ function shopPage(ctx) {
 
 	const crumbs = [{ label: 'Home', path: '', url: './' }, { label: 'Webshop', path: 'webshop.html' }];
 	const etalage = etalageStukken(winkel, ctx);
+	const groot = etalageItems(winkel, ctx)[0];
 	const hero = '<div class="pijler winkel" data-pillar="tastbaar">\n'
 		+ '<section class="pijler-hero winkel-hero" data-surface="tastbaar" aria-labelledby="winkel-titel">\n'
 		+ '\t<div class="container winkel-hero-in">\n'
@@ -247,8 +253,8 @@ function shopPage(ctx) {
 		// Een productfoto, net als op de categoriepagina's; de rest van de site deelt het beeld van de studio
 		ogImage: ctx.images[products[0].images[0].file].og,
 		// Het grote beeld van de etalage is het eerste wat je ziet: alvast ophalen
-		preload: (winkel.etalage || []).length && ctx.byId[winkel.etalage[0].id]
-			? { srcset: h.cropSrcset(ctx.images, winkel.etalage[0].foto || ctx.byId[winkel.etalage[0].id].images[0].file, ''), sizes: '(max-width: 899px) 52vw, 330px' }
+		preload: groot
+			? { srcset: h.cropSrcset(ctx.images, groot.foto || ctx.byId[groot.id].images[0].file, ''), sizes: '(max-width: 899px) 52vw, 330px' }
 			: null,
 		jsonLd: [
 			c.breadcrumbsLd(crumbs, site),

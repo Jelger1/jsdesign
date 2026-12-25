@@ -120,6 +120,7 @@ em, i{font-style:italic}
 .checkout-form button[type="submit"]{margin-top:0.5rem;font-size:1rem;padding:0.85rem 1.5rem}
 .checkout-form button[type="submit"]:disabled{opacity:0.6;cursor:not-allowed;transform:none !important}
 .checkout-disclaimer{font-size:0.8rem;color:var(--fg-muted);text-align:center;margin:0.75rem 0 0.25rem 0;line-height:1.4}
+.checkout-garantie a{display:inline-block;padding:0.25rem 0;color:inherit;text-underline-offset:3px}
 .cart-shipping-note{font-size:0.8rem;color:var(--fg-muted);text-align:center;margin:0 0 0.75rem 0}
 /* Checkout success screen */
 /* Gelukt (bedankt, bevestigen): het blokje uit het teken, massief in aqua, zoals overal "hier" massief is */

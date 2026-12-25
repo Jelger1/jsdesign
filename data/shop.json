@@ -100,9 +100,16 @@
 	],
 	"delivery": {
 		"leadTime": "Binnen ongeveer 1 week klaar",
-		"leadTimeLong": "Elk product wordt speciaal voor jou geprint. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade.",
-		"shipping": "Ik verzend bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers en kerstornamenten, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
-		"pickup": "Zelf ophalen in Kerkrade kan ook, dan betaal je geen verzendkosten."
+		"leadTimeLong": "Ik print elk product pas als je het bestelt. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade.",
+		"shipping": "Ik verzend binnen Nederland, bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
+		"pickup": "Zelf ophalen in Kerkrade kan ook, dan betaal je geen verzendkosten.",
+		"payment": "Haal je het op, dan betaal je contant bij het ophalen. Laat je het verzenden, dan krijg je na jouw akkoord een betaalverzoek.",
+		"paymentCustom": "betaal je vooraf met een betaalverzoek, ook als je het ophaalt."
+	},
+	"seizoenen": {
+		"_uitleg": "Producten die er maar een deel van het jaar zijn. In products.json noemt \"seizoen\" een van deze namen; hier staan de datums, van en tot en met (van mag weg). De nachtelijke build zet ze op de site en haalt ze eraf. Volgend jaar weer: pas hier de datums aan. Let op: bij de Kerst-eend staat de laatste dag ook in woorden, in products.json en in het label van de etalage.",
+		"kerstornamenten": { "naam": "kerst", "van": "2026-12-09", "tot": "2026-12-25" },
+		"kerst-eend": { "naam": "kerst", "van": "2026-11-12", "tot": "2026-12-26" }
 	},
 	"deadlines": [
 		{ "occasion": "Sinterklaas", "showFrom": "2026-11-06", "orderBefore": "2026-11-22" },
@@ -133,11 +140,13 @@
 		{ "naam": "Visit Zuid-Limburg", "plaats": "Valkenburg", "producten": ["koempel-eend", "dr-joep"] }
 	],
 	"winkel": {
-		"_uitleg": "De webshop (src/templates/shop.js). etalage: de drie producten in de kaart bovenaan; de eerste is de grote. foto moet een foto van dat product zijn (dan groeit hij bij een klik door naar de productpagina); label is de reden waarom hij er staat (leeg: het badge van het product, of de introductieprijs). ingangen: snelle links onder de kop, elk een filter. uitgelicht: blokken tussen de producten, alleen zonder filters; na = na hoeveel producten.",
+		"_uitleg": "De webshop (src/templates/shop.js). etalage: de producten in de kaart bovenaan. Hij toont de eerste drie die er nu zijn; de eerste is de grote. Is een seizoensproduct er niet (seizoenen), dan schuift de volgende op. foto moet een foto van dat product zijn (dan groeit hij bij een klik door naar de productpagina); label is de reden waarom hij er staat (leeg: het badge van het product, of de introductieprijs). ingangen: snelle links onder de kop, elk een filter. uitgelicht: blokken tussen de producten, alleen zonder filters; na = na hoeveel producten.",
 		"etalage": [
 			{ "id": "kerstornamenten-3-naar-keuze", "foto": "kerstornamenten-3-naar-keuze.jpg", "label": "Nieuw voor kerst" },
 			{ "id": "helio-lamp", "foto": "Helio-Lamp-Knop.jpg", "label": "Eigen ontwerp" },
-			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "Tot 26 december" }
+			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "T/m 26 december" },
+			{ "id": "abdij-rolduc-3d-plattegrond", "foto": "abdij-rolduc-ingelijst-3d-01-staand.jpg", "label": "Nieuw" },
+			{ "id": "kami-vase", "foto": "Kami-Vase-3kleuren2.jpg", "label": "Jouw kleur" }
 		],
 		"ingangen": [
 			{ "label": "Cadeaus tot €10", "filter": { "prijs": "tot-10" } },
@@ -197,19 +206,19 @@
 	"faq": [
 		{
 			"q": "Hoe werkt bestellen?",
-			"a": "Je legt je keuze in de winkelwagen en verstuurt je aanvraag. Daarna neem ik persoonlijk contact met je op om kleur, details en levering af te stemmen. Pas als alles klopt, betaal je en ga ik voor je printen."
+			"a": "Je legt je keuze in de winkelwagen en verstuurt je aanvraag. Daarna neem ik persoonlijk contact met je op om kleur, details en levering af te stemmen. Pas als alles klopt en jij akkoord bent, ga ik voor je printen. Bij je aanvraag betaal je dus nog niets."
 		},
 		{
 			"q": "Hoe betaal ik?",
-			"a": "Haal je het op in Kerkrade, dan betaal je contant bij het ophalen. Laat je het verzenden, dan krijg je van mij een betaalverzoek. Ook een ontwerp op maat betaal je met een betaalverzoek."
+			"a": "Haal je een product in een standaarduitvoering op in Kerkrade, dan betaal je contant bij het ophalen. Laat je het verzenden, dan krijg je na jouw akkoord een betaalverzoek. Wat ik speciaal voor jou maak, met een eigen kleur, naam, tekst, logo of ontwerp, betaal je altijd vooraf met een betaalverzoek, ook als je het ophaalt."
 		},
 		{
 			"q": "Wanneer heb ik mijn bestelling?",
-			"a": "Elk product wordt speciaal voor jou geprint. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade. Bij grotere of bijzondere opdrachten hoor je vooraf hoe lang het duurt."
+			"a": "Ik print elk product pas als je het bestelt. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade. Bij grotere of bijzondere opdrachten hoor je vooraf hoe lang het duurt."
 		},
 		{
 			"q": "Wat kost verzenden?",
-			"a": "Ik verzend vanaf {minimum} aan producten. Past je bestelling door de brievenbus, zoals sleutelhangers, dan kost verzenden {brievenbus}. Gaat het als pakket, zoals een vaas of lamp, dan kost het {pakket}. Je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan bij elk bedrag, en dan betaal je geen verzendkosten."
+			"a": "Ik verzend binnen Nederland, vanaf {minimum} aan producten. Past je bestelling door de brievenbus, zoals sleutelhangers, dan kost verzenden {brievenbus}. Gaat het als pakket, zoals een vaas of lamp, dan kost het {pakket}. Je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan bij elk bedrag, en dan betaal je geen verzendkosten."
 		},
 		{
 			"q": "Waar kan ik mijn bestelling ophalen?",
@@ -217,7 +226,11 @@
 		},
 		{
 			"q": "Kan ik zelf een kleur kiezen?",
-			"a": "Ja. Bij de meeste ontwerpen kies je zelf de kleur of kleurcombinatie. Zet je wens in het opmerkingenveld bij je bestelling, dan stemmen we het samen af."
+			"a": "Ja. Bij de meeste ontwerpen kies je zelf de kleur of kleurcombinatie. Dat doe je op de productpagina. Staat daar geen kleurveld, zet je wens dan in het opmerkingenveld bij je bestelling, dan stemmen we het samen af."
+		},
+		{
+			"q": "Kan ik iets terugsturen?",
+			"a": "Een product in een standaarduitvoering kun je terugsturen, ook in een kleur die je op de productpagina kunt aanklikken. Laat het me binnen 14 dagen na ontvangst weten en stuur het daarna binnen 14 dagen terug; de kosten van het terugsturen zijn voor jou. Kies je eigen kleuren, een eigen tekst of je eigen logo, dan maak ik het alleen voor jou. Dan kan het niet terug. Terugsturen begint bij de link Bestelling herroepen, onderaan elke pagina."
 		},
 		{
 			"q": "Van welk materiaal zijn de producten gemaakt?",
@@ -225,7 +238,7 @@
 		},
 		{
 			"q": "Kun je ook iets op maat maken?",
-			"a": "Ja. De Custom Lightbox met je logo en een sleutelhanger met je eigen plaats- of straatnaam kan iedereen bestellen. Een nieuw ontwerp maak ik voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). Stuur een bericht met je idee."
+			"a": "Ja. De Custom Lightbox met je logo en een sleutelhanger met je eigen plaats- of straatnaam kan iedereen bestellen. Een nieuw ontwerp, zoals een model van een gebouw, maak ik voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). Heb je zelf al een 3D-bestand, dan print ik het ook voor particulieren."
 		},
 		{
 			"q": "Verkoop je ook aan winkels en bedrijven?",
@@ -288,7 +301,7 @@
 						"Tik je kerstornamenten aan en kies Bestellen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
 						"Ik neem persoonlijk contact op over levering en de verzendkosten.",
-						"Na jouw akkoord print ik ze voor je, meestal binnen een week klaar.",
+						"Na jouw akkoord print ik ze voor je, meestal binnen een week klaar. Laat je ze verzenden, dan betaal je eerst met een betaalverzoek.",
 						"Je laat ze bezorgen of haalt ze op in Kerkrade."
 					]
 				}
@@ -348,7 +361,7 @@
 				{
 					"heading": "Zelf je kleur kiezen",
 					"text": [
-						"Elke vaas wordt pas geprint nadat je hebt besteld. Daarom kun je zelf de kleur bepalen: zet je wens bij je bestelling in het opmerkingenveld, dan stem ik het met je af voordat ik begin. Bij de Kami Vase kies je tussen één kleur en drie kleurvlakken."
+						"Elke vaas wordt pas geprint nadat je hebt besteld. Daarom kun je zelf de kleur bepalen: zet je wens in het kleurveld op de productpagina, dan stem ik het met je af voordat ik begin. Bij de Kami Vase kies je tussen één kleur en drie kleurvlakken."
 					]
 				},
 				{
@@ -357,7 +370,7 @@
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
 						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
-						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar.",
+						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
 					"after": [
@@ -427,7 +440,7 @@
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
 						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
-						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar.",
+						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
 					"after": [
@@ -480,7 +493,6 @@
 						"**D'r Joep** – de mijnwerker van de Markt in Kerkrade als eigen ontwerp, opgebouwd uit de hoekige vlakken van steenkool, 15 of 25 cm.",
 						"**D'r Joep Kirchroa-editie** – D'r Joep van 25 cm met een jasje in het rood en wit van Kerkrade. Genummerd, in een beperkte oplage, en elk jasje heeft een ander patroon.",
 						"**Koempel-eend** – een badeend met mijnwerkershelm en lamp, het goedkoopste model in deze categorie.",
-						"**Koempel-eend Kerst-editie** – de Koempel-eend met een rode kerstmuts in plaats van zijn helm. Te koop tot 26 december.",
 						"**Blonde Non** – ontworpen in opdracht van Brouwerij Rolduc en alleen bij de brouwerij te koop.",
 						"**Mijnstreek-set** – de Koempel-eend, D'r Joep van 15 cm en een Vlaai-sleutelhanger samen, voordeliger dan los."
 					]
@@ -497,11 +509,11 @@
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
 						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
-						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar.",
+						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
 					"after": [
-						"Heb je een ander gebouw uit de buurt in gedachten? Stuur een bericht via de contactpagina met je idee, dan kijk ik wat mogelijk is."
+						"Heb je een ander gebouw uit de buurt in gedachten? Een nieuw model ontwerp ik voor bedrijven en verenigingen. Stuur een bericht via de contactpagina met je idee, dan kijk ik wat mogelijk is."
 					]
 				}
 			],
@@ -516,7 +528,7 @@
 				},
 				{
 					"q": "Kan ik een ander gebouw laten maken?",
-					"a": "Stuur een bericht met je idee via de contactpagina, dan kijk ik met je mee wat mogelijk is."
+					"a": "Ja, als je het vraagt voor een bedrijf of vereniging. Stuur een bericht met je idee via de contactpagina, dan kijk ik met je mee wat mogelijk is. Heb je zelf al een 3D-bestand van een gebouw, dan print ik het ook voor particulieren."
 				},
 				{
 					"q": "Waar zijn de modellen van gemaakt?",
@@ -555,7 +567,7 @@
 				{
 					"heading": "Een sleutelhanger met je naam of straatnaam",
 					"text": [
-						"Bij de Straatnaam Sleutelhanger typ je je eigen tekst en zie je het ontwerp meteen in 3D draaien op je scherm. De tekst wordt automatisch passend gemaakt, tot 32 tekens. Omdat zo'n bord speciaal voor jou wordt gemaakt, kun je hem niet retourneren; controleer de spelling dus goed voordat je bestelt."
+						"Bij de Straatnaam Sleutelhanger typ je je eigen tekst en zie je het ontwerp meteen in 3D draaien op je scherm. De tekst wordt automatisch passend gemaakt, tot 32 tekens. Omdat zo'n bord speciaal voor jou wordt gemaakt, kun je het niet terugsturen; controleer de spelling dus goed voordat je bestelt."
 					]
 				},
 				{
@@ -570,7 +582,7 @@
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
 						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
-						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar.",
+						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					]
 				}
@@ -582,7 +594,7 @@
 				},
 				{
 					"q": "Kan ik een gepersonaliseerde sleutelhanger retourneren?",
-					"a": "Nee. Een sleutelhanger met je eigen tekst wordt speciaal voor jou gemaakt en valt daarom buiten het herroepingsrecht. De andere sleutelhangers kun je wel binnen 14 dagen retourneren."
+					"a": "Nee. Een sleutelhanger met je eigen tekst of (plaats)naam maak ik alleen voor jou. Die kun je daarom niet terugsturen. De andere sleutelhangers wel: laat het me binnen 14 dagen na ontvangst weten."
 				},
 				{
 					"q": "Wat kost het verzenden van een sleutelhanger?",
@@ -610,7 +622,7 @@
 				{
 					"heading": "Een cadeau per prijsklasse",
 					"list": [
-						"**Tot €10** – de sleutelhangers (vlaai, poefel, Kirchroa of je eigen straatnaam), de Koempel-eend en zijn kersteditie met kerstmuts.",
+						"**Tot €10** – de sleutelhangers (vlaai, poefel, Kirchroa of je eigen straatnaam) en de Koempel-eend.",
 						"**€10 tot €25** – D'r Joep, de Blonde Non, de Mijnstreek-set en de kleinste maat van de modellen van Schacht Nulland, Oranje-Nassau I en het Raadhuis Kerkrade.",
 						"**Vanaf €25** – de grootste maat van die modellen, D'r Joep Kirchroa-editie in rood-wit, de 3D-plattegrond van Abdij Rolduc in een lijst en de Mijnwerkerslamp met wifi-lamp."
 					]
@@ -637,7 +649,7 @@
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
 						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
-						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar.",
+						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
 					"after": [
@@ -660,7 +672,7 @@
 				},
 				{
 					"q": "Kan ik het laten verzenden?",
-					"a": "Ja, bij een bestelling vanaf {minimum}. Een brievenbuspakje kost {brievenbus}, een pakket {pakket}; je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan ook."
+					"a": "Ja, binnen Nederland, bij een bestelling vanaf {minimum}. Een brievenbuspakje kost {brievenbus}, een pakket {pakket}; je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan ook."
 				},
 				{
 					"q": "Kan ik zelf een kleur of tekst kiezen?",

@@ -104,6 +104,12 @@ function initKleuren() {
 		naarEerste();
 	});
 	toon();
+	// Na de terugknop zet de browser je keuze pas na dit script terug: foto en tekstveld dan opnieuw gelijk zetten
+	window.addEventListener('pageshow', function () {
+		const keuze = gekozen();
+		if (wens && keuze) wens.hidden = keuze.value !== 'eigen';
+		toon();
+	});
 }
 
 function initBuyForm() {
@@ -118,32 +124,68 @@ function initBuyForm() {
 		return field.value;
 	}
 
+	// Een eigen tekst die bij één uitvoering hoort (Rolduc-lijst "Met eigen tekst"): het veld staat er alleen als die
+	// uitvoering gekozen is, en dan moet er iets in staan voordat hij de winkelwagen in kan
+	const tekstVak = form.querySelector('[data-tekst-bij]');
+	const tekstFout = tekstVak && tekstVak.querySelector('[data-tekst-fout]');
+	function tekstNodig() {
+		return Boolean(tekstVak) && selectedVariant() === tekstVak.dataset.tekstBij;
+	}
+	function toonTekstFout(fout) {
+		tekstFout.textContent = fout ? tekstFout.dataset.leeg : '';
+		tekstFout.hidden = !fout;
+		form.elements.wish.setAttribute('aria-invalid', String(fout));
+		form.elements.wish.setAttribute('aria-describedby', fout ? 'pdp-wish-fout pdp-wish-hint' : 'pdp-wish-hint');
+	}
+	function syncTekst() {
+		if (!tekstVak) return;
+		tekstVak.hidden = !tekstNodig();
+		toonTekstFout(false);
+	}
+	function tekstOntbreekt() {
+		if (!tekstNodig() || form.elements.wish.value.trim()) return false;
+		tekstVak.hidden = false;
+		toonTekstFout(true);
+		form.elements.wish.focus();
+		return true;
+	}
+	if (tekstVak) form.elements.wish.addEventListener('input', function () { if (!tekstFout.hidden) toonTekstFout(false); });
+
 	// Wens van de klant (bv. een kleurwens); gaat als tekst mee met de winkelwagenregel.
 	// Met een kleurkeuze: de tekst van de gekozen combinatie, of "Eigen: ..." met wat de klant zelf typte.
 	function wish() {
+		if (tekstVak && !tekstNodig()) return ''; // de eigen tekst hoort bij een andere uitvoering
 		const kleur = form.querySelector('input[name="kleur"]:checked');
 		if (kleur && kleur.value !== 'eigen') return kleur.dataset.tekst;
-		const eigen = form.elements.wish ? form.elements.wish.value.trim() : '';
+		let eigen = form.elements.wish ? form.elements.wish.value.trim() : '';
+		if (tekstVak) eigen = eigen.toLocaleUpperCase('nl-NL'); // de lijst wordt in hoofdletters geprint, het veld toont dat al
 		if (kleur) return 'Eigen: ' + (eigen || 'kleur nog afstemmen');
 		return eigen;
 	}
 
 	form.addEventListener('change', function (event) {
 		if (event.target.name !== 'variant') return;
+		syncTekst();
 		const label = euro(event.target.dataset.price);
 		priceEl.textContent = label;
 		if (stickyPrice) stickyPrice.textContent = label;
 	});
 
-	// Bij meerdere varianten toont de pagina eerst "Vanaf"; zet de prijs van de voorgeselecteerde variant
-	const checked = form.querySelector('input[name="variant"]:checked');
-	if (checked) {
-		priceEl.textContent = euro(checked.dataset.price);
-		if (stickyPrice) stickyPrice.textContent = euro(checked.dataset.price);
+	// De prijs van de aangevinkte uitvoering; ook na de terugknop, want dan zet de browser je keuze pas later terug
+	function syncKeuze() {
+		const checked = form.querySelector('input[name="variant"]:checked');
+		if (checked) {
+			priceEl.textContent = euro(checked.dataset.price);
+			if (stickyPrice) stickyPrice.textContent = euro(checked.dataset.price);
+		}
+		syncTekst();
 	}
+	syncKeuze();
+	window.addEventListener('pageshow', syncKeuze);
 
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
+		if (tekstOntbreekt()) return;
 		addAndShow(form.dataset.product, selectedVariant(), 'product', wish());
 	});
 
@@ -151,6 +193,7 @@ function initBuyForm() {
 	// binnenkomst, zodat prijs en koopknop op een telefoon altijd zonder scrollen te zien zijn.
 	if (sticky && 'IntersectionObserver' in window) {
 		sticky.querySelector('[data-sticky-add]').addEventListener('click', function () {
+			if (tekstOntbreekt()) return;
 			addAndShow(form.dataset.product, selectedVariant(), 'sticky', wish());
 		});
 		new IntersectionObserver(function (entries) {

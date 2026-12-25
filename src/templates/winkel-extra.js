@@ -7,7 +7,8 @@ const h = require('./helpers');
 
 function reviewPage(ctx) {
 	const site = ctx.site;
-	const producten = ctx.products.filter(function (p) { return p.sale === 'cart'; });
+	// Ook wat nu buiten het seizoen valt: juist na kerst kan een koper vertellen hoe zijn Kerst-eend bevalt
+	const producten = ctx.alleProducten.filter(function (p) { return p.sale === 'cart'; });
 	const opties = '<option value="">Kies een product of opdracht</option>\n'
 		+ producten.map(function (p) { return '\t\t\t\t<option value="' + h.esc(p.id) + '">' + h.esc(p.name) + '</option>'; }).join('\n') + '\n'
 		// Ook ontwerp- en websiteklanten kunnen een review geven (search-check 15-11-2026: alleen producten stonden erin)

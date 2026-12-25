@@ -198,6 +198,9 @@
 .cart-suggest-add:hover{background:var(--brand);color:var(--dark)}
 /* In de etalage staat het label 3D-weergave rechtsboven, want onderaan staan naam en prijs (audit 27-11-2026) */
 .etalage-weergave{left:auto;right:0.5rem;top:0.5rem;bottom:auto}
+/* Op een smalle tegel passen de twee labels niet naast elkaar (3D-weergave lag over "Tot 26 december"): dan staat het eronder (25-12-2026) */
+.etalage-stuk:not(.etalage-stuk--groot) .etalage-label + .etalage-weergave{left:0.5rem;right:auto;top:calc(0.5rem + 22px + 0.35rem)}
+@media (max-width:899px){.etalage-stuk--groot .etalage-label + .etalage-weergave{left:0.7rem;right:auto;top:calc(0.7rem + 24px + 0.35rem)}}
 /* Op de smalste telefoons (320 px) werd "In winkelwagen" in twee kolommen afgekapt: daar één kaart per rij */
 @media (max-width:359px){.grid-products{grid-template-columns:minmax(0, 1fr)}}
 

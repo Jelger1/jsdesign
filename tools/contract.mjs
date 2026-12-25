@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import h from '../src/templates/helpers.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -67,6 +68,20 @@ const AFWIJKINGEN = {
 };
 const gebruikt = new Set();
 
+// Producten met een seizoen (shop.json > seizoenen, zoals de kerstspullen) staan alleen tussen die dagen op de site.
+// De bouwdatum staat in dist/build.txt; zonder dat bestand telt vandaag.
+const PRODUCTEN = h.zetSeizoenen(JSON.parse(readFileSync(join(ROOT, 'data/products.json'), 'utf8')), JSON.parse(readFileSync(join(ROOT, 'data/shop.json'), 'utf8')));
+const BOUWDAG = existsSync(join(DIST, 'build.txt')) ? (readFileSync(join(DIST, 'build.txt'), 'utf8').match(/^gebouwd=(\d{4}-\d{2}-\d{2})/m) || [])[1] : new Date().toISOString().slice(0, 10);
+
+function inSeizoen(p, dag) {
+	return !p.seizoen || ((!p.seizoen.van || p.seizoen.van <= dag) && p.seizoen.tot >= dag);
+}
+
+// Past een onderwerp uit AFWIJKINGEN op (het begin van) een melding?
+function past(onderwerp, tekst) {
+	return new RegExp('^' + onderwerp.split('*').map(escapeRegex).join('\\S*') + '(?=$|[\\s:./])').test(tekst);
+}
+
 function ontbreekt(map, namen) {
 	return namen.filter(function (naam) { return !existsSync(join(DIST, map, naam)); });
 }
@@ -83,9 +98,7 @@ function geenVerschillen(verschillen, uitleg) {
 // Hetzelfde voor verschillen met de oude webshop, behalve wat als bewuste afwijking in AFWIJKINGEN staat
 function geenAfwijkingen(verschillen, uitleg) {
 	const onbedoeld = verschillen.filter(function (verschil) {
-		const bewust = Object.keys(AFWIJKINGEN).filter(function (onderwerp) {
-			return new RegExp('^' + onderwerp.split('*').map(escapeRegex).join('\\S*') + '(?=$|[\\s:./])').test(verschil);
-		});
+		const bewust = Object.keys(AFWIJKINGEN).filter(function (onderwerp) { return past(onderwerp, verschil); });
 		bewust.forEach(function (onderwerp) { gebruikt.add(onderwerp); });
 		return bewust.length === 0;
 	});
@@ -162,11 +175,10 @@ test('winkel.json: dezelfde producten, varianten en verkoopwijze', function () {
 // Prijzen niet uit de build: een introductieprijs hangt af van de bouwdatum. Wel de basisprijzen en de
 // introductieprijzen zoals ze in data/products.json staan.
 test('basisprijzen en introductieprijzen in data/products.json zijn gelijk', function () {
-	const producten = JSON.parse(readFileSync(join(ROOT, 'data/products.json'), 'utf8'));
 	const verschillen = [];
 	Object.keys(REF.prijzen).forEach(function (id) {
 		const oud = REF.prijzen[id];
-		const p = producten.find(function (x) { return x.id === id; });
+		const p = PRODUCTEN.find(function (x) { return x.id === id; });
 		if (!p) {
 			verschillen.push(id + ': ontbreekt in data/products.json');
 			return;
@@ -186,12 +198,17 @@ test('basisprijzen en introductieprijzen in data/products.json zijn gelijk', fun
 // gewone prijs. De bouwdatum staat in dist/build.txt. Een build die over middernacht (UTC) liep, kan op de dag na de
 // einddatum nog de introductieprijs hebben; die dag zijn beide goed.
 test('de prijzen in winkel.json volgen data/products.json op de bouwdatum', { skip: !existsSync(join(DIST, 'build.txt')) && 'geen dist/build.txt' }, function () {
-	const dag = (readFileSync(join(DIST, 'build.txt'), 'utf8').match(/^gebouwd=(\d{4}-\d{2}-\d{2})/m) || [])[1];
+	const dag = BOUWDAG;
 	assert.ok(dag, 'dist/build.txt noemt geen bouwdatum');
 	const gisteren = new Date(Date.parse(dag) - 86400000).toISOString().slice(0, 10);
-	const producten = JSON.parse(readFileSync(join(ROOT, 'data/products.json'), 'utf8'));
 	const verschillen = [];
-	producten.forEach(function (p) {
+	PRODUCTEN.forEach(function (p) {
+		const staatErin = Boolean((winkel.catalogus || {})[p.id]);
+		// Buiten het seizoen hoort een product er niet in te staan (op de dag na de laatste dag zijn beide goed, zie boven)
+		if (!inSeizoen(p, dag)) {
+			if (staatErin && p.seizoen.tot !== gisteren) verschillen.push(p.id + ': staat in winkel.json, maar het seizoen is voorbij of nog niet begonnen (' + (p.seizoen.van || '') + ' t/m ' + p.seizoen.tot + ')');
+			if (!staatErin) return;
+		}
 		const gebouwd = ((winkel.catalogus || {})[p.id] || {}).variants || [];
 		(p.variants || []).forEach(function (v) {
 			const b = gebouwd.find(function (x) { return x.id === v.id; });
@@ -220,12 +237,17 @@ test('feed.xml: dezelfde item-id\'s (g:id)', function () {
 
 // Als laatste: een regel in AFWIJKINGEN die niets meer afvangt (de wijziging is teruggedraaid, of de referentie is bij
 // een her-sync opnieuw gemaakt), kan later een echte fout verbergen. Elke regel heeft dus een reden en is nog nodig.
+// De regels van een seizoensproduct dat er nu niet is, vangen even niets af: die blijven staan voor het volgende seizoen.
 test('AFWIJKINGEN: elke regel heeft een reden en vangt nog iets af', function () {
 	const fout = [];
+	const buitenSeizoen = PRODUCTEN.filter(function (p) { return p.seizoen && !(winkel.catalogus || {})[p.id]; }).map(function (p) { return p.id; });
+	const wacht = function (onderwerp) {
+		return buitenSeizoen.some(function (id) { return ['product ' + id, 'g:id ' + id, id].some(function (tekst) { return past(onderwerp, tekst); }); });
+	};
 	Object.keys(AFWIJKINGEN).forEach(function (onderwerp) {
 		if (!/[^*\s.:/]/.test(onderwerp)) fout.push('\'' + onderwerp + '\' is te ruim: zo telt geen enkel verschil meer');
 		else if (typeof AFWIJKINGEN[onderwerp] !== 'string' || !AFWIJKINGEN[onderwerp].trim()) fout.push('\'' + onderwerp + '\' heeft geen reden');
-		else if (!gebruikt.has(onderwerp)) fout.push('\'' + onderwerp + '\' vangt niets meer af: haal de regel weg');
+		else if (!gebruikt.has(onderwerp) && !wacht(onderwerp)) fout.push('\'' + onderwerp + '\' vangt niets meer af: haal de regel weg');
 	});
 	geenVerschillen(fout, 'AFWIJKINGEN in tools/contract.mjs klopt niet');
 });

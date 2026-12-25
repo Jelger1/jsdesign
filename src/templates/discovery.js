@@ -88,6 +88,31 @@ function llms(ctx, full) {
 	return lines.join('\n') + '\n';
 }
 
+// Verzenden, voor Jelly-bot: de twee tarieven en het minimumbedrag apart, en bij elk product welk tarief erbij hoort en
+// of het bedrag alleen genoeg is. Zo hoeft hij het niet uit losse teksten af te leiden.
+function verzendKennis(site, products) {
+	const s = site.shipping || {};
+	const t = s.tarieven || {};
+	const uit = { minimum: 'Verzenden kan alleen als de producten samen ' + h.euro(s.minimum) + ' of meer kosten (zonder de verzendkosten). Is het minder, dan kan de klant de bestelling zelf ophalen in ' + site.pickupLocation + ' of er iets bij bestellen.' };
+	if (t.brievenbus) uit.brievenbuspakje = h.euro(t.brievenbus.prijs) + ', alleen als er niets anders in de bestelling zit dan ' + t.brievenbus.types.filter(function (k) { return products.some(function (p) { return p.type === k; }); })
+		.map(function (k) { return site.types[k].label.toLowerCase(); }).join(' en ');
+	if (t.pakket) uit.pakket = h.euro(t.pakket.prijs) + ', voor alle andere bestellingen';
+	uit.gratis = 'Verzenden is nooit gratis, ook niet bij een hoog bedrag.';
+	uit.gebied = 'Alleen binnen Nederland. Wie in een ander land woont, zoals Duitsland of België, kan de bestelling ophalen in ' + site.pickupLocation + '.';
+	uit.ophalen = 'Zelf ophalen in ' + site.pickupLocation + ' kan bij elk bedrag en is gratis.';
+	return uit;
+}
+
+function verzendRegel(site, p) {
+	const s = site.shipping || {};
+	const tarief = (s.tarieven || {})[h.verzendTarief(site, p)];
+	if (p.sale !== 'cart' || !tarief) return undefined;
+	const prijzen = p.variants.map(function (v) { return v.price; });
+	const teLaag = Math.min.apply(null, prijzen) < s.minimum;
+	return tarief.label.toLowerCase() + ' ' + h.euro(tarief.prijs)
+		+ (teLaag ? (Math.max.apply(null, prijzen) < s.minimum ? '; één stuk is' : '; de goedkoopste uitvoering is') + ' te weinig om te verzenden (minimum ' + h.euro(s.minimum) + ')' : '');
+}
+
 // De kennisbank voor Jelly-bot: de server (server/server.js) haalt hem elk half uur op. Bewust zonder e-mailadres: dat leest elke robot.
 function kennis(ctx) {
 	const site = ctx.site;
@@ -105,12 +130,27 @@ function kennis(ctx) {
 		webshop: {
 			url: site.url + '/webshop.html',
 			bestellen: 'Een bestelling is een aanvraag: eerst persoonlijk contact, betalen pas na bevestiging.',
+			// Keuze eigenaar, 25-12-2026 (voorwaarden, art. 4)
+			betalen: {
+				standaard: 'Een product in een standaarduitvoering, ook in een kleur die op de productpagina te kiezen is: ophalen in ' + site.pickupLocation + ' is contant betalen bij het ophalen. Laten verzenden is vooraf betalen, met een betaalverzoek dat de klant na zijn akkoord krijgt.',
+				opMaat: 'Koos de klant een eigen kleur, naam, tekst, logo of ontwerp, of laat de klant een eigen 3D-bestand printen: altijd vooraf betalen met een betaalverzoek, ook bij ophalen.'
+			},
 			levertijd: site.delivery && site.delivery.leadTimeLong,
 			ophalen: site.pickupLocation,
-			verzending: site.shipping && site.shipping.note,
+			verzending: verzendKennis(site, ctx.products),
+			// Zoals in de voorwaarden (art. 6 en 7) en op de productpagina
+			terugsturen: {
+				standaard: 'Een product in een standaarduitvoering, ook in een kleur die op de productpagina te kiezen is, kan terug. De klant meldt het binnen 14 dagen na ontvangst en stuurt het daarna binnen 14 dagen terug. De kosten van het terugsturen zijn voor de klant. Dat elk product pas na de bestelling wordt geprint, maakt hiervoor niet uit.',
+				opMaat: 'Koos de klant een eigen kleur, naam, tekst, logo of ontwerp, of liet de klant een eigen 3D-bestand printen, dan is het speciaal voor die klant gemaakt en kan het niet terug. Dat geldt ook voor lampen en vazen in een eigen kleur.',
+				kapot: 'Komt een product kapot aan of klopt er iets niet, dan zoekt Jelger een oplossing: herstel, vervanging of geld terug. Dat geldt ook bij eigen kleuren, een eigen tekst of een eigen logo. De klant meldt het zo snel mogelijk via de contactpagina, het liefst met een foto.',
+				hoe: site.url + '/herroepen.html',
+				garantie: site.url + '/garantie.html'
+			},
+			nieuwOntwerp: 'Een nieuw 3D-model ontwerpt Jelger alleen voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). Dat geldt ook voor een model van een gebouw. Voor particulieren maakt hij geen nieuw ontwerp, dus ook geen model van hun eigen huis. Een particulier kan wel een eigen 3D-bestand laten printen via de 3D-printservice, en de Custom Lightbox en de sleutelhanger met eigen tekst bestellen.',
 			categorieen: (site.categoryPages || []).map(function (cat) { return { naam: cat.label, url: site.url + '/' + cat.slug + '.html' }; }),
 			producten: ctx.products.map(function (p) {
-				return { id: p.id, naam: p.name, prijs: prijs(p), url: site.url + '/' + h.productUrl(p), type: site.types[p.type].label, collectie: site.collections[p.collection].label, verkoop: p.sale };
+				return { id: p.id, naam: p.name, prijs: prijs(p), url: site.url + '/' + h.productUrl(p), type: site.types[p.type].label, collectie: site.collections[p.collection].label, verkoop: p.sale,
+					verzending: verzendRegel(site, p), teKoopTotEnMet: p.seizoen ? p.seizoen.tot : undefined };
 			}),
 			printservice: Object.assign({ url: site.url + '/3d-printservice.html' }, site.printService)
 		},

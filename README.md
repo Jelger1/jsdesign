@@ -24,6 +24,16 @@ Beheer en werkwijze: zie `docs/`. De Supabase-functie deploy je alleen volgens `
 
 **Bewuste afwijking van de oude webshop** (een nieuw product, een andere prijs, een nieuwe sleutel in `winkel.json` zoals `winkel.logo`): `contract` houdt dan elke publicatie tegen, ook de nachtelijke build voor introductieprijzen en deadlines. Zet in dezelfde commit het onderwerp uit de foutmelding met de reden in `AFWIJKINGEN` bovenaan `tools/contract.mjs`; daar staan voorbeelden. Vóór de cutover geldt de content-freeze, dan hoort er niets bij te komen. De referentie zelf pas je niet aan: die maak je alleen opnieuw bij een her-sync met de oude webshop (`tools/contract-referentie.mjs`), en het verschil kijk je dan apart na.
 
+## Seizoensproducten
+
+Een product met `"seizoen": "kerst-eend"` in `data/products.json` staat alleen op de site van en tot en met de dagen die in `data/shop.json` > `seizoenen` bij die naam staan (`van` mag weg). De nachtelijke build regelt het wisselen. Daarbuiten:
+
+- staat het nergens meer: niet in de webshop, het menu, "Past erbij", de feed, de sitemap en de kennisbank van Jelly-bot. Een categoriepagina zonder producten gaat mee weg;
+- geeft het oude adres een korte melding met een link naar de webshop (`seizoenPages` in `src/templates/pages.js`, noindex), zodat links uit posts en mails blijven werken;
+- blijven de foto's staan, want verstuurde mails laden ze van de site.
+
+Volgend jaar weer? Pas de datums aan in `seizoenen`. Bij de Kerst-eend staat de laatste dag ook in woorden: in `data/products.json` (beschrijving en label) en in de etalage. De etalage (`data/shop.json` > `winkel` > `etalage`) toont de eerste drie producten uit de lijst die er dan zijn.
+
 ## Sitemap
 
 De build maakt de sitemap zelf. Een nieuwe pagina, case of product staat er bij de volgende build vanzelf in.

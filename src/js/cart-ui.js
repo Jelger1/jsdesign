@@ -48,13 +48,14 @@ function render() {
 	checkoutBtn.hidden = lines.length === 0;
 	renderSuggestions(lines);
 
+	const mist = cart.mist() ? '<p class="cart-verzend">Wat er niet meer te koop is, is uit je winkelwagen gehaald.</p>' : '';
 	if (!lines.length) {
-		itemsEl.innerHTML = '<div class="cart-empty"><p>Je winkelwagen is nog leeg.</p>'
+		itemsEl.innerHTML = mist + '<div class="cart-empty"><p>Je winkelwagen is nog leeg.</p>'
 			+ '<p><a class="btn outline" href="' + root + 'webshop.html">Bekijk de webshop</a></p></div>';
 		return;
 	}
 
-	itemsEl.innerHTML = '<ul class="cart-list">' + lines.map(function (line) {
+	itemsEl.innerHTML = mist + '<ul class="cart-list">' + lines.map(function (line) {
 		return '<li class="cart-item' + (highlightKeys.has(line.key) ? ' is-new' : '') + '" data-key="' + esc(line.key) + '">'
 			+ '<a href="' + root + esc(line.url) + '" tabindex="-1" aria-hidden="true"><img src="' + root + esc(line.image) + '" alt="" class="cart-item-image" width="64" height="64" loading="lazy"></a>'
 			+ '<div class="cart-item-info">'
@@ -164,6 +165,7 @@ function initTerugkeer() {
 }
 
 export function openCart() {
+	cart.mistGezien();
 	overlay.setAttribute('aria-hidden', 'false');
 	toggle.setAttribute('aria-expanded', 'true');
 	openDialog(sidebar, {

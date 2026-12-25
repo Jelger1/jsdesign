@@ -4,6 +4,7 @@
 import * as cart from './cart.js';
 import { esc, euro, verstuur, track, trackItems } from './util.js';
 import { validateForm, watchForm } from './validate.js';
+import { betaalUitleg } from './regels.js';
 
 export const LAST_ORDER_KEY = 'js3d-last-order';
 const root = document.body.dataset.root || '';
@@ -12,7 +13,8 @@ const root = document.body.dataset.root || '';
 // total: het totaal van de regels; korting: { code, procent, bedrag } van de functie, dan staat het totaal na korting eronder.
 // verzending: { label, bedrag } (afrekenen en bedankt): dan staat er een verzendregel en is het totaal inclusief verzending.
 // voordeel: { bedrag, uitleg } van de setprijs (cart.voordeel(), bundel.js); total is dan al het bedrag ná dat voordeel.
-export function linesHtml(lines, total, korting, verzending, voordeel) {
+// betalen: hoe je deze bestelling betaalt (betaalUitleg, regels.js).
+export function linesHtml(lines, total, korting, verzending, voordeel, betalen) {
 	return '<ul class="checkout-line-list">' + lines.map(function (line) {
 		return '<li class="checkout-line">'
 			+ '<img src="' + root + esc(line.image) + '" alt="" width="56" height="70" loading="lazy">'
@@ -30,7 +32,8 @@ export function linesHtml(lines, total, korting, verzending, voordeel) {
 		+ (verzending && !korting ? '<div class="checkout-item"><span>Producten</span><span>' + euro(total) + '</span></div>' : '')
 		+ (verzending ? '<div class="checkout-item checkout-item-verzending"><span>' + esc(verzending.label) + '</span><span>' + (verzending.bedrag ? euro(verzending.bedrag) : 'gratis') + '</span></div>' : '')
 		+ '<div class="checkout-item checkout-item-total"><strong>Totaal</strong><strong>' + euro(Math.round(((korting ? total - korting.bedrag : total) + (verzending ? verzending.bedrag : 0)) * 100) / 100) + '</strong></div>'
-		+ (verzending && verzending.bedrag ? '<p class="checkout-item-noot">Het definitieve bedrag hoor je van mij voordat je betaalt.</p>' : '');
+		+ (verzending && verzending.bedrag ? '<p class="checkout-item-noot">Het definitieve bedrag hoor je van mij voordat je betaalt.</p>' : '')
+		+ (betalen ? '<p class="checkout-betalen"><strong>Zo betaal je</strong> ' + esc(betalen) + '</p>' : '');
 }
 
 // Verzendkosten volgens shop.json > shipping.tarieven (via data-verzend op het formulier): alleen producten die door de
@@ -100,14 +103,24 @@ export function initCheckout() {
 		});
 	}
 
+	// Staat er iets bij Opmerkingen, dan zegt "Zo betaal je" ook wat er geldt voor een eigen kleur of naam
+	function metOpmerking() { return Boolean(form.elements.notes.value.trim()); }
+	let hadOpmerking = metOpmerking();
+	form.elements.notes.addEventListener('input', function () {
+		if (metOpmerking() !== hadOpmerking) render();
+	});
+
 	let verzendData = null;
 	try { verzendData = JSON.parse(form.dataset.verzend || 'null'); } catch (e) { verzendData = null; }
+	const mist = document.querySelector('[data-mist]'); // "Wat er niet meer te koop is, is uit je winkelwagen gehaald"
 	function render() {
 		if (sending) return; // tijdens het versturen wordt de wagen geleegd; laat de pagina dan met rust
+		hadOpmerking = metOpmerking();
 		const lines = cart.getLines();
 		layout.hidden = lines.length === 0;
+		if (mist && cart.mist()) { mist.hidden = false; cart.mistGezien(); }
 		empty.hidden = lines.length !== 0;
-		summary.innerHTML = linesHtml(lines, cart.total(), korting, verzendKosten(lines, form.elements.delivery.value, verzendData), cart.voordeel());
+		summary.innerHTML = linesHtml(lines, cart.total(), korting, verzendKosten(lines, form.elements.delivery.value, verzendData), cart.voordeel(), betaalUitleg(lines, form.elements.delivery.value, metOpmerking()));
 		toonRegelsLabel();
 	}
 
@@ -163,23 +176,33 @@ export function initCheckout() {
 	}
 	// Onder het minimum kan Verzenden niet: die keuze staat dan uit en Ophalen staat aan, met erbij wat er nog bij moet
 	// (27-11-2026; eerder stond Verzenden aan en kwam de weigering pas na het invullen van het adres).
+	// Komt er genoeg bij, dan gaat de keuze vanzelf terug naar Verzenden, tenzij je zelf voor Ophalen koos.
 	const verzendKeuze = form.querySelector('input[name="delivery"][value="Verzenden"]');
 	const ophaalKeuze = form.querySelector('input[name="delivery"][value="Ophalen"]');
+	let vanzelfOphalen = false;
 	function syncMinimum() {
 		const tekort = MINIMUM ? Math.max(0, Math.round((MINIMUM - cart.total()) * 100) / 100) : 0;
 		verzendKeuze.disabled = tekort > 0;
-		if (tekort > 0 && verzendKeuze.checked) { ophaalKeuze.checked = true; syncAddress(); render(); }
+		if (tekort > 0 && verzendKeuze.checked) { ophaalKeuze.checked = true; vanzelfOphalen = true; syncAddress(); render(); }
+		else if (!tekort && vanzelfOphalen) { verzendKeuze.checked = true; vanzelfOphalen = false; syncAddress(); render(); }
 		verzendMelding.hidden = !tekort;
 		if (tekort) verzendMelding.textContent = 'Verzenden kan bij een bestelling vanaf ' + euro(MINIMUM) + '. Voeg nog ' + euro(tekort) + ' toe, of haal je bestelling op in Kerkrade: dat kan bij elk bedrag.';
 	}
 	cart.subscribe(syncMinimum);
 	form.addEventListener('change', function (event) {
 		if (event.target.name !== 'delivery') return;
+		vanzelfOphalen = false; // nu koos je zelf
 		// Een oude melding over het minimum hoort niet meer bij de nieuwe keuze
 		if (message.classList.contains('checkout-msg-error')) { message.textContent = ''; message.className = 'checkout-msg'; }
 		syncDelivery();
 	});
 	syncDelivery();
+	// Terug via de terugknop of na herladen zet de browser de velden pas na dit script terug: dan alles opnieuw gelijk
+	// zetten. Kom je terug van de bedanktpagina, dan is de aanvraag weg en begint de pagina opnieuw.
+	window.addEventListener('pageshow', function (event) {
+		if (event.persisted && sending) { location.reload(); return; }
+		syncDelivery();
+	});
 
 	if (cart.count() > 0) {
 		track('begin_checkout', { ecommerce: { currency: 'EUR', value: cart.total(), items: trackItems(cart.orderLines()) } });
@@ -235,7 +258,7 @@ export function initCheckout() {
 			}
 		}).then(function (antwoord) {
 			try {
-				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, regels: regels, voordeel: voordeel, total: total, verzending: verzendKosten(lines, values.delivery, verzendData), tracked: false }));
+				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, regels: regels, voordeel: voordeel, total: total, levering: values.delivery, opmerking: Boolean(String(values.notes || '').trim()), verzending: verzendKosten(lines, values.delivery, verzendData), tracked: false }));
 			} catch (e) { /* zonder sessionStorage toont de bedanktpagina alleen de algemene tekst */ }
 			cart.clear();
 			location.href = form.dataset.thanks;
@@ -282,7 +305,9 @@ export function initThanks() {
 		if (form) form.remove();
 	}
 
-	document.getElementById('thanks-lines').innerHTML = linesHtml(order.lines, order.total, korting, order.verzending || null, order.voordeel || null);
+	document.getElementById('thanks-lines').innerHTML = linesHtml(order.lines, order.total, korting, order.verzending || null, order.voordeel || null, order.levering ? betaalUitleg(order.lines, order.levering, order.opmerking) : '');
+	const waarover = document.getElementById('thanks-waarover');
+	if (waarover && order.levering === 'Ophalen') waarover.textContent = waarover.dataset.ophalen;
 	box.hidden = false;
 	// Bestelnummer, en alleen als de ontvangstbevestiging echt is verstuurd ook dat het in je mail staat
 	const number = document.getElementById('thanks-number');

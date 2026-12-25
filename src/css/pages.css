@@ -32,6 +32,7 @@
 /* 404: een pagina voor de hele studio, links uitgelijnd zoals de andere tekstpagina's; de pijlers met hun blokje */
 .not-found{padding-top:clamp(3rem, 8vw, 6rem)}
 .not-found .text-page-intro{max-width:52ch}
+.not-found .cta-row .btn{text-align:center}
 .not-found .chips{margin-top:2.5rem}
 .chip-link--pijler{gap:0.5rem}
 .chip-link--pijler::before{content:'';flex:none;width:16px;height:10px;clip-path:var(--js-blok);background:var(--pillar)}
@@ -119,6 +120,10 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .form-optioneel{font-weight:400;color:var(--fg-muted)}
 /* Eerdere versies: onderaan, klein, met een lijn erboven */
 .text-page-eerder{margin-top:2.5rem !important;padding-top:1rem;border-top:1px solid var(--border);font-size:0.9rem}
+/* De officiële EU-kennisgeving (garantie.html): in zijn geheel en ongewijzigd, dus geen ronde hoeken, kader of filter */
+.garantie-melding{margin:1.25rem 0 0}
+.garantie-melding a{display:block}
+.garantie-melding img{display:block;width:100%;height:auto}
 .text-page ol{margin:0 0 1rem 0;padding-left:1.35rem;list-style:decimal}
 .table-scroll{overflow-x:auto;margin:0 0 1.25rem 0;border:1px solid var(--border);border-radius:var(--radius)}
 /* Met het toetsenbord te scrollen (tabindex en een naam in de template), dus ook een zichtbare focus */

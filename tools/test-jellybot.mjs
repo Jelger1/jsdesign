@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import L from '../server/logica.js';
+import h from '../src/templates/helpers.js';
 
 const SITE = 'https://jelgersdesign.nl';
 const PAD = new URL('../dist/ai/kennis.json', import.meta.url);
@@ -91,6 +92,39 @@ test('prompt: persona, regels, pagina en de kennisbank', function () {
 	const product = KENNIS.webshop.producten[0];
 	assert.ok(L.bouwPrompt(KENNIS, { site: SITE, datum: 'x', pagina: product.url }).includes('de productpagina van ' + product.naam), 'op een productpagina: naam (en prijs) erbij');
 	assert.doesNotMatch(p, /@[a-z0-9-]+\.[a-z]{2,}/i, 'geen e-mailadres in de prompt (de kennisbank heeft er bewust geen)');
+});
+
+test('prompt: de datum van vandaag staat achteraan, en er zijn regels voor verzenden, terugsturen en nieuwe ontwerpen', function () {
+	const p = L.bouwPrompt(KENNIS, { site: SITE, datum: '25 december 2026', vandaag: L.vandaag(new Date('2026-12-25T23:30:00Z')), pagina: SITE + '/contact.html' });
+	assert.match(p, /Vandaag is het zaterdag 26 december 2026\./, 'de Nederlandse dag, niet die in UTC');
+	assert.ok(p.indexOf('Vandaag is het') > p.indexOf(JSON.stringify(KENNIS)), 'na de kennisbank: het begin blijft voor elke vraag gelijk');
+	['- Verzenden:', '- Betalen:', '- Terugsturen:', '- Nieuwe 3D-ontwerpen:', '- Levertijd:'].forEach(function (regel) { assert.ok(p.includes(regel), regel); });
+	assert.doesNotMatch(L.bouwPrompt(KENNIS, { site: SITE, datum: 'x' }), /Vandaag is het/);
+});
+
+// Deze onderwerpen moeten in de kennisbank staan, anders vult de bot ze zelf in
+// De bedragen komen uit shop.json: een nieuw verzendtarief mag een publicatie niet tegenhouden
+test('kennisbank: verzenden, terugsturen en nieuwe ontwerpen staan erin', { skip: !existsSync(PAD) && 'geen dist/' }, function () {
+	const w = KENNIS.webshop;
+	const shipping = JSON.parse(readFileSync(new URL('../data/shop.json', import.meta.url), 'utf8')).shipping;
+	const minimum = h.euro(shipping.minimum), brievenbus = h.euro(shipping.tarieven.brievenbus.prijs), pakket = h.euro(shipping.tarieven.pakket.prijs);
+	assert.ok(w.verzending.minimum.includes(minimum), w.verzending.minimum);
+	assert.ok(w.verzending.brievenbuspakje.startsWith(brievenbus) && w.verzending.brievenbuspakje.includes('sleutelhangers'), w.verzending.brievenbuspakje);
+	assert.ok(w.verzending.pakket.startsWith(pakket), w.verzending.pakket);
+	assert.match(w.verzending.gebied, /Alleen binnen Nederland/);
+	assert.match(w.verzending.gratis, /nooit gratis/);
+	assert.match(w.betalen.standaard, /contant betalen bij het ophalen.*vooraf betalen, met een betaalverzoek/);
+	assert.match(w.betalen.opMaat, /altijd vooraf betalen.*ook bij ophalen/);
+	assert.match(w.terugsturen.standaard, /14 dagen/);
+	assert.match(w.terugsturen.opMaat, /eigen kleur, naam, tekst, logo.*niet terug/);
+	assert.match(w.terugsturen.kapot, /herstel, vervanging of geld terug.*ook bij eigen kleuren/);
+	assert.match(w.nieuwOntwerp, /alleen voor bedrijven en verenigingen/);
+	const regel = function (id) { return w.producten.find(function (p) { return p.id === id; }).verzending; };
+	const teWeinig = '; één stuk is te weinig om te verzenden (minimum ' + minimum + ')';
+	assert.equal(regel('koempel-eend'), 'pakket ' + pakket + teWeinig);
+	assert.equal(regel('vlaai-sleutelhanger'), 'brievenbuspakje ' + brievenbus + teWeinig);
+	assert.equal(regel('helio-lamp'), 'pakket ' + pakket);
+	assert.equal(regel('custom-lightbox'), undefined);
 });
 
 test('sitemap: adressen uit <loc>', function () {

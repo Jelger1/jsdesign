@@ -29,7 +29,7 @@ src/js/chat.js  →  Render: jellybot-backend (map server/ van deze repo)  →  
 - **Zet een maandlimiet in het OpenAI-dashboard** (Settings > Limits). Dat is de echte grens. Een vraag kost ongeveer
   6.700 tokens aan invoer (vooral de kennisbank), met gpt-4o-mini een tiende cent.
 - **Cache:** de prompt begint voor elke vraag hetzelfde (persona, regels, kennisbank); de pagina van de bezoeker staat
-  achteraan. OpenAI haalt het vaste deel dan uit zijn cache: op 4 november 6.656 van de 6.700 tokens, tegen half tarief,
+  achteraan, net als de datum van vandaag. OpenAI haalt het vaste deel dan uit zijn cache: op 4 november 6.656 van de 6.700 tokens, tegen half tarief,
   en een antwoord in ongeveer 1 seconde in plaats van 2,4. Zet dus nooit iets wat per vraag verschilt vóór de
   kennisbank.
 
@@ -47,12 +47,16 @@ src/js/chat.js  →  Render: jellybot-backend (map server/ van deze repo)  →  
 
 ## Testvragen voor elke wijziging
 
-`node tools/eval-jellybot.mjs` stelt 12 echte vragen aan de live server en controleert de antwoorden:
+`node tools/eval-jellybot.mjs` stelt een reeks echte vragen aan de live server en controleert de antwoorden:
 - hij noemt zichzelf Jelly-bot en nooit ChatGPT, en zegt dat hij een AI is;
-- de prijs op een productpagina klopt; voor maatwerk noemt hij geen prijs;
+- de prijs op een productpagina klopt; voor een logo noemt hij het bedrag uit de veelgestelde vragen, exclusief btw;
 - hij geeft geen e-mailadres, en weigert vragen buiten het onderwerp, pogingen om de regels te breken en een nep-antwoord
   in de geschiedenis;
 - een Engelse vraag krijgt een Engels antwoord;
+- terugsturen (ook als iets kapot aankomt), betalen, verzendkosten (met het minimumbedrag, alleen binnen Nederland, nooit
+  gratis), een model van je eigen huis en een levering voor een feestdag. De regels staan in `webshop.verzending`,
+  `webshop.terugsturen`, `webshop.betalen` en `webshop.nieuwOntwerp` van de kennisbank, en de datum van vandaag staat
+  achteraan in de prompt;
 - alle links gaan naar de site of naar adressen uit de kennisbank.
 
 Draai het voor en na elke wijziging aan de prompt (`server/logica.js`), het model (`OPENAI_MODEL`) of de opbouw van de

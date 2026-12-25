@@ -222,8 +222,26 @@ function verkooppuntenZin(lijst) {
 	return delen.length > 1 ? delen.slice(0, -1).join(', ') + ' en ' + delen[delen.length - 1] : delen.join('');
 }
 
+// Welk verzendtarief bij een product hoort (shop.json > shipping.tarieven): brievenbus voor de types die erbij staan, anders pakket
+function verzendTarief(site, product) {
+	const tarieven = (site.shipping && site.shipping.tarieven) || {};
+	return Object.keys(tarieven).find(function (k) { return (tarieven[k].types || []).indexOf(product.type) > -1; }) || 'pakket';
+}
+
+// Het seizoen van een product ("seizoen" in products.json) is een naam uit shop.json > seizoenen, zodat de datums op één plek
+// staan. Zet ze bij elk product neer; de build en tools/contract.mjs gebruiken allebei deze functie.
+function zetSeizoenen(products, shop) {
+	const seizoenen = shop.seizoenen || {};
+	products.forEach(function (p) {
+		if (p.seizoen === undefined) return;
+		if (!seizoenen[p.seizoen] || !seizoenen[p.seizoen].tot) throw new Error('products.json > "' + p.id + '": seizoen "' + p.seizoen + '" staat niet (met een laatste dag) in shop.json > seizoenen');
+		p.seizoen = seizoenen[p.seizoen];
+	});
+	return products;
+}
+
 module.exports = {
-	aantalTekst: aantalTekst, verkooppuntenZin: verkooppuntenZin,
+	aantalTekst: aantalTekst, verkooppuntenZin: verkooppuntenZin, verzendTarief: verzendTarief, zetSeizoenen: zetSeizoenen,
 	esc: esc, euro: euro, minPrice: minPrice, priceLabel: priceLabel, priceHtml: priceHtml, productUrl: productUrl, projectUrl: projectUrl,
 	img: img, imgPath: imgPath, srcset: srcset, cropSrcset: cropSrcset, jsonLd: jsonLd, fill: fill,
 	addressLine: addressLine, privacyCheckbox: privacyCheckbox, mailCode: mailCode, mailLink: mailLink,

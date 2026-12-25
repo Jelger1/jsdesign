@@ -2,12 +2,13 @@
 // naam en prijs komen altijd vers uit de catalogus (catalog.js wordt door de build gegenereerd).
 import catalog from './catalog.js';
 import { bundel } from './bundel.js';
+import { schoneTekst, fotoVan, isOpMaat, vasteKleur } from './regels.js';
 
 const STORAGE_KEY = 'js3d-cart-v1';
 const MAX_QTY = 99;
-const MAX_TEXT = 40;
 const listeners = new Set();
 
+let nietMeerTeKoop = false; // lag er iets in de bewaarde wagen dat er niet meer is, zoals de kerstspullen na kerst?
 let items = load();
 
 function findVariant(id, variantId) {
@@ -16,19 +17,15 @@ function findVariant(id, variantId) {
 	return product.variants.find(function (v) { return v.id === variantId; }) || null;
 }
 
-// Persoonlijke tekst bij een regel: verplicht bij "personalize" (de tekst op de sleutelhanger) en optioneel bij
-// producten met een wensveld, zoals een kleurwens. Bij de rest wordt tekst genegeerd.
-function cleanText(id, text) {
-	const product = catalog[id];
-	if (!product || !(product.personalize || product.wish)) return '';
-	return String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+function cleanText(id, variantId, text) {
+	return schoneTekst(catalog[id], variantId, text);
 }
 
 function isValid(item) {
 	if (!item || !findVariant(item.id, item.variant) || !(item.qty >= 1)) return false;
 	// "3 naar keuze" (bundel.keuze) leg je niet zelf in de wagen: je kiest losse ornamenten en de wagen voegt ze samen
 	if (catalog[item.id].bundel && catalog[item.id].bundel.keuze) return false;
-	return !catalog[item.id].personalize || Boolean(cleanText(item.id, item.text));
+	return !catalog[item.id].personalize || Boolean(cleanText(item.id, item.variant, item.text));
 }
 
 // Een regel is uniek per product + variant + tekst: "Abtenlaan" en "Dorpsstraat" zijn twee regels
@@ -39,17 +36,28 @@ export function keyOf(item) {
 function load() {
 	try {
 		const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-		// Producten die niet meer bestaan of niet meer te koop zijn vallen er vanzelf uit
-		return saved.filter(isValid).map(function (item) {
-			return { id: item.id, variant: item.variant, qty: Math.min(MAX_QTY, Math.floor(item.qty)), text: cleanText(item.id, item.text) };
+		// Producten die niet meer bestaan of niet meer te koop zijn vallen er vanzelf uit; de wagen zegt dat er dan bij (cart-ui.js)
+		nietMeerTeKoop = saved.some(function (item) { return Boolean(item && item.id) && !findVariant(item.id, item.variant); });
+		const regels = [];
+		saved.filter(isValid).forEach(function (item) {
+			const regel = { id: item.id, variant: item.variant, qty: Math.min(MAX_QTY, Math.floor(item.qty)), text: cleanText(item.id, item.variant, item.text) };
+			// Valt een tekst weg die er niet bij hoort, dan kunnen twee bewaarde regels gelijk zijn: tel ze op
+			const dubbel = regels.find(function (r) { return keyOf(r) === keyOf(regel); });
+			if (dubbel) dubbel.qty = Math.min(MAX_QTY, dubbel.qty + regel.qty);
+			else regels.push(regel);
 		});
+		return regels;
 	} catch (e) {
 		return [];
 	}
 }
 
-function save() {
+function bewaar() {
 	try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) { /* privémodus: alleen in geheugen */ }
+}
+
+function save() {
+	bewaar();
 	notify();
 }
 
@@ -63,7 +71,7 @@ function findByKey(key) {
 
 // Geeft de sleutel van de regel terug, of null als toevoegen niet kan
 export function add(id, variantId, qty, text) {
-	const item = { id: id, variant: variantId, qty: Math.min(MAX_QTY, qty || 1), text: cleanText(id, text) };
+	const item = { id: id, variant: variantId, qty: Math.min(MAX_QTY, qty || 1), text: cleanText(id, variantId, text) };
 	if (!isValid(item)) return null;
 	const existing = findByKey(keyOf(item));
 	if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + item.qty);
@@ -124,12 +132,21 @@ export function clear() {
 	save();
 }
 
+export function mist() {
+	return nietMeerTeKoop;
+}
+// De klant heeft die melding gezien: bewaar de wagen zonder die producten, anders komt ze op elke pagina terug
+export function mistGezien() {
+	if (nietMeerTeKoop) bewaar();
+}
+
 // Een regel met alle weergavegegevens erbij
 function lineOf(item) {
 	const product = catalog[item.id];
 	const variant = product.variants.find(function (v) { return v.id === item.variant; });
 	const keuze = Boolean(product.bundel && product.bundel.keuze);
-	const details = [variant.label, item.text ? (keuze ? item.text : '“' + item.text + '”') : ''].filter(Boolean).join(' · ');
+	// Tussen aanhalingstekens staat alleen wat de klant zelf typte
+	const details = [variant.label, item.text ? (keuze || vasteKleur(product, item.text) ? item.text : '“' + item.text + '”') : ''].filter(Boolean).join(' · ');
 	return {
 		key: keyOf(item),
 		id: item.id,
@@ -144,7 +161,8 @@ function lineOf(item) {
 		fullName: product.name + (details ? ' – ' + details : ''),
 		price: variant.price,
 		lineTotal: Math.round(variant.price * item.qty * 100) / 100,
-		image: product.image,
+		image: fotoVan(product, item.text),
+		opMaat: isOpMaat(product, item.variant, item.text),
 		url: product.url
 	};
 }

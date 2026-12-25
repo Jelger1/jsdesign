@@ -6,7 +6,7 @@ function field(opts) {
 	const id = 'co-' + opts.name;
 	const required = opts.required !== false;
 	const control = opts.type === 'textarea'
-		? '<textarea id="' + id + '" name="' + opts.name + '" rows="3"' + (opts.placeholder ? ' placeholder="' + h.esc(opts.placeholder) + '"' : '') + '></textarea>'
+		? '<textarea id="' + id + '" name="' + opts.name + '" rows="3"' + (opts.placeholder ? ' placeholder="' + h.esc(opts.placeholder) + '"' : '') + (opts.hint ? ' aria-describedby="' + id + '-hint"' : '') + '></textarea>'
 		: '<input type="' + (opts.type || 'text') + '" id="' + id + '" name="' + opts.name + '"'
 			+ (required ? ' required' : '')
 			+ (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : '')
@@ -17,14 +17,15 @@ function field(opts) {
 	return '<div class="form-group' + (opts.className ? ' ' + opts.className : '') + '">\n'
 		+ '\t\t\t\t\t<label for="' + id + '">' + h.esc(opts.label) + (required ? ' <span aria-hidden="true">*</span>' : ' <span class="optional">(optioneel)</span>') + '</label>\n'
 		+ '\t\t\t\t\t' + control + '\n'
+		+ (opts.hint ? '\t\t\t\t\t<p class="checkout-land" id="' + id + '-hint">' + h.esc(opts.hint) + '</p>\n' : '')
 		+ '\t\t\t\t\t<p class="field-error" id="' + id + '-error" hidden></p>\n'
 		+ '\t\t\t\t</div>';
 }
 
 const STEPS = [
 	['Aanvraag versturen', 'Je vult je gegevens in. Je betaalt nu nog niets.'],
-	['Persoonlijk contact', 'Ik neem contact op over kleur, details en verzending.'],
-	['Betaling & productie', 'Pas na jouw akkoord wordt er betaald en geprint: contant bij ophalen, met een betaalverzoek bij verzenden.']
+	['Persoonlijk contact', 'Ik neem contact op over kleur, details en levering.'],
+	['Betalen & printen', 'Pas na jouw akkoord ga ik printen. Je betaalt bij het ophalen; bij verzenden en maatwerk betaal je vooraf.']
 ];
 
 // De drie stappen als kleine trap, in de taal van de werkwijze (pijler.css > .trap), maar stil (.trap--vast, trap.js
@@ -44,8 +45,8 @@ function verzendData(ctx) {
 	const tarieven = (ctx.site.shipping && ctx.site.shipping.tarieven) || {};
 	const labels = {};
 	ctx.products.forEach(function (p) {
-		const k = Object.keys(tarieven).find(function (t) { return (tarieven[t].types || []).indexOf(p.type) > -1; });
-		if (k) labels[p.id] = k;
+		const k = h.verzendTarief(ctx.site, p);
+		if (k !== 'pakket') labels[p.id] = k;
 	});
 	const prijzen = {};
 	Object.keys(tarieven).forEach(function (t) { prijzen[t] = { prijs: tarieven[t].prijs, label: tarieven[t].label }; });
@@ -59,6 +60,7 @@ function checkoutPage(ctx) {
 		+ '\t<p class="checkout-back"><a href="webshop.html">← Verder winkelen</a></p>\n'
 		+ '\t<h1>Aanvraag afronden</h1>\n'
 		+ '\t' + steps(0) + '\n'
+		+ '\t<p class="checkout-verzend checkout-mist" role="status" data-mist hidden>Wat er niet meer te koop is, is uit je winkelwagen gehaald.</p>\n'
 		+ '\t<div class="checkout-empty" id="checkout-empty" hidden>\n'
 		+ '\t\t<p><strong>Je winkelwagen is nog leeg.</strong></p>\n'
 		+ '\t\t<p><a class="btn btn-primary" href="webshop.html">Bekijk de webshop</a></p>\n'
@@ -94,7 +96,8 @@ function checkoutPage(ctx) {
 		+ '\t\t\t</fieldset>\n'
 		+ '\t\t\t<fieldset>\n'
 		+ '\t\t\t\t<legend>Wensen</legend>\n'
-		+ '\t\t\t\t' + field({ name: 'notes', label: 'Opmerkingen', type: 'textarea', required: false, placeholder: 'Gewenste kleur, eigen naam, bijzonderheden...' }) + '\n'
+		+ '\t\t\t\t' + field({ name: 'notes', label: 'Opmerkingen', type: 'textarea', required: false, placeholder: 'Gewenste kleur, eigen naam, bijzonderheden...',
+			hint: 'Vraag je om een eigen kleur, naam of tekst? Dan maak ik het alleen voor jou: het kan niet retour en je betaalt vooraf.' }) + '\n'
 		// Persoonlijke kortingscode van de nieuwsbrief: src/js/checkout.js laat de functie hem controleren (actie "korting")
 		// en toont de korting in het overzicht; bij de bestelling zelf controleert de functie hem opnieuw
 		+ (korting
@@ -114,7 +117,9 @@ function checkoutPage(ctx) {
 		+ '\t\t\t' + h.privacyCheckbox(site, '', 'co-privacy', true) + '\n'
 		+ '\t\t\t<p id="checkout-msg" class="checkout-msg" role="alert"></p>\n'
 		+ '\t\t\t<button type="submit" id="checkout-submit" class="btn btn-primary btn-block">Aanvraag versturen</button>\n'
-		+ '\t\t\t<p class="checkout-disclaimer">' + h.esc(site.shipping.note) + '. Dit is een aanvraag: je betaalt pas na bevestiging.</p>\n'
+		+ '\t\t\t<p class="checkout-disclaimer">Het totaal is inclusief btw en verzendkosten. Dit is een aanvraag: je betaalt pas na bevestiging.</p>\n'
+		// De verplichte EU-kennisgeving (garantie.html); in een nieuw tabblad, zodat het formulier blijft staan
+		+ '\t\t\t<p class="checkout-disclaimer checkout-garantie"><a href="garantie.html" target="_blank" rel="noopener">Je wettelijke garantierechten</a></p>\n'
 		+ '\t\t</form>\n'
 		+ '\t\t<aside class="checkout-aside" aria-labelledby="summary-heading">\n'
 		+ '\t\t\t<h2 id="summary-heading">Jouw aanvraag</h2>\n'
@@ -148,13 +153,14 @@ function thanksPage(ctx) {
 	const main = '<div class="container checkout-page thanks-page">\n'
 		+ '\t<div class="success-icon" aria-hidden="true">✓</div>\n'
 		+ '\t<h1>Bedankt voor je aanvraag!</h1>\n'
-		+ '\t<p class="thanks-intro">Je aanvraag is bij mij binnengekomen. Ik neem meestal binnen 3 tot 4 werkdagen <strong>persoonlijk contact</strong> met je op om kleur, details en verzending door te spreken.</p>\n'
+		+ '\t<p class="thanks-intro">Je aanvraag is bij mij binnengekomen. Ik neem meestal binnen 3 tot 4 werkdagen <strong>persoonlijk contact</strong> met je op om <span id="thanks-waarover" data-ophalen="de details en het ophaalmoment">kleur, details en verzending</span> door te spreken.</p>\n'
 		+ '\t<p class="thanks-intro" id="thanks-number" hidden></p>\n'
-		+ '\t' + steps(1) + '\n'
+		// Eerst wat je hebt aangevraagd, dan pas wat er nu gebeurt (25-12-2026)
 		+ '\t<section class="checkout-aside thanks-order" id="thanks-order" aria-labelledby="thanks-heading" hidden>\n'
 		+ '\t\t<h2 id="thanks-heading">Dit heb je aangevraagd</h2>\n'
 		+ '\t\t<div id="thanks-lines" class="checkout-lines"></div>\n'
 		+ '\t</section>\n'
+		+ '\t' + steps(1) + '\n'
 		// Aanmelden voor de nieuwsbrief. Stond het vinkje bij afrekenen al aan, dan vervangt checkout.js dit door een
 		// verwijzing naar de bevestigingsknop in de mail.
 		+ '\t<section class="thanks-newsletter" id="thanks-newsletter" aria-labelledby="thanks-newsletter-heading">\n'

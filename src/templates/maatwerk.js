@@ -89,15 +89,15 @@ function gebouwPage(ctx) {
 	}).join('\n');
 	const vragen = [
 		{ q: 'Maak je ook maquettes van nieuwbouw?', a: 'Nee. Ik maak schaalmodellen van gebouwen die er al staan, zodat ik ze kan vergelijken met foto\'s en de echte maten. Voor een maquette van een gebouw dat nog gebouwd moet worden, kun je beter bij een maquettebouwer terecht.' },
-		{ q: 'Kun je ook mijn eigen gebouw op schaal maken?', a: 'Stuur een bericht met het gebouw dat je in gedachten hebt, met een paar foto\'s als je die hebt. Dan kijk ik wat mogelijk is en wat het kost.' },
+		{ q: 'Kun je ook mijn eigen gebouw op schaal maken?', a: 'Ja, als je het vraagt voor een bedrijf of vereniging. Stuur een bericht met het gebouw dat je in gedachten hebt, met een paar foto\'s als je die hebt. Dan kijk ik wat mogelijk is en wat het kost. Voor particulieren ontwerp ik geen nieuwe modellen, dus ook niet van je eigen huis. Heb je er zelf al een 3D-bestand van, dan print ik het wel voor je.' },
 		{ q: 'Hoe precies is zo\'n model?', a: 'Het Raadhuis Kerkrade en het schachtgebouw Oranje-Nassau I ontwierp ik zelf, op de echte maten van de gebouwen. Ik legde ze naast oude en nieuwe foto\'s tot elk detail klopte. In de sokkel staat de naam van het gebouw gegraveerd.' },
 		{ q: 'Hoe groot wordt een model?', a: 'De modellen in de webshop zijn 10 tot 25 cm: het Raadhuis Kerkrade 10 of 15 cm hoog, Oranje-Nassau I 15 of 25 cm hoog en Mijnschacht Nulland 15 of 25 cm breed.' }
 	];
 	const main = '<div class="container text-page maatwerk-page">\n'
 		+ '\t' + c.breadcrumbs(crumbs) + '\n'
 		+ '\t<h1>Een gebouw op schaal laten <span class="highlight">3D-printen</span></h1>\n'
-		+ '\t<p class="text-page-intro">Een bekend gebouw uit je stad, je bedrijfspand of een plek met een verhaal als 3D-geprint schaalmodel, bijvoorbeeld als cadeau of voor een jubileum. Ik ontwerp het zelf, op de echte maten van het gebouw, en print het in ' + h.esc(site.pickupLocation) + '.</p>\n'
-		+ '\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=tastbaar">Vraag naar jouw gebouw</a></p>\n'
+		+ '\t<p class="text-page-intro">Een bekend gebouw uit je stad, je bedrijfspand of een plek met een verhaal als 3D-geprint schaalmodel, bijvoorbeeld als cadeau of voor een jubileum. Ik ontwerp het zelf, op de echte maten van het gebouw, en print het in ' + h.esc(site.pickupLocation) + '. Dat doe ik voor bedrijven en verenigingen. Heb je zelf al een 3D-bestand van een gebouw, dan print ik het ook voor particulieren.</p>\n'
+		+ '\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=tastbaar">Vraag naar jouw gebouw</a> <a class="btn outline" href="3d-printservice.html">Ik heb al een 3D-bestand</a></p>\n'
 		+ '\t<h2>Gebouwen die ik al maakte</h2>\n'
 		+ '\t<div class="grid grid-products maatwerk-voorbeelden">\n' + kaarten + '\n\t</div>\n'
 		+ '\t<h2>Zo werkt het</h2>\n'
@@ -117,9 +117,9 @@ function gebouwPage(ctx) {
 		section: 'tastbaar',
 		title: 'Gebouw op schaal laten 3D-printen | ' + site.name,
 		label: 'Gebouw op schaal', // in sitemap.html
-		description: 'Een schaalmodel of maquette van een bestaand gebouw laten 3D-printen in Kerkrade: zelf ontworpen op de echte maten, zoals het Raadhuis Kerkrade.',
+		description: 'Een schaalmodel of maquette van een bestaand gebouw laten 3D-printen in Kerkrade, op de echte maten. Voor bedrijven en verenigingen.',
 		ogImage: voorbeelden.length ? ctx.images[voorbeelden[0].images[0].file].og : ctx.images[site.defaultOgImage].og,
-		jsonLd: [c.breadcrumbsLd(crumbs, site), dienstLd(site, 'Gebouw op schaal laten 3D-printen', 'Een bestaand gebouw als 3D-geprint schaalmodel, zelf ontworpen op de echte maten van het gebouw.'), {
+		jsonLd: [c.breadcrumbsLd(crumbs, site), dienstLd(site, 'Gebouw op schaal laten 3D-printen', 'Een bestaand gebouw als 3D-geprint schaalmodel, zelf ontworpen op de echte maten van het gebouw, voor bedrijven en verenigingen.'), {
 			'@context': 'https://schema.org',
 			'@type': 'FAQPage',
 			mainEntity: vragen.map(function (v) { return { '@type': 'Question', name: v.q, acceptedAnswer: { '@type': 'Answer', text: v.a } }; })

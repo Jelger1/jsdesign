@@ -38,7 +38,7 @@
 		"_uitleg": "De melding linksonder die na een tijdje op de site uitnodigt voor de nieuwsbrief (src/js/melding.js). naSeconden: hoe lang iemand actief op de site is (opgeteld over pagina's, alleen met het tabblad in beeld). pauzeDagen: na 'Nu niet' zo lang niet meer. nietOp: pagina's waar hij nooit komt (afrekenen, bevestigen en de nieuwsbriefpagina staan er altijd buiten).",
 		"naSeconden": 45,
 		"pauzeDagen": 30,
-		"nietOp": ["winactie.html", "herroepen.html", "privacy.html", "voorwaarden.html", "review.html", "404.html"]
+		"nietOp": ["winactie.html", "herroepen.html", "garantie.html", "privacy.html", "voorwaarden.html", "review.html", "404.html"]
 	},
 	"analytics": {
 		"gtm": "GTM-5RSJNWH6",
@@ -51,7 +51,7 @@
 	},
 	"legal": {
 		"updated": "2026-12-07",
-		"termsUpdated": "2026-11-28"
+		"termsUpdated": "2026-12-25"
 	},
 	"forms": {
 		"privacyCheckbox": false

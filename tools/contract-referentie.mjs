@@ -18,8 +18,8 @@ const UIT = join(ROOT, 'tests/contract/referentie.json');
 // Lettertypen: deze vier OFL-fonts laden de mails en de site; de rest is bewust niet meegenomen (B8, §6.5, §8)
 const FONTS_VEREIST = ['dm-sans-latin.woff2', 'instrument-serif-italic-latin.woff2', 'jetbrains-mono-latin.woff2', 'saira-latin.woff2'];
 const FONTS_NIET_VEREIST = {
-	'stevie-sans-bold.woff2': 'Stevie Sans: geen licentiebewijs, dus geen webfont (B8)',
-	'stevie-sans-medium.woff2': 'Stevie Sans: geen licentiebewijs, dus geen webfont (B8)',
+	'stevie-sans-bold.woff2': 'geen webfont (B8)',
+	'stevie-sans-medium.woff2': 'geen webfont (B8)',
 	'syne-latin.woff2': 'ongebruikt; blijft alleen op de redirectlaag voor oude mails (§6.5)',
 	'space-grotesk-latin.woff2': 'ongebruikt; blijft alleen op de redirectlaag voor oude mails (§6.5)',
 	'arimo-bold.typeface.json': 'geen mailbestand maar het lettertype van de 3D-configurator'

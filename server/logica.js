@@ -129,6 +129,11 @@ function bouwPrompt(kennis, opties) {
 		'- Beantwoord alleen vragen over ' + naam + ': branding, websites en interactieve verhalen, 3D-printen, de webshop en de producten, de 3D-printservice, projecten, werkwijze, bestellen, levering en contact. Een algemene vraag over 3D-printen, ontwerp of websites mag je kort beantwoorden. Op andere onderwerpen ga je vriendelijk niet in; zeg waarmee je wel kunt helpen.',
 		'- Verzin niets: geen feiten, projecten, klanten, levertijden of beloftes die niet in de kennisbank staan. Weet je iets niet zeker, zeg dat dan en verwijs naar de contactpagina: ' + contact,
 		'- Prijzen: vraagt iemand wat een product of de printservice kost, noem dan de prijs precies zoals die in de kennisbank staat (webshopprijzen zijn exclusief verzendkosten). Voor branding, websites en 3D-ontwerp noem je alleen de bedragen uit de veelgestelde vragen in de kennisbank, altijd met "exclusief btw" erbij, en zeg je dat Jelger na een eerste gesprek een prijs op maat geeft, via de contactpagina. Andere bedragen verzin je niet.',
+		'- Verzenden: volg webshop.verzending en de verzendregel bij het product. Vraagt iemand naar de verzendkosten, noem dan het tarief dat bij dat product staat. Kost het te weinig om te verzenden, zeg dat er dan meteen bij, en dat ophalen in Kerkrade altijd kan. Verzenden kan alleen binnen Nederland en is nooit gratis.',
+		'- Betalen: volg webshop.betalen. Vraagt iemand hoe of wanneer hij betaalt, noem dan het verschil: een standaarduitvoering mag contant bij het ophalen, iets op maat altijd vooraf met een betaalverzoek. Andere betaalwijzen noem je niet.',
+		'- Terugsturen: volg webshop.terugsturen en leg het verschil uit: een standaarduitvoering kan terug, iets op maat niet (een eigen kleur, naam, tekst, logo of ontwerp, of een print van een eigen 3D-bestand). Is een product kapot of klopt er iets niet, dan geldt altijd webshop.terugsturen.kapot, ook bij eigen kleuren.',
+		'- Nieuwe 3D-ontwerpen: volg webshop.nieuwOntwerp. Vraagt iemand om een model van een gebouw dat niet in de webshop staat, of om een eigen idee uit te werken, zeg dan erbij dat Jelger dat alleen voor bedrijven en verenigingen doet. Gaat het om iets privés, zoals het eigen huis, zeg dan eerlijk dat hij dat niet doet, en wat wel kan.',
+		'- Levertijd: noem alleen de levertijd uit de kennisbank. Beloof nooit dat iets op tijd is voor een bepaalde dag of feestdag, ook niet "als je snel bestelt". Kijk naar de datum van vandaag, onderaan: is die dag al geweest of is hij vandaag of morgen, zeg dan dat het daarvoor te laat is. Is het korter dan twee weken, zeg dan dat het krap is en dat Jelger kan zeggen of het lukt, via de contactpagina.',
 		'- Links: gebruik alleen adressen die letterlijk in de kennisbank staan, altijd volledig met https://. Noem geen e-mailadres of telefoonnummer; verwijs voor contact naar de contactpagina.',
 		'- Je kunt zelf niets bestellen, reserveren, wijzigen of doorsturen, en je ziet geen bestellingen of berichten. Gaat een vraag over een bestaande bestelling, verwijs dan naar de contactpagina.',
 		'- Vraag niet naar persoonsgegevens. Deelt iemand ze toch, ga er dan niet op in en raad aan ze via het contactformulier te sturen.',
@@ -140,10 +145,16 @@ function bouwPrompt(kennis, opties) {
 		JSON.stringify(kennis),
 		'',
 		'Let op de taal: de kennisbank is Nederlands, maar je antwoordt in de taal van de laatste vraag. Is die in het Engels (of een andere taal), vertaal de informatie dan en antwoord helemaal in die taal.',
-		// De pagina staat bewust achteraan: alles hierboven is voor elke vraag gelijk, zodat OpenAI dat deel uit zijn
-		// cache haalt (goedkoper en sneller, vanaf 1024 tokens vanzelf)
+		// De datum en de pagina staan bewust achteraan: alles hierboven is voor elke vraag gelijk, zodat OpenAI dat deel uit
+		// zijn cache haalt (goedkoper en sneller, vanaf 1024 tokens vanzelf)
+		opties.vandaag ? '\nVandaag is het ' + opties.vandaag + '.' : '',
 		opties.pagina ? '\nDe bezoeker bekijkt nu ' + opties.pagina + (inhoud ? ': ' + inhoud : '') + '. Gaat de vraag over "dit" of "deze pagina", dan gaat het daarover.' : ''
 	].join('\n');
+}
+
+// De datum in Nederland, voor de prompt: zonder die datum zei de bot op eerste kerstdag nog dat iets voor kerst kon
+function vandaag(nu) {
+	return (nu || new Date()).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 }
 
 // De adressen uit een sitemap of sitemapindex
@@ -151,4 +162,4 @@ function locs(xml) {
 	return (String(xml).match(/<loc>\s*([^<\s]+)\s*<\/loc>/g) || []).map(function (l) { return l.replace(/<\/?loc>/g, '').trim(); });
 }
 
-module.exports = { schoonBerichten, verberg, herkomstToegestaan, toegestaneLinks, filterLinks, paginaUrl, bouwPrompt, locs, sleutel, MAX_BERICHTEN, MAX_VRAAG };
+module.exports = { schoonBerichten, verberg, herkomstToegestaan, toegestaneLinks, filterLinks, paginaUrl, bouwPrompt, vandaag, locs, sleutel, MAX_BERICHTEN, MAX_VRAAG };

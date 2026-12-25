@@ -68,8 +68,8 @@
 			"saira-latin.woff2"
 		],
 		"nietVereist": {
-			"stevie-sans-bold.woff2": "Stevie Sans: geen licentiebewijs, dus geen webfont (B8)",
-			"stevie-sans-medium.woff2": "Stevie Sans: geen licentiebewijs, dus geen webfont (B8)",
+			"stevie-sans-bold.woff2": "geen webfont (B8)",
+			"stevie-sans-medium.woff2": "geen webfont (B8)",
 			"syne-latin.woff2": "ongebruikt; blijft alleen op de redirectlaag voor oude mails (§6.5)",
 			"space-grotesk-latin.woff2": "ongebruikt; blijft alleen op de redirectlaag voor oude mails (§6.5)",
 			"arimo-bold.typeface.json": "geen mailbestand maar het lettertype van de 3D-configurator"

@@ -142,7 +142,7 @@ app.post('/api/chat', function (req, res, next) {
 	if (!k) return res.status(503).json({ error: 'Jelly-bot kan even niet bij zijn kennis. Probeer het zo opnieuw, of kijk op de contactpagina.' });
 
 	const pagina = L.paginaUrl(req.body.pagina, SITE, k.links);
-	const prompt = L.bouwPrompt(k.data, { site: SITE, datum: k.datum, pagina: pagina });
+	const prompt = L.bouwPrompt(k.data, { site: SITE, datum: k.datum, vandaag: L.vandaag(), pagina: pagina });
 	const start = Date.now();
 	try {
 		const r = await fetch(OPENAI_BASE_URL + '/chat/completions', {

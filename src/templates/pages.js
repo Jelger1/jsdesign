@@ -2,6 +2,7 @@
 const h = require('./helpers');
 const c = require('./components');
 const seo = require('./seo');
+const { productsFor } = require('./category');
 
 // datum: wanneer de tekst voor het laatst is bijgewerkt. De privacyverklaring en de voorwaarden hebben elk hun eigen datum
 // (site.json > legal.updated en legal.termsUpdated). root: de weg naar de hoofdmap, voor de link achter het e-mailadres
@@ -127,10 +128,10 @@ function printServicePage(ctx, template) {
 
 	const vragen = [
 		{ q: 'Wat kost 3D-printen per gram?', a: 'Standaard PLA in één kleur kost ' + h.euro(ps.pricePerGram) + ' per gram, met een minimum van ' + h.euro(ps.minimumOrder) + ' per opdracht. Een print van 250 gram kost dus ' + h.euro(prijs(250)) + '.' },
-		{ q: 'Welke bestanden kan ik aanleveren?', a: ps.formats + '. Heb je nog geen bestand maar wel een idee of een schets? Dan maak ik het ontwerp; dat spreken we apart af.' },
+		{ q: 'Welke bestanden kan ik aanleveren?', a: ps.formats + '. Heb je nog geen bestand maar wel een idee of een schets? Voor bedrijven en verenigingen maak ik het ontwerp; dat spreken we apart af.' },
 		{ q: 'Hoe lang duurt het?', a: site.delivery.leadTimeLong },
 		{ q: 'Hoe groot kan mijn model zijn?', a: 'Ik print op ' + ps.printers + ': ' + ps.maxSize + '. Stuur je bestand gerust, dan laat ik weten of het past.' },
-		{ q: 'Kan ik mijn print ophalen?', a: 'Ja, ophalen in ' + site.pickupLocation + ' kan. Laten bezorgen kan ook; de verzendkosten hoor je voordat je betaalt.' },
+		{ q: 'Kan ik mijn print ophalen?', a: 'Ja, ophalen in ' + site.pickupLocation + ' kan altijd. Laten bezorgen kan bij een opdracht vanaf ' + h.euro(site.shipping.minimum) + '; de verzendkosten hoor je voordat je betaalt.' },
 		{ q: 'Print je ook in meerdere kleuren?', a: 'Het tarief geldt voor één kleur per print. Meerdere kleuren of een ander materiaal kunnen vaak wel, dat stemmen we vooraf af.' }
 	];
 	const faq = '<h2 id="veelgestelde-vragen">Veelgestelde vragen over 3D-printen</h2>\n<div class="faq">\n'
@@ -162,6 +163,7 @@ function printServicePage(ctx, template) {
 	const body = h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
 		prijsPerGram: h.euro(ps.pricePerGram),
 		minimum: h.euro(ps.minimumOrder),
+		verzendMinimum: h.euro(site.shipping.minimum),
 		formats: h.esc(ps.formats),
 		formatsOf: h.esc(ps.formats.replace(' en ', ' of ')),
 		materiaal: h.esc(ps.material),
@@ -243,11 +245,14 @@ function winactiePage(ctx, template) {
 	};
 }
 
-// Archief: de juridische teksten van de oude sites, letterlijk zoals ze tot de overstap golden (src/pages/archief/).
-// Wie vóór de overstap bestelde of een bericht stuurde, kan zo nalezen wat toen gold. Niet in Google (noindex) en niet
+// Archief: eerdere juridische teksten, letterlijk zoals ze golden (src/pages/archief/): die van de oude sites tot de
+// overstap, en eerdere voorwaarden van deze site. Wie toen bestelde of een bericht stuurde, kan zo nalezen wat gold. Niet in Google (noindex) en niet
 // in de sitemap; de huidige voorwaarden en privacyverklaring linken ernaar onder "Eerdere versies".
 const ARCHIEF = [
-	{ slug: 'jelgers3d-voorwaarden-2026-10-21', titel: 'Algemene voorwaarden JelgerS3D (archief)', kicker: 'Archief · jelgers3d.nl',
+	{ slug: 'jelgersdesign-voorwaarden-2026-11-28', titel: 'Voorwaarden van 28-11-2026 (archief)', kicker: 'Archief · jelgersdesign.nl', datum: '28 november 2026', meervoud: true,
+		wat: 'de algemene voorwaarden zoals ze tot en met 25 december 2026 op deze site stonden', nu: '<a href="../voorwaarden.html">algemene voorwaarden</a>',
+		gold: 'Ze gelden nog voor bestellingen die je in die tijd plaatste.' },
+	{ slug: 'jelgers3d-voorwaarden-2026-10-21', titel: 'Algemene voorwaarden JelgerS3D (archief)', kicker: 'Archief · jelgers3d.nl', meervoud: true,
 		wat: 'de algemene voorwaarden van JelgerS3D zoals ze op jelgers3d.nl stonden', nu: '<a href="../voorwaarden.html">algemene voorwaarden</a>',
 		gold: 'Ze golden tot de overstap naar jelgersdesign.nl, en gelden nog voor bestellingen die je daarvoor plaatste.' },
 	{ slug: 'jelgers3d-privacy-2026-10-21', titel: 'Privacyverklaring JelgerS3D (archief)', kicker: 'Archief · jelgers3d.nl',
@@ -261,8 +266,9 @@ const ARCHIEF = [
 function archivePages(ctx, read) {
 	const site = ctx.site;
 	return ARCHIEF.map(function (a) {
+		const datum = a.datum || '21 oktober 2026';
 		const tekst = h.fill(read('src/pages/archief/' + a.slug + '.html').replace(/^<!--[\s\S]*?-->\s*/, ''), legalValues(site, null, '../'));
-		const melding = '<p class="text-page-archief"><strong>Archiefversie.</strong> Dit is ' + a.wat + ', laatst bijgewerkt op 21 oktober 2026. '
+		const melding = '<p class="text-page-archief"><strong>Archiefversie.</strong> ' + (a.meervoud ? 'Dit zijn ' : 'Dit is ') + a.wat + ', laatst bijgewerkt op ' + datum + '. '
 			+ a.gold + ' Wat nu geldt, staat in de ' + a.nu + '.</p>';
 		return {
 			path: 'archief/' + a.slug + '.html',
@@ -270,11 +276,52 @@ function archivePages(ctx, read) {
 			name: 'text',
 			noindex: true,
 			title: a.titel + ' | ' + site.name,
-			description: 'Archiefversie van ' + a.wat + ', laatst bijgewerkt op 21 oktober 2026.',
+			description: 'Archiefversie van ' + a.wat + ', laatst bijgewerkt op ' + datum + '.',
 			ogImage: ctx.images[site.defaultOgImage].og,
 			main: '<div class="container text-page">\n<p class="kicker">' + h.esc(a.kicker) + '</p>\n' + tekst.replace(/(<h1>[^<]*<\/h1>)/, '$1\n' + melding) + '\n</div>'
 		};
 	});
+}
+
+// Buiten het seizoen (shop.json > seizoenen) staat een product nergens meer op de site, en een categorie zonder
+// producten ook niet. Hun oude adres geeft dan geen 404, maar zegt kort hoe het zit: posts, mails en Google linken er nog
+// naar. Met de weg naar de webshop en, als dat er is, naar iets wat erop lijkt. Niet in Google (noindex).
+function seizoenPages(ctx, producten, categorieen) {
+	const site = ctx.site;
+	const pagina = function (o) {
+		return {
+			path: o.path,
+			root: o.root,
+			name: 'seizoen',
+			noindex: true,
+			title: o.naam + ' | ' + site.name,
+			description: o.naam + ': alleen rond ' + o.seizoen + ' te koop bij ' + site.name + '. Bekijk in de webshop wat er nu wel is.',
+			ogImage: ctx.images[o.beeld].og,
+			main: '<div class="container text-page not-found">\n'
+				+ '\t<p class="kicker">Nu niet te koop</p>\n'
+				+ '\t<h1>' + h.esc(o.naam) + '</h1>\n'
+				+ '\t<p class="text-page-intro">' + h.esc(o.tekst) + '</p>\n'
+				+ '\t<p class="cta-row"><a class="btn primary" href="' + o.root + 'webshop.html">Naar de webshop</a>'
+				+ (o.ook ? ' <a class="btn outline" href="' + o.root + o.ook.url + '">' + h.esc(o.ook.label) + '</a>' : '') + '</p>\n'
+				+ '</div>'
+		};
+	};
+	return producten.map(function (p) {
+		const lijkt = (p.related || []).map(function (id) { return ctx.byId[id]; }).filter(Boolean)[0];
+		return pagina({
+			path: h.productUrl(p), root: '../', naam: p.name, seizoen: p.seizoen.naam, beeld: p.images[0].file,
+			tekst: 'Dit ontwerp is er alleen rond ' + p.seizoen.naam + '. Je kunt het nu niet bestellen.',
+			ook: lijkt && { url: h.productUrl(lijkt), label: 'Bekijk ' + lijkt.name }
+		});
+	}).concat(categorieen.map(function (cat) {
+		const eerste = productsFor(cat, producten)[0];
+		const lijkt = (site.categoryPages || []).filter(function (c) { return c.filter && c.filter.collection === eerste.collection; })[0];
+		return pagina({
+			path: cat.slug + '.html', root: '', naam: cat.label, seizoen: eerste.seizoen.naam, beeld: cat.beeld ? cat.beeld.file : eerste.images[0].file,
+			tekst: 'Deze ontwerpen zijn er alleen rond ' + eerste.seizoen.naam + '. Je kunt ze nu niet bestellen.',
+			ook: lijkt && { url: lijkt.slug + '.html', label: 'Bekijk ' + lijkt.label }
+		});
+	}));
 }
 
 // Bestelling herroepen (src/pages/herroepen.html, verstuurd door src/js/herroep.js): de herroepingsknop uit de wet.
@@ -289,6 +336,23 @@ function herroepPage(ctx, template) {
 		description: 'Een bestelling uit de webshop van ' + site.name + ' herroepen: binnen 14 dagen na ontvangst, zonder reden. Je krijgt direct een ontvangstbevestiging.',
 		ogImage: ctx.images[site.defaultOgImage].og,
 		main: '<div class="container text-page">\n' + h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), { emailLink: h.mailLink(site.email, '') }) + '\n</div>'
+	};
+}
+
+// Wettelijke garantie (src/pages/garantie.html): de verplichte EU-kennisgeving. Links ernaartoe staan op elke
+// productpagina, bij het afrekenen en in de footer.
+function garantiePage(ctx, template) {
+	const site = ctx.site;
+	return {
+		path: 'garantie.html',
+		root: '',
+		name: 'text',
+		title: 'Wettelijke garantie | ' + site.name,
+		description: 'Is een product van ' + site.name + ' niet in orde? Zo meld je het, met de officiële kennisgeving van de EU over je wettelijke garantie.',
+		ogImage: ctx.images[site.defaultOgImage].og,
+		main: '<div class="container text-page">\n' + h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
+			emailLink: h.mailLink(site.email, ''), plaat: 'assets/garantie/wettelijke-garantie-eu.png'
+		}) + '\n</div>'
 	};
 }
 
@@ -463,6 +527,6 @@ function repliedPage(ctx) {
 
 module.exports = {
 	privacyPage: privacyPage, termsPage: termsPage, notFoundPage: notFoundPage, printServicePage: printServicePage,
-	newsletterPage: newsletterPage, repliedPage: repliedPage, contactPage: contactPage, archivePages: archivePages, herroepPage: herroepPage,
+	newsletterPage: newsletterPage, repliedPage: repliedPage, contactPage: contactPage, archivePages: archivePages, seizoenPages: seizoenPages, herroepPage: herroepPage, garantiePage: garantiePage,
 	winactiePage: winactiePage, websitecheckPage: websitecheckPage
 };

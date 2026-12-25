@@ -84,6 +84,16 @@ function keychainBuyBox(product, ctx, root) {
 		+ '\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(ctx.site.deadlines || [])) + '" hidden></p>';
 }
 
+// Wat de klant hier zelf mag bepalen: een eigen kleur (het wensveld, of "Eigen kleuren" bij de kleurkeuze) of een eigen
+// tekst (wish.soort "tekst"). Zonder wensveld kan het ook, via de opmerkingen bij het afrekenen ("opVerzoek" in
+// products.json). Zo'n uitvoering maakt Jelger speciaal voor die klant en kan niet terug (voorwaarden, art. 6); een kleur
+// die de site standaard aanbiedt, kan dat wel. Leeg: er valt niets te bepalen.
+function eigenKeuze(product) {
+	if (product.opVerzoek) return product.opVerzoek;
+	if (product.wish) return product.wish.soort === 'tekst' ? 'een eigen tekst' : 'een eigen kleur';
+	return product.kleuren && product.kleuren.length ? 'eigen kleuren' : '';
+}
+
 function buyBox(product, ctx, root) {
 	if (product.personalize) return keychainBuyBox(product, ctx, root);
 	// "3 naar keuze" (bundel.keuze): hier kies je welke; de winkelwagen maakt er de setprijs van (src/js/bundel.js)
@@ -109,13 +119,17 @@ function buyBox(product, ctx, root) {
 		// Wensveld (bv. een kleurwens): gaat mee als tekst bij de winkelwagenregel en staat zo ook in de bestelmail.
 		// Met een kleurkeuze verschijnt het pas bij "Eigen kleuren"; anders gaat de tekst van de gekozen kleur mee.
 		// Dan max. 32 tekens: product.js zet er "Eigen: " voor en de regel mag 40 tekens zijn.
+		// Hoort de tekst bij één uitvoering (wish.variant, zoals "Met eigen tekst"), dan verschijnt het veld pas als die
+		// gekozen is en moet er iets in staan (product.js); bij een andere uitvoering gaat er geen tekst mee (regels.js).
 		const kleuren = Boolean(product.kleuren && product.kleuren.length);
 		const wens = product.wish || (kleuren ? { label: 'Welke kleuren wil je?', placeholder: 'Bijv. kap crème, voet groen', hint: 'Ik stem je kleuren met je af voordat ik ga printen.' } : null);
+		const tekstBij = (product.wish && product.wish.variant) || '';
 		const wish = wens
-			? '\t\t\t<div class="pdp-wish"' + (kleuren ? ' data-kleur-wens hidden' : '') + '>\n'
+			? '\t\t\t<div class="pdp-wish"' + (kleuren ? ' data-kleur-wens hidden' : (tekstBij ? ' data-tekst-bij="' + h.esc(tekstBij) + '"' + (product.variants[0].id === tekstBij ? '' : ' hidden') : '')) + '>\n'
 				+ '\t\t\t\t<label for="pdp-wish">' + h.esc(wens.label) + '</label>\n'
-				+ '\t\t\t\t<input type="text" id="pdp-wish" name="wish" maxlength="' + (kleuren ? 32 : 40) + '" autocomplete="off" placeholder="' + h.esc(wens.placeholder) + '" aria-describedby="pdp-wish-hint">\n'
-				+ '\t\t\t\t<p class="pdp-wish-hint" id="pdp-wish-hint">' + h.esc(wens.hint) + '</p>\n'
+				+ '\t\t\t\t<input type="text" id="pdp-wish" name="wish" maxlength="' + (kleuren ? 32 : (wens.max || 40)) + '" autocomplete="off" placeholder="' + h.esc(wens.placeholder) + '" aria-describedby="pdp-wish-hint">\n'
+				+ '\t\t\t\t<p class="pdp-wish-hint" id="pdp-wish-hint">' + h.esc(wens.hint) + ' Met ' + eigenKeuze(product) + ' kan het product niet retour, want dat maak ik dan alleen voor jou.</p>\n'
+				+ (tekstBij ? '\t\t\t\t<p class="field-error" id="pdp-wish-fout" data-tekst-fout data-leeg="' + h.esc(wens.leeg || 'Vul je tekst in.') + '" role="alert" hidden></p>\n' : '')
 				+ '\t\t\t</div>\n'
 			: '';
 
@@ -153,7 +167,7 @@ function buyBox(product, ctx, root) {
 			+ '\t\t\t' + h.privacyCheckbox(ctx.site, root, 'rq-privacy', false) + '\n'
 			+ '\t\t\t<p class="checkout-msg" data-request-msg role="alert"></p>\n'
 			+ '\t\t\t<button type="submit" class="btn btn-primary btn-block">Verstuur aanvraag</button>\n'
-			+ '\t\t\t<p class="pdp-note">Vrijblijvend. Je ontvangt eerst een voorstel met prijs.</p>\n'
+			+ '\t\t\t<p class="pdp-note">Vrijblijvend. Je ontvangt eerst een voorstel met prijs. Ga je akkoord, dan betaal je vooraf met een betaalverzoek. Wat ik met jouw ontwerp maak, is alleen voor jou en kan niet retour.</p>\n'
 			+ '\t\t</form>\n'
 			+ '\t\t<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Ik neem zo snel mogelijk contact met je op met een voorstel.</p></div>';
 	}
@@ -353,18 +367,23 @@ function productLd(product, ctx) {
 	};
 	if (product.material) data.material = product.material;
 
-	// Retourbeleid volgens de voorwaarden (art. 6): standaardproducten binnen 14 dagen na ontvangst per post terug, de
-	// kosten van het terugsturen zijn voor de koper; maatwerk met een eigen tekst (personalize) valt erbuiten.
-	const retour = product.personalize
-		? { '@type': 'MerchantReturnPolicy', applicableCountry: 'NL', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' }
-		: {
+	// Retourbeleid volgens de voorwaarden (art. 6): standaardproducten binnen 14 dagen na ontvangst per post terug, en de
+	// koper betaalt het terugsturen zelf (ReturnShippingFees zou betekenen dat de winkel er een bedrag voor rekent, en dat
+	// wil Google er dan bij). Maatwerk met een eigen tekst valt erbuiten: het hele product (personalize) of alleen de
+	// uitvoering waar de tekst bij hoort (wish.variant).
+	function retour(variant) {
+		if (product.personalize || (product.wish && product.wish.variant === variant.id)) {
+			return { '@type': 'MerchantReturnPolicy', applicableCountry: 'NL', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted' };
+		}
+		return {
 			'@type': 'MerchantReturnPolicy',
 			applicableCountry: 'NL',
 			returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
 			merchantReturnDays: 14,
 			returnMethod: 'https://schema.org/ReturnByMail',
-			returnFees: 'https://schema.org/ReturnShippingFees'
+			returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility'
 		};
+	}
 
 	function offer(variant) {
 		return {
@@ -377,7 +396,7 @@ function productLd(product, ctx) {
 			url: url,
 			// Zolang de introductieprijs loopt, weet Google tot wanneer deze prijs geldt
 			priceValidUntil: product.intro && product.intro.active ? product.intro.until : undefined,
-			hasMerchantReturnPolicy: retour,
+			hasMerchantReturnPolicy: retour(variant),
 			seller: { '@type': 'Organization', name: site.name }
 		};
 	}
@@ -449,13 +468,21 @@ function productPage(product, ctx) {
 		+ '\t\t<ul class="pdp-usps">\n'
 		+ site.productUsps.map(function (usp) { return '\t\t\t<li>' + h.esc(usp) + '</li>'; }).join('\n') + '\n'
 		+ '\t\t</ul>\n'
+		// De verplichte EU-kennisgeving moet met één klik te zien zijn vóór de bestelling (garantie.html)
+		+ '\t\t<p class="pdp-garantie"><a href="' + root + 'garantie.html">Je wettelijke garantierechten</a></p>\n'
 		+ (product.sale === 'cart'
-			? '\t\t<details class="pdp-delivery">\n\t\t\t<summary>Levering, verzendkosten en retour</summary>\n'
+			? '\t\t<details class="pdp-delivery">\n\t\t\t<summary>Levering, betalen en retour</summary>\n'
 				+ '\t\t\t<p>' + h.esc(site.delivery.leadTimeLong) + '</p>\n\t\t\t<p>' + h.esc(site.delivery.shipping) + ' ' + h.esc(site.delivery.pickup) + '</p>\n'
+				// Betalen (keuze eigenaar, 25-12-2026): op maat altijd vooraf, een standaarduitvoering mag bij het ophalen
+				+ '\t\t\t<p>' + (product.personalize
+					? 'Deze sleutelhanger maak ik speciaal voor jou, met jouw tekst. Je betaalt hem vooraf met een betaalverzoek, ook als je hem ophaalt.'
+					: h.esc(site.delivery.payment) + (eigenKeuze(product) ? ' Koos je ' + eigenKeuze(product) + ', dan ' + h.esc(site.delivery.paymentCustom) : ''))
+				+ '</p>\n'
 				// Bedenktijd volgens de voorwaarden (art. 6); bij maatwerk met een eigen tekst staat de uitzondering al bij de tool
 				+ '\t\t\t<p>' + (product.personalize
-					? 'Deze sleutelhanger wordt met jouw tekst gemaakt en kan daarom niet retour.'
-					: 'Niet tevreden? Je kunt een standaardproduct binnen 14 dagen na ontvangst terugsturen.')
+					? 'Omdat hij alleen voor jou is, kan hij niet retour.'
+					: 'Niet tevreden? Een standaardproduct mag je terugsturen. Laat het me binnen 14 dagen na ontvangst weten.'
+						+ (eigenKeuze(product) ? ' Koos je ' + eigenKeuze(product) + ', dan kan dat niet: zo\'n product maak ik alleen voor jou.' : ''))
 				+ ' <a href="' + root + 'voorwaarden.html#herroepingsrecht">Lees de voorwaarden</a></p>\n\t\t</details>\n'
 			: '')
 		+ makerBlock(product, ctx, root)

@@ -929,6 +929,7 @@
 		"collection": "design",
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
+		"opVerzoek": "een eigen kleur",
 		"featured": true,
 		"tagline": "Vier vliegende schotels op een driepoot, geïnspireerd op de space age. Met warm, gezellig licht.",
 		"description": [
@@ -1176,7 +1177,7 @@
 		"description": [
 			"Het raadhuis aan de Markt in Kerkrade, als model voor op je kast. Met de tweezijdige trap naar het bordes, de trapgevel met de leeuw, het achtkantige torentje met zijn drie uien en de aanbouw uit 1934 aan de achterkant.",
 			"Ik heb het zelf ontworpen op de echte maten van het rijksmonument. De lichte banden en blokken van de gevel staan in reliëf en in de sokkel staat \"Raadhuis Kerkrade\" gegraveerd. Geen souvenir, maar een stuk Kerkrade voor op je kast.",
-			"Je kiest zelf de kleur. Hij wordt in één kleur geprint: mat zwart zoals op de beelden, rood, of iets anders dat je in gedachten hebt. De beelden hierboven zijn 3D-weergaven van het ontwerp; zodra de eerste print van het bed komt, zet ik er echte foto's bij."
+			"Hij wordt in één kleur geprint. Standaard is dat mat zwart, zoals op de beelden. Liever rood of een andere kleur? Zet je wens in het veld. De beelden hierboven zijn 3D-weergaven van het ontwerp; zodra de eerste print van het bed komt, zet ik er echte foto's bij."
 		],
 		"highlights": [
 			"Nagebouwd op de echte maten, met de gevel in reliëf",
@@ -1192,7 +1193,7 @@
 		],
 		"wish": {
 			"label": "Jouw kleur (optioneel)",
-			"placeholder": "Bijv. mat zwart of rood",
+			"placeholder": "Bijv. rood of wit",
 			"hint": "Hij wordt in één kleur geprint. Laat leeg voor mat zwart, zoals op de beelden."
 		},
 		"variants": [
@@ -1291,9 +1292,13 @@
 			{ "label": "Ontwerp", "value": "Eigen 3D-model van Abdij Rolduc, geprint in Limburg" }
 		],
 		"wish": {
-			"label": "Jouw eigen tekst (alleen bij 'Met eigen tekst')",
+			"soort": "tekst",
+			"variant": "eigen-tekst",
+			"label": "Jouw tekst",
 			"placeholder": "Bijv. FAMILIE JANSSEN 1987",
-			"hint": "Komt op de tweede regel in plaats van KERKRADE, in hoofdletters, max. 30 tekens. Kies je 'Standaard', laat dit dan leeg."
+			"max": 30,
+			"leeg": "Vul de tekst in die op je lijst moet komen.",
+			"hint": "Komt op de tweede regel, in plaats van KERKRADE. In hoofdletters, maximaal 30 tekens."
 		},
 		"variants": [
 			{ "id": "standaard", "label": "Standaard", "price": 34.95 },
@@ -1559,32 +1564,33 @@
 			{ "q": "Wat is koempelmentaliteit?", "a": "Hard werken, niet opgeven en er voor elkaar zijn, zoals de mijnwerkers onder de grond. Het begrip leeft vooral sinds de mijnen dicht zijn, onder meer bij Roda JC in Kerkrade." },
 			{ "q": "Wanneer sloot de laatste mijn in Limburg?", "a": "Op 31 december 1974 kwam bij de Oranje-Nassau I in Heerlen de laatste wagon kolen boven. Minister Den Uyl had de sluiting van de mijnen op 17 december 1965 in Heerlen aangekondigd. De Domaniale Mijn in Kerkrade, de oudste van Nederland, sloot al in 1969." }
 		],
-		"related": ["koempel-eend-kerst", "mijnwerkerslamp", "dr-joep"]
+		"related": ["koempel-eend-kerst", "mijnwerkerslamp", "dr-joep", "mijnstreek-set"]
 	},
 	{
 		"id": "koempel-eend-kerst",
+		"seizoen": "kerst-eend",
 		"name": "Koempel-eend Kerst-editie",
 		"type": "beeld",
 		"collection": "limburg",
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"featured": true,
-		"badge": "Tot 26 december",
-		"tagline": "De Koempel-eend met een kerstmuts op en zijn lampje in de vleugel. Te koop tot 26 december.",
+		"badge": "T/m 26 december",
+		"tagline": "De Koempel-eend met een kerstmuts op en zijn lampje in de vleugel. Te koop t/m 26 december.",
 		"description": [
 			"De Koempel-eend viert kerst. Zijn mijnwerkershelm ruilt hij in voor een rode kerstmuts met een pluizige witte rand, maar zijn lampje houdt hij gewoon bij zich.",
 			"Hij wordt laag voor laag geprint in vijf kleuren, in hetzelfde geel als de gewone Koempel-eend. Hij is ongeveer 6 cm hoog: klein genoeg voor een kerstpakket, een schoen of het bureau van een collega.",
-			"Dit is een kersteditie: ik verkoop hem tot 26 december. De beelden zijn 3D-weergaven van het printbestand, in de kleuren van het filament."
+			"Dit is een kersteditie: ik verkoop hem t/m 26 december. De beelden zijn 3D-weergaven van het printbestand, in de kleuren van het filament."
 		],
 		"highlights": [
 			"Kerstmuts op, lampje in de vleugel",
-			"Te koop tot 26 december",
+			"Te koop t/m 26 december",
 			"Hetzelfde geel als de gewone Koempel-eend"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "Ongeveer 6 cm" },
 			{ "label": "Kleuren", "value": "Geel, rood, wit, oranje en zwart" },
-			{ "label": "Te koop", "value": "Tot 26 december" },
+			{ "label": "Te koop", "value": "T/m 26 december" },
 			{ "label": "Ontwerp", "value": "Eigen 3D-model, geprint in Limburg" }
 		],
 		"variants": [
@@ -1598,12 +1604,13 @@
 		],
 		"seo": {
 			"title": "Koempel-eend Kerst-editie met kerstmuts",
-			"description": "De Koempel-eend met kerstmuts: een gele badeend met rode muts en zijn lampje, 3D-geprint in Limburg. Te koop tot 26 december. €7,95."
+			"description": "De Koempel-eend met kerstmuts: een gele badeend met rode muts en zijn lampje, 3D-geprint in Limburg. Te koop t/m 26 december. €7,95."
 		},
 		"related": ["koempel-eend", "mijnstreek-set", "dr-joep-kirchroa"]
 	},
 	{
 		"id": "kerstornamenten-3-naar-keuze",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornamenten, 3 naar keuze",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1645,6 +1652,7 @@
 	},
 	{
 		"id": "kerstornament-dr-joep",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament D'r Joep",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1685,6 +1693,7 @@
 	},
 	{
 		"id": "kerstornament-raadhuis-kerkrade",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament Raadhuis Kerkrade",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1725,6 +1734,7 @@
 	},
 	{
 		"id": "kerstornament-mijnlamp",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament Mijnlamp",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1765,6 +1775,7 @@
 	},
 	{
 		"id": "kerstornament-poefel",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament Poefel",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1805,6 +1816,7 @@
 	},
 	{
 		"id": "kerstornament-koempel-eend",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament Koempel-eend",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1841,10 +1853,11 @@
 			"title": "Kerstornament Koempel-eend",
 			"description": "De Koempel-eend als kersthanger: geel, met zwarte mijnhelm en een lantaarntje. Plat, aan beide kanten mooi, met metalen haakje. Geprint in Kerkrade."
 		},
-		"related": ["kerstornamenten-3-naar-keuze", "kerstornament-mijnlamp", "koempel-eend-kerst"]
+		"related": ["koempel-eend", "kerstornamenten-3-naar-keuze", "kerstornament-mijnlamp", "koempel-eend-kerst"]
 	},
 	{
 		"id": "kerstornament-schacht-nulland",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament Schacht Nulland",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1885,6 +1898,7 @@
 	},
 	{
 		"id": "kerstornament-vlaai",
+		"seizoen": "kerstornamenten",
 		"name": "Kerstornament Vlaai",
 		"type": "kerstornament",
 		"collection": "limburg",
@@ -1930,6 +1944,7 @@
 		"collection": "limburg",
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
+		"opVerzoek": "een eigen kleur",
 		"featured": false,
 		"badge": "Set",
 		"set": [
@@ -2079,6 +2094,7 @@
 		"collection": "limburg",
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
+		"opVerzoek": "een eigen naam",
 		"featured": false,
 		"tagline": "Het blauwe plaatsnaambord van Kirchroa. Een andere plaatsnaam kan ook.",
 		"description": [
