@@ -23,8 +23,7 @@ function onderzoekPage(ctx) {
 	const rij = function (label) { return o.rijen.find(function (r) { return r.label.indexOf(label) === 0; }); };
 	const pdf = rij('Menukaart');
 	const redirect = rij('http://');
-	const crumbs = [{ label: 'Home', path: '', url: './' }, { label: 'Digitaal', path: 'websites-interactie.html', url: 'websites-interactie.html' },
-		{ label: 'Onderzoek websites Parkstad', path: 'onderzoek-websites-parkstad.html' }];
+	const crumbs = c.pijlerKruimels(ctx, 'digitaal', { label: 'Onderzoek websites Parkstad', path: 'onderzoek-websites-parkstad.html' });
 	const plaatsen = o.gemeenten.slice(0, -1).join(', ') + ' en ' + o.gemeenten[o.gemeenten.length - 1];
 
 	// De vier uitkomsten die tellen, als cijferlijst (dezelfde rij-opbouw als de prijslijsten; geen kaarten naast elkaar)

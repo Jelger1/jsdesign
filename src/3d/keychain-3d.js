@@ -160,7 +160,10 @@ export async function createKeychain3D(canvas, options) {
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	let yaw = REST.yaw, pitch = REST.pitch, velocity = 0, dragging = false, touched = false, lastX = 0, lastY = 0;
 	let visible = true, frame = 0, needsRender = true, ready = false;
-	const started = performance.now();
+	// Het wiegen begint als het model goed in beeld is en dooft in 4,5 seconden uit: iets wat vanzelf langer beweegt, moet je
+	// kunnen stilzetten (WCAG 2.2.2), en het spaart de batterij. Daarna draai je het zelf.
+	const WIEG_MS = 4500;
+	let inView = !('IntersectionObserver' in window), started = 0;
 
 	function requestRender() {
 		needsRender = true;
@@ -170,9 +173,11 @@ export async function createKeychain3D(canvas, options) {
 	function tick(now) {
 		frame = 0;
 		let animating = false;
-		if (!touched && !reduced) {
-			yaw = REST.yaw + Math.sin((now - started) / 1400) * 0.38;
-			pitch = REST.pitch + Math.sin((now - started) / 2100) * 0.06;
+		if (!started && inView) started = now;
+		const t = now - started, rest = started ? Math.max(0, 1 - t / WIEG_MS) : 0;
+		if (!touched && !reduced && rest > 0) {
+			yaw = REST.yaw + Math.sin(t / 1400) * 0.38 * rest;
+			pitch = REST.pitch + Math.sin(t / 2100) * 0.06 * rest;
 			animating = true;
 		} else if (!dragging && Math.abs(velocity) > 0.0004) {
 			yaw += velocity;
@@ -249,9 +254,11 @@ export async function createKeychain3D(canvas, options) {
 	const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
 	if (resizeObserver) resizeObserver.observe(canvas); else window.addEventListener('resize', resize);
 	const viewObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-		visible = entries[0].isIntersecting; // buiten beeld staat alles stil: dat spaart batterij
+		const last = entries[entries.length - 1];
+		visible = last.isIntersecting; // buiten beeld staat alles stil: dat spaart batterij
+		if (last.intersectionRatio >= 0.5) inView = true;
 		if (visible) requestRender();
-	}) : null;
+	}, { threshold: [0, 0.5] }) : null;
 	if (viewObserver) viewObserver.observe(canvas);
 
 	// PNG op een lichte achtergrond. Altijd in de vaste stand met de tekst leesbaar, ook als het model net

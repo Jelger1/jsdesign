@@ -17,6 +17,9 @@ const pixel = document.documentElement.dataset.meta || '';
 const wachtrij = [];
 let actief = false;
 
+// Het nummer uit de productfeed als dat meekomt (regels.js > feedId), anders het product zelf
+function nummer(item) { return String(item.feed_id || item.item_id); }
+
 function omzetten(event, params) {
 	const naam = NAMEN[event];
 	if (!naam) return null;
@@ -26,8 +29,8 @@ function omzetten(event, params) {
 	const data = {};
 	if (items.length) {
 		data.content_type = 'product';
-		data.content_ids = items.map(function (item) { return String(item.item_id); });
-		data.contents = items.map(function (item) { return { id: String(item.item_id), quantity: item.quantity || 1, item_price: item.price }; });
+		data.content_ids = items.map(nummer);
+		data.contents = items.map(function (item) { return { id: nummer(item), quantity: item.quantity || 1, item_price: item.price }; });
 		if (items.length === 1 && items[0].item_name) data.content_name = items[0].item_name;
 		if (naam === 'InitiateCheckout') data.num_items = items.reduce(function (n, item) { return n + (item.quantity || 1); }, 0);
 	} else if (p.item_id) {

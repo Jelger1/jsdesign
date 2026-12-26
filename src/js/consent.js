@@ -11,7 +11,8 @@
 //     Zonder die ID's valt er niets te kiezen en verschijnt er geen banner; "Cookie-instellingen" in de footer werkt altijd.
 //   - De Meta-pixel staat niet in Tag Manager maar laadt hier (laadMetaPixel), alleen na toestemming voor marketing.
 //     Met alleen marketing en zonder Google Ads laadt Tag Manager niet: dan gaat er niets naar Google.
-//   - "Alles accepteren" en "Weigeren" zijn even prominent; via "Voorkeuren beheren" kies je per categorie.
+//   - "Accepteren" en "Weigeren" zijn even prominent; via "zelf kiezen" kies je per categorie. De tekst is kort: op een
+//     telefoon ligt de melding over de winkel heen.
 //   - De keuze wordt 12 maanden onthouden en is altijd aan te passen of in te trekken via de footer.
 //     Opslagnaam en termijn staan ook in het inline script in layout.js: houd die gelijk.
 import { openDialog, closeDialog } from './dialog.js';
@@ -138,6 +139,7 @@ function apply(choice) {
 	const record = saveChoice(choice);
 	if (bannerEl) bannerEl.hidden = true;
 	document.documentElement.style.removeProperty('--cookie-hoogte');
+	window.dispatchEvent(new Event('cookiemelding')); // de koopbalk rekent met deze hoogte (product.js)
 	if (dialogEl) closeDialog(dialogEl);
 	const revoked = previous && ((previous.statistics && !record.statistics) || (previous.marketing && !record.marketing));
 	// Bij intrekken eerst Analytics stilzetten, anders zet het de cookies die hieronder worden opgeruimd meteen opnieuw
@@ -165,13 +167,12 @@ function showBanner() {
 		// Noem alleen waar het echt om gaat: statistieken, advertenties of allebei, en van wie de cookies zijn
 		const purpose = [ga4 ? 'hoe de site wordt gebruikt' : '', ads || meta ? 'of advertenties werken' : ''].filter(Boolean).join(' en ');
 		const makers = [ga4 || ads ? 'Google' : '', meta ? 'Meta' : ''].filter(Boolean).join(' en ');
-		bannerEl.innerHTML = '<p><strong>Mag ik meten wat werkt?</strong> Met je toestemming gebruik ik cookies van ' + makers + ' om te zien ' + purpose + '. De winkel werkt ook prima zonder. '
-			+ '<a href="' + root + 'privacy.html#cookies">Meer uitleg</a></p>'
+		bannerEl.innerHTML = '<p><strong>Mag ik meten wat werkt?</strong> Met cookies van ' + makers + ' zie ik ' + purpose + '. '
+			+ '<a href="' + root + 'privacy.html#cookies">Uitleg</a> of <button type="button" class="cookie-banner-prefs" data-consent-prefs>zelf kiezen</button>.</p>'
 			+ '<div class="cookie-banner-actions">'
 			+ '<button type="button" class="btn outline" data-consent-reject>Weigeren</button>'
-			+ '<button type="button" class="btn outline" data-consent-accept>Alles accepteren</button>'
-			+ '</div>'
-			+ '<button type="button" class="cookie-banner-prefs" data-consent-prefs>Voorkeuren beheren</button>';
+			+ '<button type="button" class="btn outline" data-consent-accept>Accepteren</button>'
+			+ '</div>';
 		bannerEl.querySelector('[data-consent-reject]').addEventListener('click', rejectAll);
 		bannerEl.querySelector('[data-consent-accept]').addEventListener('click', acceptAll);
 		bannerEl.querySelector('[data-consent-prefs]').addEventListener('click', showPreferences);
@@ -182,6 +183,7 @@ function showBanner() {
 	bannerEl.hidden = false;
 	// Ruimte onderin vrijhouden zolang de melding staat (zie pages.css): de hoogte plus de afstand tot de onderrand
 	document.documentElement.style.setProperty('--cookie-hoogte', (bannerEl.offsetHeight + 24) + 'px');
+	window.dispatchEvent(new Event('cookiemelding'));
 }
 
 function showPreferences() {

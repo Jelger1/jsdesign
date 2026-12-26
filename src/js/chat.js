@@ -74,10 +74,13 @@ export function initChat() {
 		+ '<button type="button" class="chat-actie" data-chat-opnieuw aria-label="Nieuw gesprek" title="Nieuw gesprek">' + ICOON.opnieuw + '</button>'
 		+ '<button type="button" class="chat-actie" data-chat-sluit aria-label="Sluit de chat" title="Sluiten">' + ICOON.sluit + '</button>'
 		+ '</div>'
-		+ '<div class="chat-log" aria-label="Gesprek met Jelly-bot" tabindex="0"></div>'
+		// Alles tussen de kop en het invoerveld scrolt samen: zo blijft het invoerveld ook met grote letters in beeld
+		+ '<div class="chat-midden" role="group" aria-label="Gesprek met Jelly-bot" tabindex="0">'
+		+ '<div class="chat-log"></div>'
 		+ '<div class="chat-tips"></div>'
 		+ '<p class="chat-status" role="status"></p>'
-		+ '<a class="chat-mens" href="' + esc(naarJelger) + '" hidden>Liever een mens? <strong>Stuur je vraag naar Jelger</strong></a>'
+		+ '<a class="chat-mens" href="' + esc(naarJelger) + '">Liever een mens? <strong>Stuur je vraag naar Jelger</strong></a>'
+		+ '</div>'
 		+ '<p class="sr-only" aria-live="polite" data-chat-voorlezen></p>'
 		+ '<form class="chat-invoer" novalidate>'
 		+ '<label class="sr-only" for="chat-vraag">Je vraag aan Jelly-bot</label>'
@@ -88,15 +91,17 @@ export function initChat() {
 		+ '</section>'
 		+ '<button type="button" class="chat-knop" aria-expanded="false" aria-controls="chat-venster">'
 		+ '<img src="' + esc(avatar) + '" alt="" width="42" height="42" decoding="async" loading="lazy">'
+		// Op de telefoon een kort zichtbaar label naast het gezicht (chat.css). Het hoort bij de naam van de knop: wie met zijn
+		// stem "tik op Vragen" zegt, krijgt hem dan ook
+		+ '<span class="chat-knop-kort">Vragen?</span> '
 		+ '<span class="chat-knop-tekst">Vraag het Jelly-bot</span>'
-		// Op de telefoon een kort zichtbaar label naast het gezicht (chat.css); de schermlezer leest de tekst hierboven
-		+ '<span class="chat-knop-kort" aria-hidden="true">Vragen?</span>'
 		+ '</button>';
 	document.body.appendChild(chat);
 
 	const venster = chat.querySelector('.chat-venster');
 	const knop = chat.querySelector('.chat-knop');
 	const knopTekst = chat.querySelector('.chat-knop-tekst');
+	const midden = chat.querySelector('.chat-midden');
 	const log = chat.querySelector('.chat-log');
 	const tipsEl = chat.querySelector('.chat-tips');
 	const mens = chat.querySelector('.chat-mens');
@@ -104,11 +109,12 @@ export function initChat() {
 	const voorlezen = chat.querySelector('[data-chat-voorlezen]');
 	const form = chat.querySelector('.chat-invoer');
 	const invoer = chat.querySelector('#chat-vraag');
-	const klein = window.matchMedia('(max-width: 600px)');
+	const klein = window.matchMedia('(max-width: 600px), (orientation: landscape) and (max-height: 500px)'); // het venster vult het scherm (chat.css)
 	const muis = window.matchMedia('(hover: hover)');
 
 	let gesprek = lees();
 	let bezig = false;
+	let geopendVia = knop; // waar de focus heen gaat als de chat weer dichtgaat
 	let gewekt = 0;
 
 	function bewaar() {
@@ -158,7 +164,8 @@ export function initChat() {
 	}
 
 	/* ---------- Berichten in beeld ---------- */
-	function naarOnder() { log.scrollTop = log.scrollHeight; }
+	// Naar het laatste bericht; bij een nieuw gesprek begin je bovenaan, bij de welkomsttekst
+	function naarOnder() { midden.scrollTop = gesprek.berichten.length ? midden.scrollHeight : 0; }
 
 	function toon(rol, tekst) {
 		const el = document.createElement('div');
@@ -170,13 +177,12 @@ export function initChat() {
 		return el;
 	}
 
-	// Bij een leeg gesprek de voorbeeldvragen, daarna de weg naar Jelger zelf
+	// Bij een leeg gesprek de voorbeeldvragen. De weg naar Jelger zelf staat er altijd onder.
 	function toonTips() {
 		tipsEl.innerHTML = gesprek.berichten.length ? '' : tips().map(function (t) {
 			return '<button type="button" class="chat-tip">' + esc(t) + '</button>';
 		}).join('');
 		tipsEl.hidden = !tipsEl.firstChild;
-		mens.hidden = !gesprek.berichten.length;
 	}
 
 	function begin() {
@@ -187,25 +193,70 @@ export function initChat() {
 	}
 
 	/* ---------- Open en dicht ---------- */
+	// Vult de chat het hele scherm, dan is de pagina erachter even weg voor toetsenbord en schermlezer. Wat al inert was
+	// (de dichte winkelwagen), blijft dat na het sluiten.
+	let stilgezet = [];
+	function zetPagina() {
+		const vol = !venster.hidden && klein.matches;
+		if (vol) venster.setAttribute('aria-modal', 'true'); else venster.removeAttribute('aria-modal');
+		if (vol && !stilgezet.length) {
+			stilgezet = Array.from(document.body.children).filter(function (el) { return el !== chat && !el.hasAttribute('inert') && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName); });
+			stilgezet.forEach(function (el) { el.setAttribute('inert', ''); });
+		} else if (!vol && stilgezet.length) {
+			stilgezet.forEach(function (el) { el.removeAttribute('inert'); });
+			stilgezet = [];
+		}
+	}
+	klein.addEventListener('change', zetPagina);
+
 	function zet(open, focus) {
 		venster.hidden = !open;
+		zetPagina(); // vóór de focus: een element dat inert is, kan die niet krijgen
 		knop.setAttribute('aria-expanded', String(open));
 		knopTekst.textContent = open ? 'Sluit de chat' : 'Vraag het Jelly-bot';
 		gesprek.open = open;
 		bewaar();
 		if (open) {
+			chat.classList.remove('wacht-op-scroll');
 			wek();
 			naarOnder();
 			// Op een telefoon niet meteen het toetsenbord omhoog: dan zie je de welkomsttekst en de tips niet
 			if (focus) (muis.matches ? invoer : venster).focus();
 		} else if (focus) {
-			knop.focus();
+			// Op een tablet is de zwevende knop op contact verborgen (chat.css): dan gaat de focus naar de regel in de tekst.
+			// Zonder de pagina te verschuiven, want die regel kan ver weg staan
+			const andere = geopendVia.getClientRects().length ? null : Array.from(document.querySelectorAll('[data-chat-open]')).find(function (el) { return el.getClientRects().length; });
+			if (andere) andere.focus({ preventScroll: true });
+			else geopendVia.focus();
 		}
 	}
 
+	// Op een telefoon lag de knop op het eerste scherm over de hoofdknop van de pagina, zoals "Bespreek je project". Hij komt
+	// zodra iemand scrolt (chat.css), of zodra de chat open is geweest, want na het sluiten gaat de focus ernaartoe (zie
+	// zet()). Valt er niets te scrollen, dan staat hij er meteen.
+	function kijk() {
+		if (window.scrollY < 120 && document.documentElement.scrollHeight - window.innerHeight >= 120) return;
+		chat.classList.remove('wacht-op-scroll');
+		window.removeEventListener('scroll', kijk);
+	}
+	chat.classList.add('wacht-op-scroll');
+	window.addEventListener('scroll', kijk, { passive: true });
+	kijk();
+
 	knop.addEventListener('click', function () {
 		if (venster.hidden) track('chat_open', {}); // alleen een klik van de bezoeker, niet het heropenen na doorklikken
+		geopendVia = knop;
 		zet(venster.hidden, true);
+	});
+	// De vaste regels in de winkel ("Vraag het Jelly-bot"): staan verborgen in de HTML, want zonder chat doen ze niets
+	document.querySelectorAll('[data-chat-open]').forEach(function (link) {
+		(link.closest('[data-chat-regel]') || link).hidden = false;
+		link.addEventListener('click', function () {
+			track('chat_open', { via: 'pagina' });
+			geopendVia = link;
+			zet(true, true);
+		});
+		link.addEventListener('pointerenter', wek);
 	});
 	knop.addEventListener('pointerenter', wek);
 	knop.addEventListener('focus', wek);
@@ -222,15 +273,24 @@ export function initChat() {
 	venster.addEventListener('keydown', function (e) {
 		if (e.key === 'Escape') { e.stopPropagation(); zet(false, true); }
 	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && klein.matches && !venster.hidden) zet(false, true);
+	});
 	// Een link naar de site op een telefoon: de chat dicht, anders bedekt hij straks de pagina die je wilde zien
-	log.addEventListener('click', function (e) {
-		if (e.target.closest('[data-chat-link]') && klein.matches) { gesprek.open = false; bewaar(); }
+	venster.addEventListener('click', function (e) {
+		const a = e.target.closest('a[href]');
+		if (!a || !klein.matches) return;
+		// Naar een plek op deze pagina: die schuift achter de chat in beeld, dus de chat moet nu al weg
+		if (a.hash && a.href.split('#')[0] === location.href.split('#')[0]) zet(false, false);
+		else if (a.matches('[data-chat-link]')) { gesprek.open = false; bewaar(); }
 	});
 	// Naar het contactformulier: de chat dicht, zodat hij het formulier niet afdekt
 	mens.addEventListener('click', function () { track('chat_naar_jelger', {}); gesprek.open = false; bewaar(); });
 	tipsEl.addEventListener('click', function (e) {
 		const tip = e.target.closest('.chat-tip');
-		if (tip) vraag(tip.textContent, 'tip');
+		if (!tip) return;
+		vraag(tip.textContent, 'tip');
+		(muis.matches ? invoer : venster).focus(); // de knop verdwijnt: zonder dit raakte de focus kwijt en deed Escape niets
 	});
 	form.addEventListener('submit', function (e) {
 		e.preventDefault();
@@ -238,6 +298,15 @@ export function initChat() {
 		if (!tekst || bezig) return;
 		invoer.value = '';
 		vraag(tekst, 'typen');
+	});
+
+	// Zet de browser deze pagina na de terugknop uit zijn geheugen terug, dan kan het gesprek op een andere pagina zijn
+	// doorgegaan: anders overschreef de volgende vraag dat met de oude versie
+	window.addEventListener('pageshow', function (e) {
+		if (!e.persisted || bezig) return;
+		gesprek = lees();
+		gesprek.open = !venster.hidden;
+		begin();
 	});
 
 	/* ---------- Vragen ---------- */

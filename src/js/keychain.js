@@ -1,8 +1,8 @@
 // "Maak je eigen sleutelhanger": koppelt het invoerveld aan de live preview en aan de knoppen.
 // Werkt op twee plekken: de productpagina (volledige tool) en de teaser op de pijlerpagina Tastbaar en de oude homepage
-// (daar gaat de getypte tekst mee naar de productpagina via ?tekst=...).
+// (daar gaat de getypte tekst mee naar de productpagina via sessionStorage).
 import { drawSign, signToBlob, cleanText, MAX_LENGTH } from './keychain-sign.js';
-import { addAndShow } from './cart-ui.js';
+import { addAndShow, teWijzigen } from './cart-ui.js';
 import { track } from './util.js';
 import { decodeMail } from './mail.js';
 
@@ -11,6 +11,7 @@ function slug(text) {
 }
 
 const siteRoot = document.body.dataset.root || '';
+const TEKST_KEY = 'jd-sleutelhanger'; // de tekst uit de teaser, onderweg naar de productpagina (zie privacy.html)
 
 // Three.js heeft WebGL 2 nodig, en een grafische chip die het vlot kan tekenen ("failIfMajorPerformanceCaveat":
 // zonder bruikbare chip zegt de browser nee). Kan het apparaat dat niet, dan halen we de 3D-code niet eens op.
@@ -34,6 +35,8 @@ function initOne(root) {
 	const needsText = Array.from(root.querySelectorAll('[data-keychain-needs-text]'));
 	const teaserLink = root.querySelector('[data-keychain-link]');
 	const mailLink = root.querySelector('[data-keychain-mail]');
+	const form = root.querySelector('[data-keychain-form]');
+	const uitleg = hint ? hint.textContent : '';
 
 	input.maxLength = MAX_LENGTH;
 
@@ -100,7 +103,7 @@ function initOne(root) {
 			else el.disabled = !value;
 		});
 		if (hint) hint.hidden = Boolean(value);
-		if (teaserLink) teaserLink.href = teaserLink.dataset.keychainLink + (value ? '?tekst=' + encodeURIComponent(value) : '');
+		if (value) toonLeeg(false);
 		if (mailLink) {
 			const subject = 'Nieuwe bestelling sleutelhanger: ' + value;
 			const body = 'Hallo Jelger,\n\nIk wil graag deze sleutelhanger bestellen:\n\n'
@@ -111,17 +114,46 @@ function initOne(root) {
 		}
 	}
 
-	// Tekst meegekregen vanaf de homepage?
+	// Toevoegen zonder tekst: zeg onder het veld wat er nog moet
+	function toonLeeg(fout) {
+		if (!hint) return;
+		hint.textContent = fout ? hint.dataset.leeg : uitleg;
+		hint.classList.toggle('is-fout', fout);
+		if (fout) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+	}
+
+	// De teaser geeft de getypte tekst mee in dit tabblad en niet in het adres: Google en Meta kunnen het adres van een
+	// aangeklikte link meesturen, en wat iemand typt gaat nooit naar hen.
+	let preset = '';
+	if (teaserLink) {
+		teaserLink.addEventListener('click', function () {
+			try { sessionStorage.setItem(TEKST_KEY, text()); } catch (e) { /* geblokkeerd: dan typ je hem op de productpagina */ }
+		});
+	} else {
+		try {
+			preset = sessionStorage.getItem(TEKST_KEY) || '';
+			sessionStorage.removeItem(TEKST_KEY);
+		} catch (e) { /* geblokkeerd */ }
+	}
+	// Oude links hebben de tekst nog in het adres (?tekst=...). Die gaat er meteen uit: GA4 slaat bij een paginaweergave het
+	// hele adres op. Dit draait in dezelfde taak als initConsent, dus vóór Tag Manager het adres leest. Laten staan.
 	const zoek = new URLSearchParams(location.search);
-	const preset = zoek.get('tekst');
-	if (preset && !input.value) input.value = cleanText(preset);
-	// Daarna ?tekst= meteen uit het adres: GA4 slaat bij een paginaweergave het hele adres op, en wat iemand typt gaat
-	// nooit naar Google. Dit draait in dezelfde taak als initConsent, dus vóór Tag Manager het adres leest. Laten staan.
+	preset = preset || zoek.get('tekst') || '';
 	if (zoek.has('tekst')) {
 		zoek.delete('tekst');
 		const rest = zoek.toString();
 		history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
 	}
+	// "Wijzig" in de winkelwagen: de tekst van die regel, en de koopknop past hem aan (cart-ui.js > teWijzigen)
+	const regel = form && teWijzigen(form.dataset.product);
+	if (regel) {
+		const koopKnop = form.querySelector('.pdp-add');
+		const koop = koopKnop.textContent;
+		preset = regel.text;
+		koopKnop.textContent = 'Wijziging bewaren';
+		regel.klaar = function () { koopKnop.textContent = koop; };
+	}
+	if (preset && (regel || !input.value)) input.value = cleanText(preset);
 
 	input.addEventListener('input', update);
 	window.addEventListener('resize', resized);
@@ -153,12 +185,16 @@ function initOne(root) {
 		});
 	}
 
-	const form = root.querySelector('[data-keychain-form]');
 	if (form) {
 		form.addEventListener('submit', function (event) {
 			event.preventDefault();
 			const value = text();
-			if (!value) { input.focus(); return; }
+			if (!value) {
+				toonLeeg(true);
+				input.focus({ preventScroll: true });
+				input.scrollIntoView({ block: 'center' }); // op een telefoon staat het voorbeeld er anders voor
+				return;
+			}
 			addAndShow(form.dataset.product, form.dataset.variant, 'ontwerptool', value);
 		});
 	}
@@ -166,13 +202,14 @@ function initOne(root) {
 
 	update();
 
-	// 3D pas ophalen wanneer de tool (bijna) in beeld is, en dan op een rustig moment
+	// 3D pas ophalen wanneer de tool (bijna) in beeld is, en dan op een rustig moment. Bij de teaser pas als hij echt in beeld
+	// is: die staat halverwege een pagina waar de meesten voor iets anders komen.
 	if ('IntersectionObserver' in window) {
 		const observer = new IntersectionObserver(function (entries) {
 			if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
 			observer.disconnect();
 			if ('requestIdleCallback' in window) requestIdleCallback(load3D, { timeout: 2000 }); else setTimeout(load3D, 300);
-		}, { rootMargin: '300px' });
+		}, { rootMargin: teaserLink ? '0px' : '300px' });
 		observer.observe(stage);
 	}
 }

@@ -47,7 +47,7 @@ function projectUrl(project, root) {
 }
 
 // Responsive <img> met srcset uit het afbeeldingsmanifest.
-// opts: alt, sizes, root, className, eager (boven de vouw), attrs (extra attributen als string),
+// opts: alt, sizes, root, className, eager (boven de vouw; "direct" = wel meteen laden, zonder voorrang), attrs (extra attributen als string),
 //       crop (true = de productuitsnede met het product in het midden, in plaats van de volledige foto)
 function variantsOf(entry, crop) {
 	return crop && entry.crop ? entry.crop.variants : entry.variants;
@@ -70,7 +70,7 @@ function img(manifest, file, opts) {
 		+ ' width="' + largest.w + '" height="' + largest.h + '"'
 		+ ' alt="' + esc(opts.alt || '') + '"'
 		+ (opts.className ? ' class="' + esc(opts.className) + '"' : '')
-		+ (opts.eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"')
+		+ (opts.eager ? (opts.eager === 'direct' ? '' : ' fetchpriority="high"') + ' decoding="async"' : ' loading="lazy" decoding="async"')
 		+ (opts.attrs ? ' ' + opts.attrs : '')
 		+ '>';
 }
@@ -93,6 +93,11 @@ function imgPath(manifest, file, width, root, crop) {
 // srcset van de productuitsnede, voor <link rel="preload">
 function cropSrcset(manifest, file, root) {
 	return variantsOf(manifest[file], true).map(function (v) { return (root || '') + 'assets/img/' + v.file + ' ' + v.w + 'w'; }).join(', ');
+}
+
+// De foto bij een gedeelde link: de eerste productfoto, of een andere als dat in products.json staat ("deelbeeld")
+function deelbeeld(product) {
+	return product.deelbeeld || product.images[0].file;
 }
 
 // Vestigingsadres uit site.json > address. Zolang straat en postcode leeg zijn blijft het bij de plaats
@@ -153,12 +158,13 @@ function uploadField(site, soort, opts) {
 		+ '</div>';
 }
 
-// Het vinkje voor de nieuwsbrief in formulieren: standaard uit, en pas na de bevestigingsknop in de mail sta je op de lijst
-// tekst: een andere zin naast het vinkje (bij afrekenen staat de korting op je volgende bestelling erbij)
+// Het vinkje voor de nieuwsbrief in formulieren: standaard uit (toestemming geef je zelf, dat moet van de AVG), en pas na de
+// bevestigingsknop in de mail sta je op de lijst.
+// tekst: een andere zin onder "Stuur me ook de nieuwsbrief" (bij afrekenen staat de korting op je volgende bestelling erbij)
 function nieuwsbriefCheckbox(id, tekst) {
 	return '<div class="form-consent form-optin">'
 		+ '<label class="form-consent-label" for="' + id + '"><input type="checkbox" id="' + id + '" name="nieuwsbrief" value="ja">'
-		+ '<span>' + esc(tekst || 'Houd me op de hoogte van nieuwe ontwerpen (af en toe een mail, afmelden kan altijd)') + '</span></label>'
+		+ '<span><strong>Stuur me ook de nieuwsbrief</strong> <small>' + esc(tekst || 'Af en toe een mail over nieuwe ontwerpen. Afmelden kan altijd.') + '</small></span></label>'
 		+ '</div>';
 }
 
@@ -172,7 +178,7 @@ function nieuwsbriefForm(bron, root, opts) {
 		+ '<div class="newsletter-row">'
 		+ '<label class="sr-only" for="' + id + '">E-mailadres</label>'
 		+ '<input type="email" id="' + id + '" name="email" required autocomplete="email" placeholder="je@email.nl">'
-		+ '<button type="submit" class="btn btn-primary">Aanmelden</button>'
+		+ '<button type="submit" class="btn btn-primary" disabled>Aanmelden</button>'
 		+ '</div>'
 		+ '<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">'
 		+ '<p class="newsletter-note">Je krijgt eerst een mail om je aanmelding te bevestigen. Zie de <a href="' + (root || '') + 'privacy.html">privacyverklaring</a>.</p>'
@@ -228,6 +234,26 @@ function verzendTarief(site, product) {
 	return Object.keys(tarieven).find(function (k) { return (tarieven[k].types || []).indexOf(product.type) > -1; }) || 'pakket';
 }
 
+// Wat de klant bij een product zelf mag bepalen: een eigen kleur (het wensveld, of "Eigen kleuren" bij de kleurkeuze) of een
+// eigen tekst (wish.soort "tekst"). Zonder wensveld kan het ook, via de opmerkingen bij het afrekenen ("opVerzoek" in
+// products.json). Zo'n uitvoering maakt Jelger speciaal voor die klant en kan niet terug (voorwaarden, art. 6); een kleur
+// die de site standaard aanbiedt, kan dat wel. Leeg: er valt niets te bepalen. Voor de productpagina en voor Jelly-bot.
+function eigenKeuze(product) {
+	if (product.opVerzoek) return product.opVerzoek;
+	if (product.wish) return product.wish.soort === 'tekst' ? 'een eigen tekst' : 'een eigen kleur';
+	return product.kleuren && product.kleuren.length ? 'eigen kleuren' : '';
+}
+
+// De verzendknop van een formulier dat JavaScript nodig heeft (request.js, checkout.js en review.js). Hij staat uit tot het
+// script klaar is: een tik ervoor zou de pagina opnieuw laden met wat je typte in het adres. De formulieren in src/pages
+// (contact, websitecheck, herroepen) en de aanmelding voor de nieuwsbrief doen het net zo. Zonder JavaScript staat erbij wat je kunt
+// doen. In data-bezig zet het script dat het versturen loopt; dat is er voor een schermlezer.
+function verzendKnop(label, id) {
+	return '<noscript><p class="checkout-msg checkout-msg-error">Zet JavaScript aan om dit formulier te versturen.</p></noscript>'
+		+ '<button type="submit"' + (id ? ' id="' + id + '"' : '') + ' class="btn btn-primary btn-block" disabled>' + esc(label) + '</button>'
+		+ '<p class="sr-only" role="status" data-bezig></p>';
+}
+
 // Het seizoen van een product ("seizoen" in products.json) is een naam uit shop.json > seizoenen, zodat de datums op één plek
 // staan. Zet ze bij elk product neer; de build en tools/contract.mjs gebruiken allebei deze functie.
 function zetSeizoenen(products, shop) {
@@ -240,10 +266,18 @@ function zetSeizoenen(products, shop) {
 	return products;
 }
 
+// Eén ding, twee namen: op een smal scherm de woorden van het telefoonmenu ("3D-printen"), op een breed scherm de naam van de
+// pijler die daar in het menu staat ("Tastbaar"). Opmaak: product.css
+function tweeNamen(breed, smal) {
+	return smal && smal !== breed
+		? '<span class="naam-breed">' + esc(breed) + '</span><span class="naam-smal">' + esc(smal) + '</span>' : esc(breed);
+}
+
 module.exports = {
 	aantalTekst: aantalTekst, verkooppuntenZin: verkooppuntenZin, verzendTarief: verzendTarief, zetSeizoenen: zetSeizoenen,
 	esc: esc, euro: euro, minPrice: minPrice, priceLabel: priceLabel, priceHtml: priceHtml, productUrl: productUrl, projectUrl: projectUrl,
-	img: img, imgPath: imgPath, srcset: srcset, cropSrcset: cropSrcset, jsonLd: jsonLd, fill: fill,
+	img: img, imgPath: imgPath, srcset: srcset, cropSrcset: cropSrcset, deelbeeld: deelbeeld, jsonLd: jsonLd, fill: fill,
 	addressLine: addressLine, privacyCheckbox: privacyCheckbox, mailCode: mailCode, mailLink: mailLink,
+	eigenKeuze: eigenKeuze, verzendKnop: verzendKnop, tweeNamen: tweeNamen,
 	uploadField: uploadField, nieuwsbriefCheckbox: nieuwsbriefCheckbox, nieuwsbriefForm: nieuwsbriefForm
 };

@@ -14,6 +14,16 @@ export function euro(amount) {
 
 export const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Een melding onder de verzendknop valt al snel buiten het scherm: wie de knop onderaan zijn scherm aantikt, ziet dan niet
+// dat het gelukt is. Staat hij niet helemaal vrij in beeld, dan schuift de pagina net ver genoeg. De ruimte voor de vaste
+// kop, de cookiemelding, de koopbalk en de chatknop telt mee (scroll-padding in styles.css en pages.css). Past hij niet in
+// wat er overblijft (een klein scherm met de cookiemelding open), dan komt het begin in beeld.
+export function toonInBeeld(element) {
+	const html = getComputedStyle(document.documentElement);
+	const ruimte = window.innerHeight - (parseFloat(html.scrollPaddingTop) || 0) - (parseFloat(html.scrollPaddingBottom) || 0);
+	element.scrollIntoView({ block: element.offsetHeight > ruimte ? 'start' : 'nearest', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+}
+
 // Verstuurt een formulier naar de Supabase-functie "formulier" (supabase/functions/formulier/index.ts).
 // Die slaat het op en mailt een bevestiging naar de bezoeker en een overzicht naar mij.
 // Geeft het antwoord terug ({ ok, id, ... }) of gooit een fout met een melding die je zo kunt tonen.
@@ -24,10 +34,14 @@ const BACKEND = document.documentElement.dataset.backend || '';
 // bevestiging onderweg), dus eerst in de mail kijken voordat je het opnieuw probeert: anders kan er een dubbele
 // bestelling ontstaan.
 const TIJDSLIMIET = 25000;
-const TE_LANG = 'Het versturen duurt te lang. Kijk eerst in je mail of de bevestiging binnen is; is die er niet, probeer het dan opnieuw.';
+const KIJK_EERST = 'Kijk eerst in je mail of de bevestiging binnen is; is die er niet, probeer het dan opnieuw.';
+const TE_LANG = 'Het versturen duurt te lang. ' + KIJK_EERST;
+const WEGGEVALLEN = 'De verbinding viel weg. ' + KIJK_EERST;
+const GEEN_VERBINDING = 'Geen verbinding. Controleer je internet en probeer het opnieuw.';
 
 export function verstuur(gegevens) {
 	if (!BACKEND) return Promise.reject(new Error('Versturen lukt nu niet. Mail me gerust direct.'));
+	const offline = navigator.onLine === false; // was er al geen internet, dan is er zeker niets verstuurd
 	const stop = 'AbortController' in window ? new AbortController() : null;
 	const wekker = stop ? setTimeout(function () { stop.abort(); }, TIJDSLIMIET) : 0;
 	const afgebroken = function () { return Boolean(stop && stop.signal.aborted); };
@@ -37,7 +51,8 @@ export function verstuur(gegevens) {
 		body: JSON.stringify(Object.assign({ pagina: location.href, duur: Math.round(performance.now()) }, gegevens)),
 		signal: stop ? stop.signal : undefined
 	}).catch(function () {
-		throw new Error(afgebroken() ? TE_LANG : 'Geen verbinding. Controleer je internet en probeer het opnieuw.');
+		// Viel het internet pas tijdens het versturen weg, dan kan een formulier (soort) net wel zijn aangekomen
+		throw new Error(afgebroken() ? TE_LANG : (gegevens.soort && !offline ? WEGGEVALLEN : GEEN_VERBINDING));
 	}).then(function (response) {
 		return response.json().catch(function () {
 			if (afgebroken()) throw new Error(TE_LANG);
@@ -60,9 +75,9 @@ export function track(event, params) {
 }
 
 // Winkelwagenregels -> GA4 "items". item_variant is alleen de vaste variant: de tekst die een klant zelf typt
-// (naam op een sleutelhanger, kleurwens) gaat nooit naar Google.
+// (naam op een sleutelhanger, kleurwens) gaat nooit naar Google. feed_id is het nummer uit de productfeed, voor Meta.
 export function trackItems(lines) {
 	return lines.map(function (line) {
-		return { item_id: line.id, item_name: line.name, item_variant: line.variantLabel || undefined, price: line.price, quantity: line.qty };
+		return { item_id: line.id, item_name: line.name, item_variant: line.variantLabel || undefined, price: line.price, quantity: line.qty, feed_id: line.feedId };
 	});
 }

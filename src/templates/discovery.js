@@ -20,7 +20,7 @@ function robots(site, mode) {
 
 function prijs(product) {
 	const prices = (product.variants || []).map(function (v) { return v.price; });
-	if (!prices.length) return '';
+	if (!prices.length) return h.minPrice(product) == null ? '' : 'vanaf ' + h.euro(h.minPrice(product)); // de Custom Lightbox
 	const min = Math.min.apply(null, prices);
 	return (prices.length > 1 ? 'vanaf ' : '') + h.euro(min);
 }
@@ -113,6 +113,31 @@ function verzendRegel(site, p) {
 		+ (teLaag ? (Math.max.apply(null, prijzen) < s.minimum ? '; één stuk is' : '; de goedkoopste uitvoering is') + ' te weinig om te verzenden (minimum ' + h.euro(s.minimum) + ')' : '');
 }
 
+// Kan dit product terug? Per product, want uit de algemene regel haalde hij dat een gewone Koempel-eend niet terug kan, omdat
+// elk product na de bestelling wordt geprint (proef van 25-12-2026).
+function terugRegel(p) {
+	if (p.sale === 'request') return 'Nee: hij wordt met het logo of ontwerp van de klant alleen voor die klant gemaakt.';
+	if (p.sale !== 'cart') return undefined;
+	if (p.personalize) return 'Nee: hij krijgt de tekst van de klant en wordt alleen voor die klant gemaakt.';
+	const eigen = h.eigenKeuze(p);
+	return 'Ja, als de klant het binnen 14 dagen na ontvangst meldt.' + (eigen ? ' Alleen niet met ' + eigen + '.' : '');
+}
+
+// De maten, uitvoeringen en kleuren van een product, zoals ze op de productpagina staan
+function productKennis(p) {
+	const vast = p.kleuren || (p.wish && p.wish.vast) || [];
+	const eigen = h.eigenKeuze(p);
+	const kleuren = vast.map(function (k) { return k.naam; }).concat(/kleur/.test(eigen) ? [eigen + ' (in overleg)'] : []);
+	const specs = {};
+	p.specs.forEach(function (s) { specs[s.label] = s.value; });
+	return {
+		kort: p.kern.pagina.join(', '),
+		specificaties: p.specs.length ? specs : undefined,
+		uitvoeringen: p.sale === 'cart' && p.variants.length > 1 ? p.variants.map(function (v) { return v.label + ': ' + h.euro(v.price); }) : undefined,
+		kleuren: kleuren.length ? kleuren : undefined
+	};
+}
+
 // De kennisbank voor Jelly-bot: de server (server/server.js) haalt hem elk half uur op. Bewust zonder e-mailadres: dat leest elke robot.
 function kennis(ctx) {
 	const site = ctx.site;
@@ -149,8 +174,8 @@ function kennis(ctx) {
 			nieuwOntwerp: 'Een nieuw 3D-model ontwerpt Jelger alleen voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). Dat geldt ook voor een model van een gebouw. Voor particulieren maakt hij geen nieuw ontwerp, dus ook geen model van hun eigen huis. Een particulier kan wel een eigen 3D-bestand laten printen via de 3D-printservice, en de Custom Lightbox en de sleutelhanger met eigen tekst bestellen.',
 			categorieen: (site.categoryPages || []).map(function (cat) { return { naam: cat.label, url: site.url + '/' + cat.slug + '.html' }; }),
 			producten: ctx.products.map(function (p) {
-				return { id: p.id, naam: p.name, prijs: prijs(p), url: site.url + '/' + h.productUrl(p), type: site.types[p.type].label, collectie: site.collections[p.collection].label, verkoop: p.sale,
-					verzending: verzendRegel(site, p), teKoopTotEnMet: p.seizoen ? p.seizoen.tot : undefined };
+				return Object.assign({ id: p.id, naam: p.name, prijs: prijs(p), url: site.url + '/' + h.productUrl(p), type: site.types[p.type].label, collectie: site.collections[p.collection].label, verkoop: p.sale },
+					productKennis(p), { verzending: verzendRegel(site, p), terugsturen: terugRegel(p), teKoopTotEnMet: p.seizoen ? p.seizoen.tot : undefined });
 			}),
 			printservice: Object.assign({ url: site.url + '/3d-printservice.html' }, site.printService)
 		},

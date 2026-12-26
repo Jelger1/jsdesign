@@ -41,3 +41,7 @@ table {
 	border-collapse: collapse;
 	border-spacing: 0;
 }
+/* Een oude browser (iOS 15.3 en ouder) kent <dialog> niet en liet het menu open over de hele site liggen */
+dialog:not([open]) {
+	display: none;
+}

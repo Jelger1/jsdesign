@@ -1,8 +1,11 @@
-// Productpagina: galerij, variantkeuze met live prijs, toevoegen en de mobiele koopbalk.
-import { addAndShow } from './cart-ui.js';
+// Productpagina: galerij, kleur- en uitvoeringskeuze met de prijs en de bon erbij, toevoegen en de koopbalk.
+import { addAndShow, teWijzigen } from './cart-ui.js';
 import { openLightbox } from './lightbox.js';
 import catalog from './catalog.js';
+import { NOG_AFSTEMMEN, vasteKleur, feedId } from './regels.js';
 import { euro, prefersReducedMotion, track as trackEvent } from './util.js';
+
+const GLIJ = prefersReducedMotion ? 'auto' : 'smooth';
 
 function initGallery() {
 	const gallery = document.querySelector('[data-gallery]');
@@ -10,8 +13,10 @@ function initGallery() {
 	const track = gallery.querySelector('[data-slides]');
 	const slides = Array.from(track.children);
 	const thumbs = Array.from(gallery.querySelectorAll('[data-slide]'));
+	const teller = gallery.querySelector('[data-teller]');
 
 	function setActive(index) {
+		if (teller) teller.textContent = index + 1;
 		thumbs.forEach(function (thumb, i) {
 			thumb.classList.toggle('is-active', i === index);
 			if (i === index) thumb.setAttribute('aria-current', 'true');
@@ -22,17 +27,22 @@ function initGallery() {
 	thumbs.forEach(function (thumb) {
 		thumb.addEventListener('click', function () {
 			const slide = slides[Number(thumb.dataset.slide)];
-			track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+			track.scrollTo({ left: slide.offsetLeft - slides[0].offsetLeft, behavior: GLIJ });
 		});
 	});
 
-	// De actieve thumbnail volgt het swipen
-	if (thumbs.length && 'IntersectionObserver' in window) {
+	// De kleine foto en de teller volgen het swipen. De volgende foto gluurt op een telefoon al om de hoek, dus een foto
+	// telt pas als hij voor het grootste deel in beeld is. (Op de verhouding letten, niet op isIntersecting: dat is in
+	// Safari en Firefox al waar bij een randje.)
+	if (slides.length > 1 && 'IntersectionObserver' in window) {
+		const zichtbaar = slides.map(function () { return 0; });
 		const observer = new IntersectionObserver(function (entries) {
-			entries.forEach(function (entry) {
-				if (entry.isIntersecting) setActive(slides.indexOf(entry.target));
-			});
-		}, { root: track, threshold: 0.6 });
+			entries.forEach(function (entry) { zichtbaar[slides.indexOf(entry.target)] = entry.intersectionRatio; });
+			// Staan er twee naast elkaar (kleine tablet, liggende telefoon), dan telt de eerste, en aan het eind de laatste
+			const eerste = zichtbaar.findIndex(function (deel) { return deel >= 0.6; });
+			const einde = track.scrollLeft > 0 && zichtbaar[slides.length - 1] >= 0.98;
+			if (eerste !== -1) setActive(einde ? slides.length - 1 : eerste);
+		}, { root: track, threshold: [0.6, 0.98] });
 		slides.forEach(function (slide) { observer.observe(slide); });
 	}
 
@@ -42,86 +52,121 @@ function initGallery() {
 		button.addEventListener('click', function () {
 			// Pas bij het klikken uitlezen: de kleurkeuze kan de eerste foto intussen hebben gewisseld
 			const photos = zoomButtons.map(function (b) { return { src: b.dataset.full, alt: b.dataset.alt }; });
-			openLightbox(photos, Number(button.dataset.zoom), heading ? heading.textContent : '');
+			openLightbox(photos, Number(button.dataset.zoom), heading ? heading.textContent : '', function (laatst) {
+				track.scrollTo({ left: slides[laatst].offsetLeft - slides[0].offsetLeft, behavior: 'instant' }); // verder waar je was
+				return zoomButtons[laatst];
+			});
 		});
 	});
 }
 
-// Lamp met kleurkeuze: de gekozen kleur en de stand (aan/uit) bepalen de eerste foto. Alleen die foto wisselt;
-// de rest van de galerij (sfeer, detail, opbouw) blijft staan.
-function initKleuren() {
-	const form = document.querySelector('.pdp-form');
-	const dia = document.querySelector('[data-kleur-dia]');
-	if (!form || !dia || !form.elements.kleur) return;
-	const img = dia.querySelector('img');
-	const zoom = dia.querySelector('[data-zoom]');
-	const label = dia.querySelector('[data-weergave]');
-	const knoppen = Array.from(dia.querySelectorAll('[data-licht]'));
-	const thumb = document.querySelector('.pdp-thumb[data-slide="0"] img');
-	const wens = form.querySelector('[data-kleur-wens]');
-	let stand = 'aan';
+function gekozenKleur(form) {
+	return form.querySelector('input[name="kleur"]:checked');
+}
 
-	function gekozen() {
-		return form.querySelector('input[name="kleur"]:checked');
+// ?kleur=… en ?uitvoering=… in het adres kiezen alvast (de link in de winkelwagen, en ?variant=… uit de Google-feed).
+// Geeft terug of er iets gekozen is. Zette de browser na de terugknop zelf een keuze terug, dan gaat die daarna voor.
+function kiesUitAdres(form) {
+	const vraag = new URLSearchParams(location.search);
+	let gekozen = false;
+	function kies(naam, waarde) {
+		if (!waarde) return;
+		const veld = Array.from(form.querySelectorAll('input[type="radio"][name="' + naam + '"]')).find(function (r) { return r.value === waarde || r.dataset.tekst === waarde; });
+		if (veld) { veld.checked = true; gekozen = true; }
 	}
+	kies('kleur', vraag.get('kleur'));
+	kies('variant', vraag.get('uitvoering') || vraag.get('variant'));
+	return gekozen;
+}
 
-	function toon() {
-		const keuze = gekozen();
-		// "Eigen kleuren" heeft geen foto: dan blijft de laatst gekozen kleur staan
-		const bron = keuze && keuze.dataset[stand] ? keuze : toon.vorige;
-		if (!bron) return;
-		toon.vorige = bron;
+// "Wijzig" in de winkelwagen: de kleur en de uitvoering staan in het adres (kiesUitAdres), wat je zelf typte komt uit de wagen
+function vulTekst(form, regel) {
+	const veld = form.elements.wish;
+	if (!veld || vasteKleur(catalog[regel.id], regel.text)) return;
+	const eigen = regel.text.replace(/^Eigen: /, '');
+	veld.value = eigen === NOG_AFSTEMMEN ? '' : eigen;
+}
+
+// Kleurkeuze: de naam van de kleur boven de stalen, het tekstveld bij een eigen kleur en, bij een lamp, de eerste foto.
+// Alleen die foto wisselt; de rest van de galerij (sfeer, detail, opbouw) blijft staan.
+function initKleuren(form) {
+	if (!form.querySelector('input[name="kleur"]')) return;
+	const naam = form.querySelector('[data-kleur-naam]');
+	const wens = form.querySelector('[data-kleur-wens]');
+	const dia = document.querySelector('[data-kleur-dia]');
+	const img = dia && dia.querySelector('img');
+	const zoom = dia && dia.querySelector('[data-zoom]');
+	const label = dia && dia.querySelector('[data-weergave]');
+	const knoppen = dia ? Array.from(dia.querySelectorAll('[data-licht]')) : [];
+	const klein = document.querySelectorAll('.pdp-thumb[data-slide="0"] img, [data-sticky-foto]');
+	const beginknop = knoppen.find(function (k) { return k.getAttribute('aria-pressed') === 'true'; });
+	let stand = beginknop ? beginknop.dataset.licht : 'aan'; // zoals de eerste foto in de HTML staat
+	let zelfGezet = false; // koos de bezoeker zelf aan of uit?
+	let vorige = form.querySelector('input[name="kleur"]'); // de laatste kleur met een foto; "Eigen kleuren" heeft er geen
+
+	function toonFoto() {
+		if (!dia) return;
+		const keuze = gekozenKleur(form);
+		const bron = keuze && keuze.dataset[stand] ? keuze : vorige;
+		vorige = bron;
 		const b = JSON.parse(bron.dataset[stand]);
-		img.srcset = b.srcset;
-		img.src = b.src;
-		img.alt = b.alt;
-		zoom.dataset.full = b.full;
-		zoom.dataset.alt = b.alt;
+		if (img.getAttribute('src') !== b.src) {
+			img.srcset = b.srcset;
+			img.src = b.src;
+			img.alt = b.alt;
+			zoom.dataset.full = b.full;
+			zoom.dataset.alt = b.alt;
+			klein.forEach(function (k) { k.srcset = b.srcset; k.src = b.src; });
+		}
 		if (label) label.hidden = !b.d3;
-		if (thumb) { thumb.srcset = b.srcset; thumb.src = b.src; }
 		knoppen.forEach(function (k) { k.setAttribute('aria-pressed', String(k.dataset.licht === stand)); });
 	}
 
-	// Naar de eerste foto, zodat je de wissel ook ziet als je verder in de galerij stond
-	function naarEerste() {
-		const track = dia.parentElement;
-		if (track.scrollLeft > 4) track.scrollTo({ left: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+	function toon() {
+		const keuze = gekozenKleur(form);
+		if (naam && keuze) naam.textContent = keuze.dataset.naam;
+		// Alleen tonen, niet de focus verplaatsen: wie met de pijltjes door de kleuren gaat, moet terug kunnen
+		if (wens && keuze) wens.hidden = keuze.value !== 'eigen';
+		toonFoto();
 	}
 
 	knoppen.forEach(function (k) {
 		k.addEventListener('click', function () {
 			stand = k.dataset.licht;
-			toon();
+			zelfGezet = true;
+			toonFoto();
 		});
 	});
 
 	form.addEventListener('change', function (event) {
 		if (event.target.name !== 'kleur') return;
-		const eigen = event.target.value === 'eigen';
-		// Alleen tonen, niet de focus verplaatsen: wie met de pijltjes door de kleuren gaat, moet terug kunnen
-		if (wens) wens.hidden = !eigen;
+		// Met de lamp aan is de voet bijna zwart en kleurt het licht de kap: wie een kleur kiest, ziet hem met de lamp uit
+		if (!zelfGezet && event.target.value !== 'eigen') stand = 'uit';
 		toon();
-		naarEerste();
+		// Naar de eerste foto, zodat je de wissel ook ziet als je verder in de galerij stond
+		const track = dia && dia.parentElement;
+		if (track && track.scrollLeft > 4) track.scrollTo({ left: 0, behavior: GLIJ });
 	});
+	// De eerste kleur staat al goed in de HTML; koos het adres een andere, dan zie je die meteen met de lamp uit
+	if (!form.querySelector('input[name="kleur"]').checked) stand = 'uit';
 	toon();
 	// Na de terugknop zet de browser je keuze pas na dit script terug: foto en tekstveld dan opnieuw gelijk zetten
-	window.addEventListener('pageshow', function () {
-		const keuze = gekozen();
-		if (wens && keuze) wens.hidden = keuze.value !== 'eigen';
-		toon();
-	});
+	window.addEventListener('pageshow', toon);
 }
 
-function initBuyForm() {
-	const form = document.querySelector('.pdp-form');
-	if (!form) return;
+// regel: de regel uit de wagen die je aan het wijzigen bent (teWijzigen), of null
+function initBuyForm(form, alGekozen, regel) {
 	const priceEl = document.getElementById('pdp-price');
+	const koopKnop = form.querySelector('.pdp-add');
 	const sticky = document.querySelector('[data-sticky]');
-	const stickyPrice = sticky ? sticky.querySelector('[data-sticky-price]') : null;
+	const stickyPrice = sticky && sticky.querySelector('[data-sticky-price]');
+	const stickyKeuze = sticky && sticky.querySelector('[data-sticky-keuze]');
+	const stickyKnop = sticky && sticky.querySelector('[data-sticky-add]');
+	const bonnen = Array.from(form.querySelectorAll('[data-bon-variant]'));
+	const keuzes = Array.from(form.querySelectorAll('[data-keuze]'));
 
 	function selectedVariant() {
-		const field = form.elements.variant;
-		return field.value;
+		return form.elements.variant.value;
 	}
 
 	// Een eigen tekst die bij één uitvoering hoort (Rolduc-lijst "Met eigen tekst"): het veld staat er alleen als die
@@ -137,11 +182,6 @@ function initBuyForm() {
 		form.elements.wish.setAttribute('aria-invalid', String(fout));
 		form.elements.wish.setAttribute('aria-describedby', fout ? 'pdp-wish-fout pdp-wish-hint' : 'pdp-wish-hint');
 	}
-	function syncTekst() {
-		if (!tekstVak) return;
-		tekstVak.hidden = !tekstNodig();
-		toonTekstFout(false);
-	}
 	function tekstOntbreekt() {
 		if (!tekstNodig() || form.elements.wish.value.trim()) return false;
 		tekstVak.hidden = false;
@@ -152,34 +192,40 @@ function initBuyForm() {
 	if (tekstVak) form.elements.wish.addEventListener('input', function () { if (!tekstFout.hidden) toonTekstFout(false); });
 
 	// Wens van de klant (bv. een kleurwens); gaat als tekst mee met de winkelwagenregel.
-	// Met een kleurkeuze: de tekst van de gekozen combinatie, of "Eigen: ..." met wat de klant zelf typte.
+	// Met een kleurkeuze: de tekst van de gekozen kleur, of "Eigen: ..." met wat de klant zelf typte.
 	function wish() {
 		if (tekstVak && !tekstNodig()) return ''; // de eigen tekst hoort bij een andere uitvoering
-		const kleur = form.querySelector('input[name="kleur"]:checked');
+		const kleur = gekozenKleur(form);
 		if (kleur && kleur.value !== 'eigen') return kleur.dataset.tekst;
 		let eigen = form.elements.wish ? form.elements.wish.value.trim() : '';
 		if (tekstVak) eigen = eigen.toLocaleUpperCase('nl-NL'); // de lijst wordt in hoofdletters geprint, het veld toont dat al
-		if (kleur) return 'Eigen: ' + (eigen || 'kleur nog afstemmen');
+		if (kleur) return 'Eigen: ' + (eigen || NOG_AFSTEMMEN);
 		return eigen;
 	}
 
-	form.addEventListener('change', function (event) {
-		if (event.target.name !== 'variant') return;
-		syncTekst();
-		const label = euro(event.target.dataset.price);
-		priceEl.textContent = label;
-		if (stickyPrice) stickyPrice.textContent = label;
-	});
-
-	// De prijs van de aangevinkte uitvoering; ook na de terugknop, want dan zet de browser je keuze pas later terug
+	// Prijs, bon, tekstveld en koopbalk volgen de keuze. Ook na de terugknop, want dan zet de browser je keuze pas later terug.
 	function syncKeuze() {
+		const variant = selectedVariant();
 		const checked = form.querySelector('input[name="variant"]:checked');
 		if (checked) {
-			priceEl.textContent = euro(checked.dataset.price);
-			if (stickyPrice) stickyPrice.textContent = euro(checked.dataset.price);
+			const label = euro(checked.dataset.price);
+			if (priceEl.textContent !== label) priceEl.textContent = label;
+			if (stickyPrice) stickyPrice.textContent = label;
 		}
-		syncTekst();
+		bonnen.forEach(function (bon) { bon.hidden = bon.dataset.bonVariant !== variant; });
+		if (tekstVak) {
+			tekstVak.hidden = !tekstNodig();
+			toonTekstFout(false);
+		}
+		if (stickyKeuze) {
+			const kleur = gekozenKleur(form);
+			const tegel = checked && checked.closest('.tegel');
+			stickyKeuze.textContent = [kleur ? kleur.dataset.naam : '', tegel ? tegel.querySelector('.tegel-naam').textContent : ''].filter(Boolean).join(' · ');
+		}
 	}
+	form.addEventListener('change', function (event) {
+		if (event.target.name === 'variant' || event.target.name === 'kleur') syncKeuze();
+	});
 	syncKeuze();
 	window.addEventListener('pageshow', syncKeuze);
 
@@ -189,33 +235,99 @@ function initBuyForm() {
 		addAndShow(form.dataset.product, selectedVariant(), 'product', wish());
 	});
 
-	// Mobiele koopbalk: zichtbaar zolang de echte knop niet in beeld is. Dus ook direct bij
-	// binnenkomst, zodat prijs en koopknop op een telefoon altijd zonder scrollen te zien zijn.
-	if (sticky && 'IntersectionObserver' in window) {
-		sticky.querySelector('[data-sticky-add]').addEventListener('click', function () {
-			if (tekstOntbreekt()) return;
-			addAndShow(form.dataset.product, selectedVariant(), 'sticky', wish());
-		});
-		new IntersectionObserver(function (entries) {
-			sticky.hidden = entries[0].isIntersecting;
+	// De koopbalk: zichtbaar zolang de echte knop niet in beeld is. Op een telefoon dus ook direct bij binnenkomst, zodat je
+	// prijs en knop altijd ziet. Valt er iets te kiezen, dan brengt de knop je eerst naar de keuze: niemand legt zo
+	// ongevraagd de eerste kleur in de wagen. Heb je de keuze gezien of gemaakt, dan is het de gewone koopknop.
+	const kies = sticky && keuzes.length ? sticky.dataset.kies : '';
+	let gezien = !kies || alGekozen;
+	let wijzigt = Boolean(regel);
+	function toonKnop() {
+		const koop = wijzigt ? 'Wijziging bewaren' : 'In winkelwagen';
+		if (koopKnop.textContent !== koop) koopKnop.textContent = koop;
+		if (stickyKnop) stickyKnop.textContent = gezien ? koop : kies;
+	}
+	if (regel) {
+		toonKnop();
+		regel.klaar = function () { wijzigt = false; toonKnop(); };
+		// Op een telefoon stond de keuze onder de koopbalk: je zag alleen "Wijziging bewaren"
+		const wens = form.elements.wish;
+		const doel = wens && wens.offsetParent ? wens : keuzes[keuzes.length - 1];
+		// De balk zelf komt pas straks in beeld (volgKnop), maar zijn hoogte moet nu al meetellen: bij grote letters is hij hoog
+		if (sticky) {
+			const verborgen = sticky.hidden;
+			sticky.hidden = false;
+			document.documentElement.style.setProperty('--koopbalk-hoogte', sticky.offsetHeight + 'px');
+			sticky.hidden = verborgen;
+		}
+		if (doel) doel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+	}
+	if (!sticky || !('IntersectionObserver' in window)) return;
+	function keuzeGezien() {
+		gezien = true;
+		toonKnop();
+	}
+	toonKnop();
+	if (!gezien) {
+		form.addEventListener('change', keuzeGezien, { once: true });
+		const kijker = new IntersectionObserver(function (entries) {
+			if (entries[entries.length - 1].intersectionRatio < 0.89) return;
+			kijker.disconnect();
+			keuzeGezien();
+		}, { threshold: 0.9, rootMargin: '-60px 0px -72px 0px' }); // tussen de header en de koopbalk
+		kijker.observe(keuzes[keuzes.length - 1]);
+	}
+	stickyKnop.addEventListener('click', function () {
+		if (!gezien) {
+			keuzes[0].scrollIntoView({ block: 'start', behavior: GLIJ });
+			const eerste = keuzes[0].querySelector('input:checked');
+			if (eerste) eerste.focus({ preventScroll: true });
+			setTimeout(keuzeGezien, 600); // op een laag scherm past de keuze nooit helemaal in beeld: de volgende tik koopt
+			return;
+		}
+		if (tekstOntbreekt()) return;
+		addAndShow(form.dataset.product, selectedVariant(), 'sticky', wish());
+	});
+	// De balk gaat weg zodra de echte knop in beeld is. Een knop achter de cookiemelding telt niet: dan was er geen enkele
+	// koopknop te zien. Komt of gaat die melding (consent.js), dan opnieuw meten. Op een breed scherm staat de melding naast
+	// de knop en telt hij niet mee, anders zie je twee koopknoppen tegelijk.
+	let knopKijker = null;
+	function volgKnop() {
+		if (knopKijker) knopKijker.disconnect();
+		const melding = document.querySelector('.cookie-banner:not([hidden])');
+		const erover = melding && melding.getBoundingClientRect().right > koopKnop.getBoundingClientRect().left;
+		const cookie = erover ? Math.ceil(parseFloat(document.documentElement.style.getPropertyValue('--cookie-hoogte')) || 0) : 0;
+		knopKijker = new IntersectionObserver(function (entries) {
+			sticky.hidden = entries[entries.length - 1].intersectionRatio >= 0.59;
+			if (sticky.hidden && !gezien) keuzeGezien(); // wie bij de knop is, is de keuze gepasseerd
 			// Ruimte onderin voor focus en ankers zolang de balk staat (pages.css > scroll-padding-bottom)
 			if (sticky.hidden) document.documentElement.style.removeProperty('--koopbalk-hoogte');
 			else document.documentElement.style.setProperty('--koopbalk-hoogte', sticky.offsetHeight + 'px');
-		}).observe(form.querySelector('.pdp-add'));
+		}, { threshold: 0.6, rootMargin: '-60px 0px -' + cookie + 'px 0px' });
+		knopKijker.observe(form.querySelector('.pdp-add'));
 	}
+	volgKnop();
+	window.addEventListener('cookiemelding', volgKnop);
 }
 
 function trackView() {
 	const el = document.querySelector('[data-product]');
 	const product = el && catalog[el.dataset.product];
 	if (!product) return;
-	const price = product.variants.length ? product.variants[0].price : undefined;
-	trackEvent('view_item', { ecommerce: { currency: 'EUR', value: price, items: [{ item_id: el.dataset.product, item_name: product.name, price: price }] } });
+	const veld = document.querySelector('.pdp-form input[name="variant"]:checked'); // de link kan een andere uitvoering kiezen
+	const variant = product.variants.find(function (v) { return veld && v.id === veld.value; }) || product.variants[0];
+	const price = variant ? variant.price : undefined;
+	trackEvent('view_item', { ecommerce: { currency: 'EUR', value: price, items: [{ item_id: el.dataset.product, item_name: product.name, price: price, feed_id: variant && feedId(el.dataset.product, product, variant.id) }] } });
 }
 
 export function initProduct() {
 	initGallery();
-	initKleuren();
-	initBuyForm();
+	const form = document.querySelector('.pdp-form');
+	if (form) {
+		const regel = teWijzigen(form.dataset.product);
+		const alGekozen = kiesUitAdres(form) || Boolean(regel);
+		if (regel) vulTekst(form, regel);
+		initKleuren(form);
+		initBuyForm(form, alGekozen, regel);
+	}
 	trackView();
 }

@@ -19,7 +19,7 @@
 <h2>2. Welke gegevens verwerk ik, waarom en hoe lang?</h2>
 <p>Ik verwerk alleen gegevens die je zelf aan mij geeft{{usageData}}. Ik gebruik ze alleen voor de doelen hieronder.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Gegevens, grondslag en bewaartermijn">
-<table class="text-table">
+<table class="text-table text-table--blokjes">
 	<thead>
 		<tr><th scope="col">Doel</th><th scope="col">Gegevens</th><th scope="col">Grondslag (AVG)</th><th scope="col">Bewaartermijn</th></tr>
 	</thead>
@@ -110,8 +110,10 @@
 <ul>
 	<li><strong>Noodzakelijk:</strong> de inhoud van je winkelwagen en je cookiekeuze worden in je eigen browser bewaard (localStorage). Die gegevens blijven op jouw apparaat tot je zelf een bestelling verstuurt.
 		<ul>
-			<li>Kom je terug met iets in je winkelwagen, dan onthoudt je tabblad (sessionStorage) dat je de melding "Je winkelwagen staat nog klaar" al hebt gezien, zodat hij maar één keer per bezoek verschijnt.</li>
+			<li>Kom je terug met iets in je winkelwagen, dan onthoudt je tabblad (sessionStorage) dat je de melding "Je wagen staat nog klaar" al hebt gezien, zodat hij maar één keer per bezoek verschijnt.</li>
+			<li>Typ je op een andere pagina alvast de tekst voor een sleutelhanger, dan neemt je tabblad die mee naar de productpagina (sessionStorage). Daar wordt hij meteen weer gewist.</li>
 			<li>Ook de melding over de nieuwsbrief onthoudt in je browser hoe lang je in dit bezoek op de site bent (sessionStorage), en of je hem wegklikte of je al aanmeldde (localStorage), zodat hij je niet steeds opnieuw vraagt.</li>
+			<li>Vul je bij het afrekenen je gegevens in, dan bewaart je tabblad ze (sessionStorage), zodat ze er nog staan als je eerst verder winkelt. Hetzelfde geldt voor je keuze tussen verzenden en ophalen. Na het versturen of als je het tabblad sluit, zijn ze weg.</li>
 			<li>Na een bestelling bewaart je tabblad het overzicht van je aanvraag voor de bedankpagina, en bij het wisselen van pagina onthoudt het wanneer je vertrok, voor de overgang tussen de pagina's (allebei sessionStorage).</li>
 		</ul>
 		Hiervoor is geen toestemming nodig.</li>

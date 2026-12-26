@@ -10,7 +10,6 @@ const seo = require('./seo');
 // Stadsregio Parkstad Limburg: de zeven gemeenten (organisaties.overheid.nl, Stadsregio Parkstad Limburg, 27-11-2026)
 const PARKSTAD = ['Kerkrade', 'Heerlen', 'Landgraaf', 'Brunssum', 'Simpelveld', 'Voerendaal', 'Beekdaelen'];
 
-const CRUMBS_DIGITAAL = [{ label: 'Home', path: '', url: './' }, { label: 'Digitaal', path: 'websites-interactie.html', url: 'websites-interactie.html' }];
 
 function digitaal(ctx) { return ctx.pillars.find(function (p) { return p.id === 'digitaal'; }); }
 
@@ -108,7 +107,7 @@ const PRIJS_FACTOREN = [
 function websitePrijsPage(ctx) {
 	const site = ctx.site;
 	const pr = digitaal(ctx).pagina.prijzen;
-	const crumbs = CRUMBS_DIGITAAL.concat([{ label: 'Wat kost een website?', path: 'wat-kost-een-website.html' }]);
+	const crumbs = c.pijlerKruimels(ctx, 'digitaal', { label: 'Wat kost een website?', path: 'wat-kost-een-website.html' });
 	const vragen = [
 		{ q: 'Zijn de prijzen inclusief btw?', a: 'Nee, alle bedragen zijn exclusief btw.' },
 		{ q: 'Krijg ik eerst een prijs voordat je begint?', a: 'Ja. Eerst gaan we in gesprek over wat je website moet doen en voor wie hij is. Daarna krijg je een prijs op maat, en pas als je akkoord bent begin ik.' },
@@ -186,7 +185,7 @@ function parkstadPage(ctx) {
 	const site = ctx.site;
 	const pijler = digitaal(ctx);
 	const pr = pijler.pagina.prijzen;
-	const crumbs = CRUMBS_DIGITAAL.concat([{ label: 'Website in Parkstad', path: 'website-laten-maken-parkstad.html' }]);
+	const crumbs = c.pijlerKruimels(ctx, 'digitaal', { label: 'Website in Parkstad', path: 'website-laten-maken-parkstad.html' });
 	const project = function (id) { return ctx.projects.find(function (p) { return p.id === id; }); };
 	// Eigen werk uit de regio; Heerlen en Kunstroute waren teamprojecten, geen opdrachten (projects.json > team)
 	const werk = [

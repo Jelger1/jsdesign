@@ -1,251 +1,181 @@
-// Webshop: filteren en sorteren. De keuzes staan in de URL (webshop.html?type=vaas&prijs=tot-10),
-// zodat je een gefilterde weergave kunt delen of als landingspagina voor een advertentie kunt gebruiken.
-import { openDialog, closeDialog, isOpen } from './dialog.js';
-import { prefersReducedMotion, esc } from './util.js';
+// De productlijst (src/templates/lijst.js) op de webshop en de categoriepagina's: sorteren op prijs, en op de webshop ook
+// filteren. De keuze staat in de URL (webshop.html?type=vaas&prijs=tot-15&sorteer=prijs-oplopend), zodat je een weergave
+// kunt delen of als landingspagina voor een advertentie kunt gebruiken. Andere waarden in de URL (utm) blijven staan.
+// Zonder keuze blijft de lijst precies zoals de build hem maakte: de volgorde uit shop.json, met de blokken ertussen.
+import { prefersReducedMotion } from './util.js';
 
-const GROUPS = ['type', 'collectie', 'materiaal', 'prijs'];
-const SORT_PARAM = 'sorteer';
-const mobile = window.matchMedia('(max-width: 900px)');
+const GROEPEN = ['type', 'collectie', 'materiaal', 'prijs'];
+const VELD = { type: 'type', collectie: 'collection', materiaal: 'material' };
+const SORTEER = 'sorteer';
 
-let form, grid, cards, spots, sortSelect, heading, defaultHeading, defaultTitle;
+function init(sectie) {
+	const raster = sectie.querySelector('.winkel-raster');
+	if (!raster) return;
+	const filters = JSON.parse(sectie.dataset.filters || '{}');
+	const kaarten = Array.from(raster.querySelectorAll('.product-card'));
+	const begin = Array.from(raster.children); // de volgorde van de build, met de blokken en de tegel achteraan
+	const extra = begin.filter(function (el) { return kaarten.indexOf(el) === -1; });
+	const keuze = sectie.querySelector('[data-sort]');
+	const status = sectie.querySelector('[data-status]');
+	const actief = sectie.querySelector('[data-active]');
+	const leeg = sectie.querySelector('[data-empty]');
+	const rij = sectie.querySelector('[data-rij]');
+	const kop = document.querySelector('[data-shop-heading]');
+	const eersteKop = kop ? kop.textContent : '';
+	const eersteTitel = document.title;
+	let volgorde = begin;
+	let stand = lees();
 
-// Geen filter gekozen en de standaardvolgorde: dan staan de uitgelichte blokken tussen de producten
-function standaard() {
-	return !sortSelect.value && GROUPS.every(function (group) { return !selected(group).length; });
-}
+	// De keuze uit de URL. Een waarde die niet (meer) bestaat, telt niet mee
+	function lees() {
+		const params = new URLSearchParams(location.search);
+		const uit = { sorteer: '' };
+		GROEPEN.forEach(function (groep) {
+			const bekend = filters[groep] || {};
+			uit[groep] = (params.get(groep) || '').split(',').filter(function (w) { return Object.prototype.hasOwnProperty.call(bekend, w); });
+		});
+		const sorteer = params.get(SORTEER) || '';
+		if (keuze && Array.from(keuze.options).some(function (o) { return o.value === sorteer; })) uit.sorteer = sorteer;
+		return uit;
+	}
 
-// De uitgelichte blokken (shop.json > winkel > uitgelicht) na het opgegeven aantal producten
-function plaatsSpots(zichtbaar) {
-	const aan = standaard();
-	spots.slice().sort(function (a, b) { return Number(a.dataset.na) - Number(b.dataset.na); }).forEach(function (spot) {
-		spot.hidden = !aan;
-		const na = zichtbaar[Number(spot.dataset.na)];
-		if (!aan) { grid.appendChild(spot); return; }
-		if (spot.nextElementSibling !== na) grid.insertBefore(spot, na || null);
-	});
-}
+	function gekozen() {
+		return GROEPEN.flatMap(function (groep) { return stand[groep].map(function (waarde) { return { groep: groep, waarde: waarde }; }); });
+	}
 
-function inputsOf(group) {
-	return Array.from(form.querySelectorAll('input[name="' + group + '"]'));
-}
-
-function selected(group) {
-	return inputsOf(group).filter(function (input) { return input.checked; });
-}
-
-// Past één kaart bij de gekozen waarden van één filtergroep?
-function matchesGroup(card, group, chosen) {
-	if (!chosen.length) return true;
-	if (group === 'prijs') {
-		if (card.dataset.price == null) return false;
-		const price = Number(card.dataset.price);
-		return chosen.some(function (input) {
-			const min = input.dataset.min, max = input.dataset.max;
-			return (min == null || price >= Number(min)) && (max == null || price < Number(max));
+	function past(kaart) {
+		return GROEPEN.every(function (groep) {
+			if (!stand[groep].length) return true;
+			if (groep !== 'prijs') return stand[groep].indexOf(kaart.dataset[VELD[groep]]) !== -1;
+			if (kaart.dataset.price == null) return false;
+			const prijs = Number(kaart.dataset.price);
+			return stand.prijs.some(function (id) {
+				const grens = filters.prijs[id];
+				return (grens.min == null || prijs >= grens.min) && (grens.max == null || prijs < grens.max);
+			});
 		});
 	}
-	const key = { type: 'type', collectie: 'collection', materiaal: 'material' }[group];
-	return chosen.some(function (input) { return card.dataset[key] === input.value; });
-}
 
-function matches(card, except) {
-	return GROUPS.every(function (group) {
-		return group === except || matchesGroup(card, group, selected(group));
-	});
-}
-
-function sortCards(list) {
-	const mode = sortSelect.value;
-	const byIndex = function (a, b) { return Number(a.dataset.index) - Number(b.dataset.index); };
-	// Producten zonder prijs ("binnenkort") komen bij sorteren op prijs achteraan
-	const price = function (card) { return card.dataset.price == null ? Infinity : Number(card.dataset.price); };
-	if (mode === 'prijs-oplopend') return list.sort(function (a, b) { return price(a) - price(b) || byIndex(a, b); });
-	if (mode === 'prijs-aflopend') return list.sort(function (a, b) { return (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)) || byIndex(a, b); });
-	if (mode === 'naam') return list.sort(function (a, b) { return a.dataset.name.localeCompare(b.dataset.name, 'nl'); });
-	return list.sort(byIndex);
-}
-
-function render(animate) {
-	let visible = 0;
-	cards.forEach(function (card) {
-		const show = matches(card);
-		// Kaarten die erbij komen faden kort in. Bewust een gewone CSS-animatie en geen View Transition:
-		// die blokkeert klikken zolang hij loopt, waardoor een snelle tweede filterklik verloren ging.
-		if (animate && show && card.hidden) {
-			card.classList.remove('is-entering');
-			void card.offsetWidth;
-			card.classList.add('is-entering');
-		}
-		card.hidden = !show;
-		if (show) visible++;
-	});
-	const volgorde = sortCards(cards.slice());
-	volgorde.forEach(function (card) { grid.appendChild(card); });
-	plaatsSpots(volgorde.filter(function (card) { return !card.hidden; }));
-
-	// Aantallen per filteroptie: hoeveel producten blijven er over als je déze optie kiest?
-	GROUPS.forEach(function (group) {
-		inputsOf(group).forEach(function (input) {
-			const count = cards.filter(function (card) { return matches(card, group) && matchesGroup(card, group, [input]); }).length;
-			input.closest('.chip').querySelector('[data-facet-count]').textContent = count;
-			input.disabled = count === 0 && !input.checked;
-			input.closest('.chip').classList.toggle('is-empty', input.disabled);
-		});
-	});
-
-	document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = visible; });
-	document.querySelectorAll('[data-count-label]').forEach(function (el) { el.textContent = visible === 1 ? 'product' : 'producten'; });
-	document.querySelector('[data-empty]').hidden = visible !== 0;
-	grid.hidden = visible === 0;
-
-	renderActive();
-	renderHeading();
-}
-
-// Rij met gekozen filters, elk los te verwijderen
-function renderActive() {
-	const active = GROUPS.flatMap(function (group) { return selected(group); });
-	const bar = document.querySelector('[data-active]');
-	const badge = document.querySelector('[data-filter-badge]');
-	badge.hidden = active.length === 0;
-	badge.textContent = active.length;
-	bar.hidden = active.length === 0;
-	bar.innerHTML = active.map(function (input) {
-		const label = input.nextElementSibling.firstChild.textContent.trim();
-		return '<button type="button" class="active-chip" data-remove="' + esc(input.name) + ':' + esc(input.value) + '" aria-label="Filter ' + esc(label) + ' verwijderen">' + esc(label) + ' <span aria-hidden="true">✕</span></button>';
-	}).join('') + (active.length > 1 ? '<button type="button" class="btn-text" data-filter-reset>Wis alles</button>' : '');
-}
-
-// Precies één type gekozen: kop en paginatitel sluiten aan op die categorie (relevant voor advertenties)
-function renderHeading() {
-	const types = selected('type');
-	if (types.length === 1) {
-		heading.innerHTML = types[0].dataset.heading;
-		document.title = types[0].dataset.title + ' | JelgersDesign webshop';
-	} else {
-		heading.innerHTML = defaultHeading;
-		document.title = defaultTitle;
+	function gesorteerd() {
+		const plek = function (a, b) { return Number(a.dataset.index) - Number(b.dataset.index); };
+		// Zonder prijs (een lightbox op aanvraag) komt een product bij sorteren altijd achteraan
+		const prijs = function (kaart, zonder) { return kaart.dataset.price == null ? zonder : Number(kaart.dataset.price); };
+		return kaarten.slice().sort(function (a, b) {
+			if (stand.sorteer === 'prijs-oplopend') return prijs(a, Infinity) - prijs(b, Infinity) || plek(a, b);
+			if (stand.sorteer === 'prijs-aflopend') return prijs(b, -1) - prijs(a, -1) || plek(a, b);
+			return plek(a, b);
+		}).concat(extra);
 	}
-}
 
-function writeUrl() {
-	const params = new URLSearchParams();
-	GROUPS.forEach(function (group) {
-		const values = selected(group).map(function (input) { return input.value; });
-		if (values.length) params.set(group, values.join(','));
-	});
-	if (sortSelect.value) params.set(SORT_PARAM, sortSelect.value);
-	const query = params.toString();
-	history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
-}
+	function toon(beweeg) {
+		const filter = gekozen();
+		const standaard = !filter.length && !stand.sorteer;
+		let zichtbaar = 0;
+		kaarten.forEach(function (kaart) {
+			// Een product met een eigen blok staat zonder filter alleen in dat blok; daarna is het een gewone kaart
+			const erbij = standaard ? !('dubbel' in kaart.dataset) : past(kaart);
+			kaart.hidden = !erbij;
+			if (past(kaart)) zichtbaar++;
+		});
+		extra.forEach(function (el) { el.hidden = !standaard; });
+		const nieuw = standaard ? begin : gesorteerd();
+		if (nieuw.some(function (el, i) { return el !== volgorde[i]; })) raster.append.apply(raster, nieuw);
+		volgorde = nieuw;
+		raster.hidden = zichtbaar === 0;
+		if (leeg) leeg.hidden = zichtbaar !== 0;
+		if (beweeg && !prefersReducedMotion && raster.animate) raster.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
 
-function readUrl() {
-	const params = new URLSearchParams(location.search);
-	GROUPS.forEach(function (group) {
-		const values = (params.get(group) || '').split(',');
-		inputsOf(group).forEach(function (input) { input.checked = values.indexOf(input.value) !== -1; });
-	});
-	const sort = params.get(SORT_PARAM) || '';
-	sortSelect.value = Array.from(sortSelect.options).some(function (o) { return o.value === sort; }) ? sort : '';
-}
-
-function update() {
-	writeUrl();
-	render(!prefersReducedMotion);
-}
-
-function reset() {
-	GROUPS.forEach(function (group) { inputsOf(group).forEach(function (input) { input.checked = false; }); });
-	update();
-}
-
-// Op mobiel is het filterformulier een paneel dat van onderen inschuift
-function initSheet() {
-	const toggle = document.querySelector('[data-filter-open]');
-	const backdrop = document.querySelector('.shop-filters-backdrop');
-
-	function sync() {
-		if (mobile.matches) {
-			if (!isOpen(form)) { form.setAttribute('aria-hidden', 'true'); form.setAttribute('inert', ''); }
-		} else {
-			if (isOpen(form)) closeDialog(form);
-			form.removeAttribute('aria-hidden');
-			form.removeAttribute('inert');
+		toonKeuze(filter, zichtbaar);
+		if (keuze) keuze.value = stand.sorteer;
+		if (status && (beweeg || status.textContent)) {
+			const tekst = zichtbaar + (zichtbaar === 1 ? ' product' : ' producten') + (stand.sorteer ? ', gesorteerd op ' + keuze.selectedOptions[0].textContent.toLowerCase() : '');
+			if (status.textContent !== tekst) status.textContent = tekst;
 		}
 	}
 
-	toggle.addEventListener('click', function () {
-		backdrop.classList.add('is-open');
-		toggle.setAttribute('aria-expanded', 'true');
-		openDialog(form, {
-			onClose: function () {
-				backdrop.classList.remove('is-open');
-				toggle.setAttribute('aria-expanded', 'false');
-			}
+	// Welke knop hoort bij de keuze? Hoort er geen knop bij (een link uit een advertentie met twee filters), dan staat
+	// de keuze in woorden boven de producten, met "Toon alles" erachter.
+	function toonKeuze(filter, zichtbaar) {
+		if (!sectie.dataset.filters) return;
+		const code = filter.length === 1 ? filter[0].groep + ':' + filter[0].waarde : (filter.length ? null : '');
+		let knop = null;
+		rij.querySelectorAll('[data-knop]').forEach(function (a) {
+			const hier = a.dataset.knop === code;
+			if (hier) { a.setAttribute('aria-current', code ? 'true' : 'page'); knop = a; } else a.removeAttribute('aria-current');
 		});
-	});
-	document.querySelectorAll('[data-filter-close]').forEach(function (el) {
-		el.addEventListener('click', function () { closeDialog(form); });
-	});
-	mobile.addEventListener('change', sync);
-	sync();
-}
+		inBeeld(knop);
+		actief.hidden = Boolean(knop) || !zichtbaar;
+		if (!knop) actief.querySelector('[data-active-tekst]').textContent = 'Je ziet: ' + filter.map(function (f) { return filters[f.groep][f.waarde].label; }).join(', ') + '.';
+		// Eén soort gekozen: de kop en de paginatitel sluiten erop aan
+		const soort = stand.type.length === 1 ? filters.type[stand.type[0]] : null;
+		if (kop) kop.textContent = soort ? soort.kop : eersteKop;
+		document.title = soort ? soort.label + ' | JelgersDesign webshop' : eersteTitel;
+	}
 
-// Een link met een filter op dezelfde pagina ("Cadeaus tot €10" in de etalage): filter zetten zonder te herladen, en
-// dan naar de producten. De link zelf (webshop.html?prijs=tot-10#producten) werkt ook zonder JavaScript.
-function volgFilterLink(link) {
-	const params = new URL(link.href, location.href).searchParams;
-	GROUPS.forEach(function (group) {
-		const values = (params.get(group) || '').split(',');
-		inputsOf(group).forEach(function (input) { input.checked = values.indexOf(input.value) !== -1; });
-	});
-	update();
-	naarProducten(true);
-}
+	// Op een telefoon schuift de rij knoppen: zet de gekozen knop in beeld (alleen opzij, de pagina zelf blijft staan)
+	function inBeeld(knop) {
+		const spoor = rij && rij.parentElement;
+		if (!knop || !spoor || spoor.scrollWidth <= spoor.clientWidth) return;
+		const k = knop.getBoundingClientRect(), s = spoor.getBoundingClientRect();
+		spoor.scrollLeft += k.left - s.left - (s.width - k.width) / 2;
+	}
 
-function naarProducten(focus, meteen) {
-	const doel = document.getElementById('producten');
-	if (!doel) return;
-	doel.scrollIntoView({ behavior: prefersReducedMotion || meteen ? 'auto' : 'smooth', block: 'start' });
-	if (focus) doel.focus({ preventScroll: true });
+	function schrijf(nieuweStap) {
+		const params = new URLSearchParams(location.search);
+		GROEPEN.forEach(function (groep) {
+			if (stand[groep].length) params.set(groep, stand[groep].join(','));
+			else params.delete(groep);
+		});
+		if (stand.sorteer) params.set(SORTEER, stand.sorteer); else params.delete(SORTEER);
+		const vraag = params.toString().replace(/%2C/g, ',');
+		history[nieuweStap ? 'pushState' : 'replaceState'](null, '', location.pathname + (vraag ? '?' + vraag : ''));
+	}
+
+	// Naar het begin van de lijst, alleen als je daar al voorbij was
+	function naarBegin() {
+		const kaart = raster.getBoundingClientRect().top;
+		if (kaart < rij.parentElement.getBoundingClientRect().bottom) sectie.scrollIntoView({ behavior: 'instant', block: 'start' });
+	}
+
+	toon(false);
+	if (!sectie.dataset.filters) inBeeld(rij.querySelector('[aria-current]'));
+	// Met de tab-toets langs de knoppen: een knop die half buiten de rij valt, schuift helemaal in beeld
+	if (rij) {
+		rij.addEventListener('focusin', function (event) {
+			if (event.target.matches(':focus-visible')) inBeeld(event.target);
+		});
+	}
+
+	if (keuze) {
+		keuze.addEventListener('change', function () {
+			stand.sorteer = keuze.value;
+			schrijf(false);
+			toon(true);
+		});
+	}
+	if (!sectie.dataset.filters) return;
+
+	// Een knop die op deze pagina iets filtert (Alles, Tot €15, Toon alles): zonder te herladen. De andere knoppen gaan
+	// naar hun eigen pagina. De terugknop van de browser haalt een filter er weer af.
+	sectie.addEventListener('click', function (event) {
+		const link = event.target.closest('a[data-knop]');
+		if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		const url = new URL(link.href, location.href);
+		if (url.pathname !== location.pathname) return;
+		event.preventDefault();
+		const params = url.searchParams;
+		GROEPEN.forEach(function (groep) { stand[groep] = params.get(groep) ? params.get(groep).split(',') : []; });
+		schrijf(true);
+		toon(true);
+		naarBegin();
+		if (!rij.contains(link)) sectie.focus({ preventScroll: true }); // "Toon alles" verdwijnt na de klik
+	});
+	window.addEventListener('popstate', function () {
+		stand = lees();
+		toon(false);
+	});
 }
 
 export function initShop() {
-	form = document.getElementById('shop-filters');
-	grid = document.getElementById('product-grid');
-	if (!form || !grid) return;
-	cards = Array.from(grid.querySelectorAll('.product-card'));
-	spots = Array.from(grid.querySelectorAll('[data-spot]'));
-	sortSelect = document.querySelector('[data-sort]');
-	heading = document.querySelector('[data-shop-heading]');
-	defaultHeading = heading.innerHTML;
-	defaultTitle = document.title;
-
-	readUrl();
-	render(false); // eerste weergave zonder animatie
-	// Kom je binnen met een filter in de link (een advertentie voor vazen), dan meteen naar de producten. Alleen bij
-	// een nieuw bezoek: bij herladen of terug zet de browser je zelf op de plek waar je was.
-	const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-	if (!standaard() && !location.hash && (!nav || nav.type === 'navigate')) naarProducten(false, true);
-
-	document.addEventListener('click', function (event) {
-		const link = event.target.closest('a[data-filter-link]');
-		if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-		event.preventDefault();
-		volgFilterLink(link);
-	});
-
-	form.addEventListener('change', update);
-	form.addEventListener('submit', function (event) { event.preventDefault(); });
-	sortSelect.addEventListener('change', update);
-	document.addEventListener('click', function (event) {
-		if (event.target.closest('[data-filter-reset]')) { reset(); return; }
-		const remove = event.target.closest('[data-remove]');
-		if (!remove) return;
-		const parts = remove.dataset.remove.split(':');
-		const input = inputsOf(parts[0]).find(function (i) { return i.value === parts[1]; });
-		if (input) { input.checked = false; update(); }
-	});
-
-	initSheet();
+	document.querySelectorAll('[data-lijst]').forEach(init);
 }

@@ -9,29 +9,33 @@ const RULES = {
 	postcode: function (value, input) {
 		if (!value) return 'Vul je postcode in.';
 		const country = input.form.elements.country;
-		return country && country.value === 'Nederland' && !NL_POSTCODE.test(value) ? 'Een Nederlandse postcode ziet eruit als 1234 AB.' : '';
+		return country && country.value === 'Nederland' && !NL_POSTCODE.test(value) ? 'Een Nederlandse postcode ziet eruit als 1234 AB. Ik verzend alleen binnen Nederland.' : '';
 	},
 	city: function (value) { return !value ? 'Vul je woonplaats in.' : ''; },
 	text: function (value) { return value.length < 5 ? 'Vertel kort wat je wilt laten maken.' : ''; },
-	// Op contact is het bericht verplicht; op websitecheck niet ("niet verplicht" in het label): leeg mag daar
-	message: function (value, input) { if (!input.required && !value) return ''; return value.length < 5 ? 'Vertel kort waar je vraag of idee over gaat.' : ''; },
+	// Op contact is het bericht verplicht; op websitecheck niet ("niet verplicht" in het label): leeg mag daar.
+	// data-vast: de regel die forms.js alvast invulde ("Vraag over: Kolk Lamp") telt niet als bericht
+	message: function (value, input) { if (value === input.dataset.vast) value = ''; if (!input.required && !value) return ''; return value.length < 5 ? 'Vertel kort waar je vraag of idee over gaat.' : ''; },
 	// Websitecheck: zonder adres valt er niets te checken (audit 27-11-2026: dit veld werd niet gecontroleerd)
 	website: function (value) { return !value ? 'Vul het adres van je website in.' : (!/^[^\s.]+\.[^\s]{2,}/.test(value.replace(/^https?:\/\//i, '')) ? 'Dat lijkt geen webadres. Bijvoorbeeld: jouwbedrijf.nl' : ''); },
+	// Maatwerk: leeg mag (dan stemmen we het af), maar 0 of -5 stuks niet
+	quantity: function (value) { return value && !(Number(value) >= 1) ? 'Vul minstens 1 in.' : ''; },
 	review: function (value) { return value.length < 5 ? 'Schrijf een paar woorden over wat je ervan vindt.' : ''; },
-	bestelling: function (value) { return !value ? 'Vul je bestelnummer in, of de datum waarop je bestelde.' : ''; },
+	bestelling: function (value) { return !value ? 'Vul je aanvraagnummer in, of de datum van je aanvraag.' : ''; },
 	privacy: function (value, input) { return input.checked ? '' : 'Vink dit aan om het formulier te kunnen versturen.'; }
 };
 
 function errorElement(input) {
-	const id = input.getAttribute('aria-describedby');
-	let el = id ? document.getElementById(id) : null;
+	// Bij een veld kan ook een uitleg horen (aria-describedby="co-phone-error co-phone-hint"): neem de foutregel
+	const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+	let el = ids.map(function (id) { return document.getElementById(id); }).find(function (x) { return x && x.classList.contains('field-error'); }) || null;
 	if (!el) {
 		// Veld zonder eigen foutregel in de HTML: maak er een aan
 		el = document.createElement('p');
 		el.className = 'field-error';
 		el.id = input.id + '-error';
 		el.hidden = true;
-		input.setAttribute('aria-describedby', el.id);
+		input.setAttribute('aria-describedby', [el.id].concat(ids).join(' '));
 		// Onder het veld; bij het akkoordvinkje onderaan dat blok
 		const consent = input.closest('.form-consent');
 		(consent || input).insertAdjacentElement(consent ? 'beforeend' : 'afterend', el);

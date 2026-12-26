@@ -4,8 +4,11 @@ const c = require('./components');
 const { handleidingLink } = require('./handleiding');
 const { samensteller, groepProducten } = require('./samensteller');
 const { marktRegel } = require('./markt');
+const { productBon } = require('./bon');
+const eigenKeuze = h.eigenKeuze;
 
-const GALLERY_SIZES = '(max-width: 900px) 100vw, 580px';
+// Hoe breed de grote foto staat (product.css > .pdp-kader); src/js/transition.js haalt met dezelfde maten alvast de foto op
+const GALLERY_SIZES = '(max-width: 699px) 88vw, (max-width: 899px) 46vw, 560px';
 
 // Een render (3D-weergave) zegt dat altijd zelf, op het beeld: "weergave": "3d" in products.json
 function is3d(image) {
@@ -15,40 +18,53 @@ function is3d(image) {
 // Op de eerste foto van een lamp met kleurkeuze staat het label altijd in de HTML; product.js toont of verbergt het
 function weergaveLabel(image, kleurDia) {
 	if (!kleurDia && !is3d(image)) return '';
-	return '<span class="pdp-weergave"' + (kleurDia ? ' data-weergave' : '') + (is3d(image) ? '' : ' hidden') + '>3D-weergave</span>';
+	return '<span class="pdp-weergave"' + (kleurDia ? ' data-weergave' : '') + (is3d(image) ? '' : ' hidden') + '>3D-weergave' + (image.bij ? ', ' + h.esc(image.bij) : '') + '</span>';
 }
 
-// Aan/uit-knop op de eerste foto van een lamp met kleurkeuze: wisselt tussen de foto met de lamp aan en uit
-function lichtKnop() {
+// Een lamp begint met de foto waarop hij brandt, tenzij je de kleur beter ziet als hij uit is ("lichtBegin": "uit" in
+// products.json, bij de Helio Lamp: zijn foto met de lamp aan is bijna helemaal zwart en oranje)
+function beginUit(product) { return product.lichtBegin === 'uit'; }
+function eersteFoto(product) { return beginUit(product) ? product.kleuren[0].uit : product.images[0]; }
+
+// Aan/uit-knop op de eerste foto van een lamp met kleurkeuze: wisselt tussen de foto met de lamp aan en uit. product.js
+// leest hier ook af hoe hij begint.
+function lichtKnop(product) {
 	return '<div class="pdp-licht" role="group" aria-label="Lamp op de foto">'
-		+ '<button type="button" data-licht="aan" aria-pressed="true">Aan</button>'
-		+ '<button type="button" data-licht="uit" aria-pressed="false">Uit</button></div>';
+		+ '<button type="button" data-licht="aan" aria-pressed="' + !beginUit(product) + '">Aan</button>'
+		+ '<button type="button" data-licht="uit" aria-pressed="' + beginUit(product) + '">Uit</button></div>';
 }
 
 function gallery(product, ctx, root) {
 	const kleuren = Boolean(product.kleuren && product.kleuren.length);
-	const slides = product.images.map(function (image, i) {
+	const fotos = [eersteFoto(product)].concat(product.images.slice(1));
+	const aantal = fotos.length;
+	const slides = fotos.map(function (image, i) {
 		// In het kader staat de uitsnede met het product in het midden; vergroten toont de volledige foto
 		const full = h.imgPath(ctx.images, image.file, 1600, root);
 		const kleurDia = kleuren && i === 0;
 		return '<li class="pdp-slide" id="foto-' + (i + 1) + '"' + (kleurDia ? ' data-kleur-dia' : '') + '>'
-			+ '<button type="button" class="pdp-zoom" data-zoom="' + i + '" data-full="' + full + '" data-alt="' + h.esc(image.alt) + '" aria-label="Foto ' + (i + 1) + ' vergroten">'
+			+ '<button type="button" class="pdp-zoom" data-zoom="' + i + '" data-full="' + full + '" data-alt="' + h.esc(image.alt) + '"><span class="sr-only">Foto ' + (i + 1) + ' vergroten: </span>'
 			+ h.img(ctx.images, image.file, { alt: image.alt, sizes: GALLERY_SIZES, root: root, eager: i === 0, crop: true })
-			+ '</button>' + weergaveLabel(image, kleurDia) + (kleurDia ? lichtKnop() : '') + '</li>';
+			+ '</button>' + weergaveLabel(image, kleurDia) + (kleurDia ? lichtKnop(product) : '') + '</li>';
 	}).join('\n\t\t\t');
 
 	let thumbs = '';
-	if (product.images.length > 1) {
+	if (aantal > 1) {
 		thumbs = '\t\t<ul class="pdp-thumbs" aria-label="Kies een foto">\n'
-			+ product.images.map(function (image, i) {
+			+ fotos.map(function (image, i) {
 				return '\t\t\t<li><button type="button" class="pdp-thumb' + (i === 0 ? ' is-active' : '') + '" data-slide="' + i + '" tabindex="-1" aria-label="Toon foto ' + (i + 1) + '"' + (i === 0 ? ' aria-current="true"' : '') + '>'
-					+ h.img(ctx.images, image.file, { alt: '', sizes: '72px', root: root, crop: true }) + '</button></li>';
+					+ h.img(ctx.images, image.file, { alt: '', sizes: '60px', root: root, crop: true }) + '</button></li>';
 			}).join('\n') + '\n\t\t</ul>\n';
 	}
 
 	// id: de productpagina rendert pas als de galerij er is (layout.js, rel="expect"), voor de overgang vanaf de kaart
 	return '<div class="pdp-gallery" id="pdp-foto" data-gallery>\n'
+		+ '\t\t<div class="pdp-kader' + (aantal > 1 ? '' : ' pdp-kader--een') + '">\n'
 		+ '\t\t<ul class="pdp-slides" data-slides tabindex="0" aria-label="Productfoto\'s van ' + h.esc(product.name) + '">\n\t\t\t' + slides + '\n\t\t</ul>\n'
+		+ (product.badge ? '\t\t<span class="kaart-label">' + h.esc(product.badge) + '</span>\n' : '')
+		// Op een telefoon staan er geen kleine foto's onder: dan zegt dit hoeveel er zijn
+		+ (aantal > 1 ? '\t\t<span class="pdp-teller" aria-hidden="true"><span data-teller>1</span> van ' + aantal + '</span>\n' : '')
+		+ '\t\t</div>\n'
 		+ thumbs
 		+ '\t</div>';
 }
@@ -63,6 +79,8 @@ function keychainStage() {
 		+ '\t</div>';
 }
 
+const ZONDER_JS = '<noscript><p class="pdp-note">Zet JavaScript aan om te bestellen.</p></noscript>';
+
 // ...en het invoerveld met de knoppen
 function keychainBuyBox(product, ctx, root) {
 	const variant = product.variants[0];
@@ -70,28 +88,19 @@ function keychainBuyBox(product, ctx, root) {
 		+ '\t\t\t<div class="keychain-field">\n'
 		+ '\t\t\t\t<label for="kc-text">' + h.esc(product.personalize.label) + ' <small data-keychain-count aria-hidden="true"></small></label>\n'
 		+ '\t\t\t\t<input type="text" id="kc-text" class="keychain-input" data-keychain-input placeholder="' + h.esc(product.personalize.placeholder) + '" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="kc-hint">\n'
-		+ '\t\t\t\t<p class="keychain-hint" id="kc-hint" data-keychain-hint>Typ je straatnaam om je ontwerp te zien.</p>\n'
+		+ '\t\t\t\t<p class="keychain-hint" id="kc-hint" data-keychain-hint data-leeg="Vul eerst je straatnaam in.">Typ je straatnaam om je ontwerp te zien.</p>\n'
 		+ '\t\t\t</div>\n'
+		+ productBon(product, ctx, root)
 		+ '\t\t\t<div class="keychain-actions">\n'
-		+ '\t\t\t\t<button type="submit" class="btn btn-primary pdp-add" data-keychain-needs-text>In winkelwagen</button>\n'
+		+ '\t\t\t\t<button type="submit" class="btn btn-primary pdp-add">In winkelwagen</button>\n'
 		+ '\t\t\t\t<button type="button" class="btn outline" data-keychain-download data-keychain-needs-text>Download voorbeeld (.png)</button>\n'
 		// Het adres staat gecodeerd in de HTML (tegen spamrobots); keychain.js maakt de mailto-link
 		+ '\t\t\t\t<a class="btn outline" href="' + root + 'contact.html" data-keychain-mail="' + h.mailCode(ctx.site.email) + '" data-keychain-needs-text>Bestel per mail</a>\n'
 		+ '\t\t\t</div>\n'
+		+ '\t\t\t' + ZONDER_JS + '\n'
 		+ '\t\t</form>\n'
 		+ '\t\t<p class="keychain-note">Het voorbeeld laat zien hoe je tekst op het bord komt. De echte sleutelhanger wordt laag voor laag geprint; kleur en letters kunnen daardoor licht afwijken.</p>\n'
-		+ '\t\t<p class="keychain-custom-note">Deze sleutelhanger wordt speciaal met jouw tekst gemaakt en kan daarom niet worden geretourneerd (zie de <a href="' + root + 'voorwaarden.html">algemene voorwaarden</a>). Controleer de spelling dus goed.</p>\n'
 		+ '\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(ctx.site.deadlines || [])) + '" hidden></p>';
-}
-
-// Wat de klant hier zelf mag bepalen: een eigen kleur (het wensveld, of "Eigen kleuren" bij de kleurkeuze) of een eigen
-// tekst (wish.soort "tekst"). Zonder wensveld kan het ook, via de opmerkingen bij het afrekenen ("opVerzoek" in
-// products.json). Zo'n uitvoering maakt Jelger speciaal voor die klant en kan niet terug (voorwaarden, art. 6); een kleur
-// die de site standaard aanbiedt, kan dat wel. Leeg: er valt niets te bepalen.
-function eigenKeuze(product) {
-	if (product.opVerzoek) return product.opVerzoek;
-	if (product.wish) return product.wish.soort === 'tekst' ? 'een eigen tekst' : 'een eigen kleur';
-	return product.kleuren && product.kleuren.length ? 'eigen kleuren' : '';
 }
 
 function buyBox(product, ctx, root) {
@@ -107,43 +116,17 @@ function buyBox(product, ctx, root) {
 			+ '\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(ctx.site.deadlines || [])) + '" hidden></p>';
 	}
 	if (product.sale === 'cart') {
-		const multiple = product.variants.length > 1;
-		const options = multiple
-			? '<fieldset class="product-options">\n\t\t\t\t<legend>Kies je uitvoering</legend>\n'
-				+ product.variants.map(function (variant, i) {
-					return '\t\t\t\t<label class="size-option"><input type="radio" name="variant" value="' + h.esc(variant.id) + '" data-price="' + variant.price + '"' + (i === 0 ? ' checked' : '') + '>'
-						+ '<span>' + h.esc(variant.label) + '</span><span class="size-option-price">' + h.euro(variant.price) + '</span></label>';
-				}).join('\n') + '\n\t\t\t</fieldset>'
-			: '<input type="hidden" name="variant" value="' + h.esc(product.variants[0].id) + '">';
-
-		// Wensveld (bv. een kleurwens): gaat mee als tekst bij de winkelwagenregel en staat zo ook in de bestelmail.
-		// Met een kleurkeuze verschijnt het pas bij "Eigen kleuren"; anders gaat de tekst van de gekozen kleur mee.
-		// Dan max. 32 tekens: product.js zet er "Eigen: " voor en de regel mag 40 tekens zijn.
-		// Hoort de tekst bij één uitvoering (wish.variant, zoals "Met eigen tekst"), dan verschijnt het veld pas als die
-		// gekozen is en moet er iets in staan (product.js); bij een andere uitvoering gaat er geen tekst mee (regels.js).
-		const kleuren = Boolean(product.kleuren && product.kleuren.length);
-		const wens = product.wish || (kleuren ? { label: 'Welke kleuren wil je?', placeholder: 'Bijv. kap crème, voet groen', hint: 'Ik stem je kleuren met je af voordat ik ga printen.' } : null);
-		const tekstBij = (product.wish && product.wish.variant) || '';
-		const wish = wens
-			? '\t\t\t<div class="pdp-wish"' + (kleuren ? ' data-kleur-wens hidden' : (tekstBij ? ' data-tekst-bij="' + h.esc(tekstBij) + '"' + (product.variants[0].id === tekstBij ? '' : ' hidden') : '')) + '>\n'
-				+ '\t\t\t\t<label for="pdp-wish">' + h.esc(wens.label) + '</label>\n'
-				+ '\t\t\t\t<input type="text" id="pdp-wish" name="wish" maxlength="' + (kleuren ? 32 : (wens.max || 40)) + '" autocomplete="off" placeholder="' + h.esc(wens.placeholder) + '" aria-describedby="pdp-wish-hint">\n'
-				+ '\t\t\t\t<p class="pdp-wish-hint" id="pdp-wish-hint">' + h.esc(wens.hint) + ' Met ' + eigenKeuze(product) + ' kan het product niet retour, want dat maak ik dan alleen voor jou.</p>\n'
-				+ (tekstBij ? '\t\t\t\t<p class="field-error" id="pdp-wish-fout" data-tekst-fout data-leeg="' + h.esc(wens.leeg || 'Vul je tekst in.') + '" role="alert" hidden></p>\n' : '')
-				+ '\t\t\t</div>\n'
-			: '';
-
 		return '<form class="pdp-form" data-product="' + h.esc(product.id) + '">\n'
-			+ (kleuren ? kleurKeuze(product, ctx, root) : '')
-			+ '\t\t\t' + options + '\n'
-			+ wish
+			+ keuzes(product, ctx, root)
+			+ productBon(product, ctx, root)
 			+ '\t\t\t<button type="submit" class="btn btn-primary btn-block pdp-add">In winkelwagen</button>\n'
+			+ '\t\t\t' + ZONDER_JS + '\n'
 			+ '\t\t</form>\n'
 			// Eerlijke urgentie: verschijnt alleen in de weken voor een echte feestdag en verdwijnt daarna vanzelf (zie site.json > deadlines)
 			+ '\t\t<p class="deadline-note" data-deadlines="' + h.esc(JSON.stringify(ctx.site.deadlines || [])) + '" hidden></p>';
 	}
 	if (product.sale === 'external') {
-		return '<a class="btn btn-primary btn-block" href="' + h.esc(product.externalUrl) + '" target="_blank" rel="noopener">' + h.esc(product.externalLabel) + '</a>\n'
+		return '<a class="btn btn-primary btn-block pdp-add" href="' + h.esc(product.externalUrl) + '" target="_blank" rel="noopener">' + h.esc(product.externalLabel) + '</a>\n'
 			+ '\t\t<p class="pdp-note">Dit ontwerp is exclusief verkrijgbaar via de webshop van de opdrachtgever.</p>';
 	}
 	const name = h.esc(product.name);
@@ -166,10 +149,10 @@ function buyBox(product, ctx, root) {
 			+ '\t\t\t' + h.nieuwsbriefCheckbox('rq-nieuwsbrief') + '\n'
 			+ '\t\t\t' + h.privacyCheckbox(ctx.site, root, 'rq-privacy', false) + '\n'
 			+ '\t\t\t<p class="checkout-msg" data-request-msg role="alert"></p>\n'
-			+ '\t\t\t<button type="submit" class="btn btn-primary btn-block">Verstuur aanvraag</button>\n'
-			+ '\t\t\t<p class="pdp-note">Vrijblijvend. Je ontvangt eerst een voorstel met prijs. Ga je akkoord, dan betaal je vooraf met een betaalverzoek. Wat ik met jouw ontwerp maak, is alleen voor jou en kan niet retour.</p>\n'
+			+ '\t\t\t' + h.verzendKnop('Verstuur aanvraag') + '\n'
+			+ '\t\t\t<p class="pdp-note">Vrijblijvend. Je krijgt eerst een voorstel met prijs en levertijd, meestal binnen 3 tot 4 werkdagen. Ga je akkoord, dan betaal je vooraf met een betaalverzoek. Wat ik met jouw ontwerp maak, is alleen voor jou en kan niet retour.</p>\n'
 			+ '\t\t</form>\n'
-			+ '\t\t<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Ik neem zo snel mogelijk contact met je op met een voorstel.</p></div>';
+			+ '\t\t<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Je hoort meestal binnen 3 tot 4 werkdagen van me, met een voorstel.</p></div>';
 	}
 	return '<form class="request-form" data-request="beschikbaarheid" data-product="' + h.esc(product.id) + '" novalidate>\n'
 		+ '\t\t\t<h2 class="request-title">Houd mij op de hoogte</h2>\n'
@@ -177,15 +160,73 @@ function buyBox(product, ctx, root) {
 		+ '\t\t\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 		+ '\t\t\t' + h.privacyCheckbox(ctx.site, root, 'rq-privacy', false) + '\n'
 		+ '\t\t\t<p class="checkout-msg" data-request-msg role="alert"></p>\n'
-		+ '\t\t\t<button type="submit" class="btn btn-primary btn-block">Laat het me weten</button>\n'
+		+ '\t\t\t' + h.verzendKnop('Laat het me weten') + '\n'
 		+ '\t\t\t<p class="pdp-note">Dit product is op dit moment niet te bestellen. Je krijgt één bericht zodra hij er weer is, verder niets.</p>\n'
 		+ '\t\t</form>\n'
 		+ '\t\t<div class="request-success" data-request-success hidden tabindex="-1"><strong>Genoteerd!</strong><p>Je hoort van mij zodra de ' + name + ' weer beschikbaar is.</p></div>';
 }
 
-// Kleurkeuze: per combinatie een staal (kap boven, voet onder) en de foto's aan en uit. De gekozen tekst
-// ("Kap crème, voet terracotta") gaat als wens mee met de winkelwagenregel; de bestelfunctie kent dat veld al.
+// De keuzes op volgorde. Bij een lamp eerst de kleur (daar verandert de foto van), bij een model eerst de maat. Het veld
+// voor een eigen kleur staat meteen onder de kleuren, een eigen tekst onder de uitvoering waar hij bij hoort.
+function keuzes(product, ctx, root) {
+	const kleur = kleurKeuze(product, ctx, root);
+	if (!kleur) return variantKeuze(product) + wensVeld(product);
+	return product.kleuren ? kleur + wensVeld(product) + variantKeuze(product) : variantKeuze(product) + kleur + wensVeld(product);
+}
+
+// Wat je als eerste kiest, voor de koopbalk: die brengt je daar eerst naartoe en verkoopt niet ongevraagd de eerste
+// uitvoering. Leeg: er valt niets te kiezen.
+function balkKeuze(product) {
+	if (product.kleuren) return 'Kies je kleur';
+	if (product.variants.length > 1) return isMaat(product) ? 'Kies je maat' : 'Kies je uitvoering';
+	return product.wish && product.wish.vast ? 'Kies je kleur' : '';
+}
+
+function isMaat(product) {
+	return product.variants.every(function (v) { return /\d\s*(cm|mm)\b/i.test(v.label || ''); });
+}
+
+// De uitvoeringen als tegels naast elkaar: wat het is, wat dat betekent (het deel na de komma in het label) en de prijs
+function variantKeuze(product) {
+	if (product.variants.length < 2) return '\t\t\t<input type="hidden" name="variant" value="' + h.esc(product.variants[0].id) + '">\n';
+	return '\t\t\t<fieldset class="keuze" data-keuze>\n\t\t\t\t<legend>' + (isMaat(product) ? 'Kies je maat' : (product.type === 'lamp' ? 'Kies je lamp' : 'Kies je uitvoering')) + '</legend>\n'
+		+ '\t\t\t\t<div class="tegels">\n'
+		+ product.variants.map(function (variant, i) {
+			const knip = variant.label.indexOf(', ');
+			const naam = knip === -1 ? variant.label : variant.label.slice(0, knip);
+			const bij = knip === -1 ? '' : variant.label.slice(knip + 2);
+			return '\t\t\t\t\t<label class="tegel"><input type="radio" name="variant" value="' + h.esc(variant.id) + '" data-price="' + variant.price + '"' + (i === 0 ? ' checked' : '') + '>'
+				+ '<span class="tegel-naam">' + h.esc(naam) + '</span>' + (bij ? ' <span class="tegel-bij">' + h.esc(bij) + '</span>' : '')
+				+ ' <span class="tegel-prijs">' + h.euro(variant.price) + '</span></label>';
+		}).join('\n') + '\n\t\t\t\t</div>\n\t\t\t</fieldset>\n';
+}
+
+// Wensveld: gaat mee als tekst bij de winkelwagenregel en staat zo ook in de bestelmail. Bij een kleurkeuze verschijnt het
+// pas bij "Eigen kleur"; anders gaat de tekst van de gekozen kleur mee. Dan max. 50 tekens: product.js zet er "Eigen: "
+// voor en de regel mag 60 tekens zijn (regels.js). Hoort de tekst bij één uitvoering (wish.variant, zoals "Met eigen
+// tekst"), dan verschijnt het veld pas als die gekozen is en moet er iets in staan; bij een andere uitvoering gaat er
+// geen tekst mee (regels.js).
+function wensVeld(product) {
+	const kleur = Boolean(product.kleuren && product.kleuren.length) || Boolean(product.wish && product.wish.vast);
+	const wens = product.wish || (kleur ? { label: 'Welke kleuren wil je?', placeholder: 'Bijv. kap crème, voet groen', hint: 'Ik stem je kleuren met je af voordat ik ga printen.' } : null);
+	if (!wens) return '';
+	const tekstBij = wens.variant || '';
+	return '\t\t\t<div class="pdp-wish"' + (kleur ? ' data-kleur-wens hidden' : (tekstBij ? ' data-tekst-bij="' + h.esc(tekstBij) + '"' + (product.variants[0].id === tekstBij ? '' : ' hidden') : '')) + '>\n'
+		+ '\t\t\t\t<label for="pdp-wish">' + h.esc(wens.label) + '</label>\n'
+		+ '\t\t\t\t<input type="text" id="pdp-wish" name="wish" maxlength="' + (kleur ? 50 : (wens.max || 60)) + '" autocomplete="off" placeholder="' + h.esc(wens.placeholder) + '" aria-describedby="pdp-wish-hint">\n'
+		+ '\t\t\t\t<p class="pdp-wish-hint" id="pdp-wish-hint">' + h.esc(wens.hint) + ' Met ' + eigenKeuze(product) + ' kan het product niet retour, want dat maak ik dan alleen voor jou.</p>\n'
+		+ (tekstBij ? '\t\t\t\t<p class="field-error" id="pdp-wish-fout" data-tekst-fout data-leeg="' + h.esc(wens.leeg || 'Vul je tekst in.') + '" role="alert" hidden></p>\n' : '')
+		+ '\t\t\t</div>\n';
+}
+
+// Kleurkeuze. Een lamp met vaste kleuren (products.json > kleuren): per combinatie een staal, kap boven en voet onder, met
+// de foto's aan en uit. Een product met een kleurwens en een standaardkleur (wish > vast): die kleur naast "Eigen kleur",
+// als twee tegels met tekst; zijn er meer standaardkleuren, dan ook stalen. De gekozen tekst ("Kap crème, voet
+// terracotta") gaat als wens mee met de winkelwagenregel; de bestelfunctie kent dat veld al.
 function kleurKeuze(product, ctx, root) {
+	const lamp = Boolean(product.kleuren && product.kleuren.length);
+	const vast = lamp ? product.kleuren : (product.wish && product.wish.vast) || [];
+	if (!vast.length) return '';
 	function beeld(b) {
 		return h.esc(JSON.stringify({
 			src: h.imgPath(ctx.images, b.file, 800, root, true),
@@ -195,16 +236,37 @@ function kleurKeuze(product, ctx, root) {
 			d3: is3d(b)
 		}));
 	}
-	return '\t\t\t<fieldset class="product-options kleur-keuze">\n\t\t\t\t<legend>Kies je kleuren</legend>\n'
-		+ '\t\t\t\t<div class="kleur-opties">\n'
-		+ product.kleuren.map(function (k, i) {
-			return '\t\t\t\t\t<label class="kleur-optie"><input type="radio" name="kleur" value="' + h.esc(k.id) + '" data-tekst="' + h.esc(k.tekst) + '"'
-				+ ' data-aan="' + beeld(k.aan) + '" data-uit="' + beeld(k.uit) + '"' + (i === 0 ? ' checked' : '') + '>'
-				+ '<span class="kleur-staal" style="--kap:' + k.kap + ';--voet:' + k.voet + '" aria-hidden="true"></span>'
-				+ '<span class="kleur-naam">' + h.esc(k.naam) + '</span></label>';
+	const eigen = eigenKeuze(product).replace(/^een /, '');
+	const eigenNaam = eigen.charAt(0).toUpperCase() + eigen.slice(1);
+	function invoer(k, i) {
+		return '<input type="radio" name="kleur" value="' + h.esc(k.id) + '" data-tekst="' + h.esc(k.tekst) + '" data-naam="' + h.esc(k.naam) + '"'
+			+ (k.aan ? ' data-aan="' + beeld(k.aan) + '" data-uit="' + beeld(k.uit) + '"' : '') + (i === 0 ? ' checked' : '') + '>';
+	}
+	const invoerEigen = '<input type="radio" name="kleur" value="eigen" data-naam="' + h.esc(eigenNaam) + '">';
+	if (!lamp && vast.length === 1) {
+		return '\t\t\t<fieldset class="keuze keuze--kleur" data-keuze>\n\t\t\t\t<legend>Kies je kleur</legend>\n\t\t\t\t<div class="tegels tegels--staal' + (/\S{12}/.test(vast[0].naam) ? ' tegels--lang' : '') + '">\n'
+			+ '\t\t\t\t\t<label class="tegel tegel--staal">' + invoer(vast[0], 0) + staal(vast[0].vlakken) + '<span class="tegel-naam">' + h.esc(vast[0].naam) + '</span> <span class="tegel-bij">' + h.esc(vast[0].bij || 'Zoals op de foto') + '</span></label>\n'
+			+ '\t\t\t\t\t<label class="tegel tegel--staal">' + invoerEigen + STAAL_EIGEN + '<span class="tegel-naam">' + h.esc(eigenNaam) + '</span> <span class="tegel-bij">Typ welke je wilt</span></label>\n'
+			+ '\t\t\t\t</div>\n\t\t\t</fieldset>\n';
+	}
+	return '\t\t\t<fieldset class="keuze keuze--kleur" data-keuze>\n\t\t\t\t<legend>Kleur: <span data-kleur-naam>' + h.esc(vast[0].naam) + '</span></legend>\n'
+		+ '\t\t\t\t<div class="stalen">\n'
+		+ vast.map(function (k, i) {
+			return '\t\t\t\t\t<label class="staal" title="' + h.esc(k.naam) + '">' + invoer(k, i) + staal(lamp ? null : k.vlakken, k) + '<span class="sr-only">' + h.esc(k.naam) + '</span></label>';
 		}).join('\n') + '\n'
-		+ '\t\t\t\t\t<label class="kleur-optie"><input type="radio" name="kleur" value="eigen"><span class="kleur-staal kleur-staal-eigen" aria-hidden="true"></span><span class="kleur-naam">Eigen kleuren</span></label>\n'
+		+ '\t\t\t\t\t<label class="staal staal--eigen">' + invoerEigen + '<span class="staal-tekst">Eigen</span><span class="sr-only"> kleuren</span></label>\n'
 		+ '\t\t\t\t</div>\n\t\t\t</fieldset>\n';
+}
+
+const STAAL_EIGEN = '<span class="kleur-staal kleur-staal-eigen" aria-hidden="true"></span>';
+
+// Een rond kleurstaal: van een lamp de kap boven en de voet onder, van een ander product een tot drie banen (vlakken)
+function staal(vlakken, lamp) {
+	if (!vlakken) return '<span class="kleur-staal" style="--kap:' + lamp.kap + ';--voet:' + lamp.voet + '" aria-hidden="true"></span>';
+	const stap = 100 / vlakken.length;
+	return '<span class="kleur-staal" style="background:linear-gradient(' + vlakken.map(function (k, i) {
+		return k + ' ' + Math.round(i * stap) + '% ' + Math.round((i + 1) * stap) + '%';
+	}).join(',') + ')" aria-hidden="true"></span>';
 }
 
 // Zo zit hij in elkaar (optioneel, "opbouw" in products.json): explosietekening met de onderdelen op volgorde
@@ -224,24 +286,11 @@ function opbouwSection(product, ctx, root) {
 		+ '</section>\n';
 }
 
-// De lampen naast elkaar, op ware grootte (shop.json > lampfamilie). Vervangt "Past erbij" op de lamppagina's,
-// zodat er niet twee rijen met dezelfde lampen staan.
+// De familie waar een lamp bij hoort (shop.json > lampfamilie): alle zes naast elkaar, in de juiste verhouding
 function familieSection(product, ctx, root) {
 	const f = ctx.shop && ctx.shop.lampfamilie;
 	if (!f || f.leden.indexOf(product.id) === -1) return '';
-	return '<section class="container pdp-familie" aria-labelledby="familie-heading">\n'
-		+ '\t<h2 id="familie-heading">' + h.esc(f.kop) + '</h2>\n'
-		+ '\t<figure class="pdp-familie-beeld">' + h.img(ctx.images, f.beeld.file, { alt: f.beeld.alt, sizes: '(max-width: 1280px) 100vw, 1200px', root: root })
-		+ (is3d(f.beeld) ? '<span class="pdp-weergave">3D-weergave</span>' : '') + '</figure>\n'
-		+ '\t<ul class="pdp-familie-namen">\n'
-		+ f.leden.map(function (id) {
-			const p = ctx.byId[id];
-			const hoogte = (p.specs.find(function (s) { return s.label === 'Hoogte'; }) || {}).value || '';
-			const naam = '<span class="pdp-familie-naam">' + h.esc(p.name) + '</span><span class="pdp-familie-maat">' + h.esc(hoogte) + ' · ' + h.euro(p.variants[0].price) + '</span>';
-			return '\t\t<li>' + (id === product.id ? '<span aria-current="page">' + naam + '</span>' : '<a href="' + h.productUrl(p, root) + '">' + naam + '</a>') + '</li>';
-		}).join('\n') + '\n'
-		+ '\t</ul>\n'
-		+ '</section>\n';
+	return '<div class="container">' + c.familie(ctx, root, product.id) + '</div>\n';
 }
 
 // Introductieprijs: geen doorgestreepte "van"-prijs (die mag alleen als je hem echt hebt gevraagd), maar
@@ -258,18 +307,6 @@ function introNote(product) {
 function geprintNote(product) {
 	if (!product.geprint) return '';
 	return '\t\t<p class="pdp-bewijs">Al ' + h.aantalTekst(product.geprint) + ' keer geprint</p>\n';
-}
-
-// Een set ("set" in products.json): wat de onderdelen los samen kosten, uitgerekend uit hun eigen prijzen
-function setNote(product, ctx) {
-	if (!product.set) return '';
-	const los = product.set.reduce(function (som, deel) {
-		const p = ctx.byId[deel.id];
-		const v = p && (p.variants.find(function (x) { return x.id === deel.variant; }) || p.variants[0]);
-		if (!v) throw new Error('Set ' + product.id + ': onderdeel ' + deel.id + ' bestaat niet');
-		return som + v.price;
-	}, 0);
-	return '\t\t<p class="pdp-set-note">Los gekocht kosten ze samen ' + h.euro(Math.round(los * 100) / 100) + '.</p>\n';
 }
 
 function isKeuze(product) {
@@ -298,6 +335,24 @@ function marktNote(product, ctx, root) {
 	return marktRegel(ctx.site, groep, pagina ? root + pagina.slug + '.html' : '');
 }
 
+// Zekerheden onder de koopknop: wat er gebeurt als je klikt. Betalen, levertijd en bedenktijd volgens de voorwaarden.
+const VINK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.6 4.6L19 7.5"/></svg>';
+function zekerheden(product, ctx, root) {
+	const regels = [];
+	const garantie = '<a href="' + root + 'garantie.html">Je wettelijke garantierechten</a>'; // de verplichte EU-kennisgeving, met één klik te zien vóór de bestelling
+	if (product.sale === 'cart') {
+		const eigen = eigenKeuze(product);
+		regels.push('<strong>Je betaalt nu niets.</strong> Ik neem eerst contact met je op, meestal binnen 3 tot 4 werkdagen.');
+		regels.push('<strong>Speciaal voor jou 3D-geprint.</strong> ' + (product.personalize ? 'Na je akkoord en betaling' : 'Als alles rond is,') + ' in ongeveer 1 week klaar. Nodig voor een bepaalde dag? Zet die bij je aanvraag.');
+		regels.push(product.personalize
+			? '<strong>Kan niet retour.</strong> Hij krijgt jouw tekst, dus controleer je spelling goed.'
+			: '<strong>14 dagen bedenktijd.</strong>' + (eigen ? ' Alleen niet met ' + eigen + ', want dat maak ik voor jou alleen.' : ' Niet tevreden? Dan mag hij terug.'));
+	}
+	if (product.sale === 'external') return ''; // die koop je bij een ander, met de garantie van die winkel
+	return (regels.length ? '\t\t<ul class="zeker">\n' + regels.map(function (r) { return '\t\t\t<li>' + VINK + '<span>' + r + '</span></li>'; }).join('\n') + '\n\t\t</ul>\n' : '')
+		+ '\t\t<p class="pdp-garantie">' + garantie + '</p>\n';
+}
+
 // Wie het maakt, met een gezicht: onder de koopknop. Plus de winkels waar het product ook ligt (shop.json > verkooppunten).
 function makerBlock(product, ctx, root) {
 	const site = ctx.site;
@@ -305,9 +360,12 @@ function makerBlock(product, ctx, root) {
 	const winkels = (site.verkooppunten || []).filter(function (v) { return v.producten.indexOf(product.id) !== -1; });
 	return '\t\t<div class="pdp-maker">\n'
 		+ (portret ? '\t\t\t' + h.img(ctx.images, portret.file, { alt: '', sizes: '56px', root: root, className: 'pdp-maker-foto' }) + '\n' : '')
-		+ '\t\t\t<p>Ik ontwerp en print elk stuk zelf in ' + h.esc(site.pickupLocation) + '. Vraag over kleur of maat? <a href="' + root + 'contact.html?onderwerp=tastbaar">Stuur me een bericht</a>.<span class="pdp-maker-naam">Jelger</span></p>\n'
+		+ '\t\t\t<p>Ik ontwerp en print elk stuk zelf in ' + h.esc(site.pickupLocation) + '.'
+		+ (product.sale === 'external' ? ' Heb je een vraag?' : ' Vraag over kleur of maat?') + ' <a href="' + root + 'contact.html?onderwerp=tastbaar&amp;product=' + h.esc(product.id) + '">Stuur me een bericht</a>'
+		+ '<span data-chat-regel hidden> of <button type="button" class="tekstknop" data-chat-open>vraag het Jelly-bot</button></span>.'
+		+ '<span class="pdp-maker-naam">Jelger</span></p>\n'
 		+ '\t\t</div>\n'
-		+ (winkels.length ? '\t\t<p class="pdp-verkooppunten"><strong>Ook te koop bij</strong> ' + h.esc(h.verkooppuntenZin(winkels)) + '.</p>\n' : '');
+		+ (winkels.length ? '\t\t<p class="pdp-verkooppunten"><strong>' + (product.sale === 'external' ? 'Te koop bij' : 'Ook te koop bij') + '</strong> ' + h.esc(h.verkooppuntenZin(winkels)) + '.</p>\n' : '');
 }
 
 // Achtergrond (optioneel, "achtergrond" in products.json): het verhaal achter een ontwerp, met tussenkoppen. Voor
@@ -422,13 +480,25 @@ function productLd(product, ctx) {
 	return data;
 }
 
+// "Past erbij": vier producten. Eerst wat bij dit product hoort (products.json > related), aangevuld in de volgorde van de
+// webshop: eerst uit dezelfde collectie, dan de rest. Niet wat al in de lampfamilie op de pagina staat.
+const PAST_ERBIJ = 4;
+function pastErbij(product, ctx) {
+	const familie = ctx.shop && ctx.shop.lampfamilie && ctx.shop.lampfamilie.leden.indexOf(product.id) !== -1 ? ctx.shop.lampfamilie.leden : [];
+	const kan = function (p) { return p && p.id !== product.id && familie.indexOf(p.id) === -1; };
+	const eerst = (product.related || []).map(function (id) { return ctx.byId[id]; }).filter(kan);
+	const volgorde = ((ctx.site.winkel && ctx.site.winkel.volgorde) || []).map(function (id) { return ctx.byId[id]; })
+		.filter(function (p) { return kan(p) && p.sale === 'cart' && !p.seizoen && eerst.indexOf(p) === -1; });
+	const zelfde = volgorde.filter(function (p) { return p.collection === product.collection; });
+	return eerst.concat(zelfde, volgorde.filter(function (p) { return zelfde.indexOf(p) === -1; })).slice(0, PAST_ERBIJ);
+}
+
 function productPage(product, ctx) {
 	const site = ctx.site;
 	const root = '../';
 	// Op de productpagina staat de eerste variant voorgeselecteerd, dus toon díe prijs (geen "Vanaf")
 	const price = product.sale === 'cart' ? h.euro(product.variants[0].price) : h.priceLabel(product);
-	const first = product.images[0];
-	const firstEntry = ctx.images[first.file];
+	const first = eersteFoto(product);
 
 	// Kruimelpad met de categorie van het product (keuze eigenaar, 27-11-2026): de categoriepagina die op het type van
 	// het product filtert, anders die op de collectie (shop.json > categoryPages)
@@ -440,36 +510,33 @@ function productPage(product, ctx) {
 	].concat(categorie ? [{ label: categorie.label, path: categorie.slug + '.html', url: root + categorie.slug + '.html' }] : [])
 		.concat([{ label: product.name, path: h.productUrl(product) }]);
 
+	// De maten eerst, het materiaal als laatste
 	const specs = product.specs.slice();
-	if (product.material) specs.unshift({ label: 'Materiaal', value: product.material });
+	if (product.material) specs.push({ label: 'Materiaal', value: product.material });
 
-	// Staat de lampfamilie op de pagina, dan geen lampen uit die familie nog eens onder "Past erbij"
-	const familie = ctx.shop && ctx.shop.lampfamilie && ctx.shop.lampfamilie.leden.indexOf(product.id) !== -1 ? ctx.shop.lampfamilie.leden : [];
-	const related = (product.related || []).filter(function (id) { return familie.indexOf(id) === -1; }).map(function (id) { return ctx.byId[id]; });
+	const related = pastErbij(product, ctx);
+	const feiten = product.kern.pagina.join(' · ').replace(/(\d) (?=(?:mm|cm|m)\b)/g, '$1\u00a0'); // "25 cm" blijft op één regel
+	const kies = product.sale === 'cart' && !product.personalize && !isKeuze(product) ? balkKeuze(product) : '';
 	const reviews = ctx.reviews.filter(function (r) { return r.products.indexOf(product.id) !== -1; });
 
 	const main = '<div class="container pdp-container">\n'
-		+ '\t' + c.breadcrumbs(crumbs) + '\n'
+		// In beeld zonder "Home" (het logo gaat daar al heen); voor Google blijft het hele pad staan
+		+ '\t' + c.breadcrumbs(crumbs.slice(1)) + '\n'
 		+ '\t<article class="pdp"' + (product.personalize ? ' data-keychain' : '') + '>\n'
 		+ '\t' + (product.personalize ? keychainStage() : gallery(product, ctx, root)) + '\n'
 		+ '\t<div class="pdp-buy">\n'
-		+ '\t\t<p class="product-kicker">' + c.kicker(product, ctx) + '</p>\n'
-		+ (product.badge ? '\t\t<p class="pdp-badge">' + h.esc(product.badge) + '</p>\n' : '')
+		+ (product.personalize && product.badge ? '\t\t<p class="pdp-badge">' + h.esc(product.badge) + '</p>\n' : '')
 		+ '\t\t<h1 class="pdp-title">' + h.esc(product.name) + '</h1>\n'
-		+ '\t\t<p class="pdp-tagline">' + h.esc(product.tagline) + '</p>\n'
-		+ (price ? '\t\t<p class="pdp-price" id="pdp-price" aria-live="polite">' + price + '</p>\n' : '\t\t<p class="pdp-price pdp-price-muted">Binnenkort beschikbaar</p>\n')
+		+ '\t\t<p class="pdp-feiten">' + h.esc(feiten.charAt(0).toUpperCase() + feiten.slice(1)) + '</p>\n'
+		+ (price ? '\t\t<p class="pdp-prijsregel"><span class="pdp-price" id="pdp-price" aria-live="polite">' + price + '</span>' + (product.sale === 'cart' || product.sale === 'request' ? ' <small>incl. btw</small>' : '') + '</p>\n' : '\t\t<p class="pdp-price pdp-price-muted">Binnenkort beschikbaar</p>\n')
 		+ introNote(product)
-		+ setNote(product, ctx)
 		+ bundelNote(product, ctx, root)
 		+ marktNote(product, ctx, root)
 		+ geprintNote(product)
-		+ (product.sale === 'cart' ? '\t\t<p class="pdp-price-note">' + h.esc(site.shipping.note) + '</p>\n' : '')
+		// "3 naar keuze" heeft geen eigen bon: je stelt hem hier samen
+		+ (isKeuze(product) ? '\t\t<p class="pdp-price-note">' + h.esc(site.shipping.note) + '</p>\n' : '')
 		+ '\t\t' + buyBox(product, ctx, root) + '\n'
-		+ '\t\t<ul class="pdp-usps">\n'
-		+ site.productUsps.map(function (usp) { return '\t\t\t<li>' + h.esc(usp) + '</li>'; }).join('\n') + '\n'
-		+ '\t\t</ul>\n'
-		// De verplichte EU-kennisgeving moet met één klik te zien zijn vóór de bestelling (garantie.html)
-		+ '\t\t<p class="pdp-garantie"><a href="' + root + 'garantie.html">Je wettelijke garantierechten</a></p>\n'
+		+ zekerheden(product, ctx, root)
 		+ (product.sale === 'cart'
 			? '\t\t<details class="pdp-delivery">\n\t\t\t<summary>Levering, betalen en retour</summary>\n'
 				+ '\t\t\t<p>' + h.esc(site.delivery.leadTimeLong) + '</p>\n\t\t\t<p>' + h.esc(site.delivery.shipping) + ' ' + h.esc(site.delivery.pickup) + '</p>\n'
@@ -481,18 +548,15 @@ function productPage(product, ctx) {
 				// Bedenktijd volgens de voorwaarden (art. 6); bij maatwerk met een eigen tekst staat de uitzondering al bij de tool
 				+ '\t\t\t<p>' + (product.personalize
 					? 'Omdat hij alleen voor jou is, kan hij niet retour.'
-					: 'Niet tevreden? Een standaardproduct mag je terugsturen. Laat het me binnen 14 dagen na ontvangst weten.'
+					: 'Niet tevreden? Een standaardproduct mag je terugsturen. Laat het me binnen 14 dagen na ontvangst weten. De kosten van het terugsturen zijn voor jou.'
 						+ (eigenKeuze(product) ? ' Koos je ' + eigenKeuze(product) + ', dan kan dat niet: zo\'n product maak ik alleen voor jou.' : ''))
 				+ ' <a href="' + root + 'voorwaarden.html#herroepingsrecht">Lees de voorwaarden</a></p>\n\t\t</details>\n'
 			: '')
 		+ makerBlock(product, ctx, root)
 		+ '\t</div>\n'
 		+ '\t</article>\n\n'
+		// Eerst de feiten (maat, wat erbij zit), dan het verhaal: wie nog twijfelt zoekt een maat, wie wil lezen scrolt door
 		+ '\t<div class="pdp-details">\n'
-		+ '\t\t<section class="pdp-story" aria-labelledby="story-heading">\n'
-		+ '\t\t\t<h2 id="story-heading">Het verhaal</h2>\n'
-		+ product.description.map(function (p) { return '\t\t\t<p>' + h.esc(p) + '</p>'; }).join('\n') + '\n'
-		+ '\t\t</section>\n'
 		+ '\t\t<section class="pdp-specs" aria-labelledby="specs-heading">\n'
 		+ '\t\t\t<h2 id="specs-heading">In het kort</h2>\n'
 		+ '\t\t\t<ul class="feature-list">\n'
@@ -505,26 +569,35 @@ function productPage(product, ctx) {
 			: '')
 		+ handleidingLink(product, ctx, root)
 		+ '\t\t</section>\n'
+		+ '\t\t<section class="pdp-story" aria-labelledby="story-heading">\n'
+		+ '\t\t\t<h2 id="story-heading">Het verhaal</h2>\n'
+		+ '\t\t\t<p class="pdp-tagline">' + h.esc(product.tagline) + '</p>\n'
+		+ product.description.map(function (p) { return '\t\t\t<p>' + h.esc(p) + '</p>'; }).join('\n') + '\n'
+		+ '\t\t</section>\n'
 		+ '\t</div>\n'
 		+ '</div>\n\n'
-		+ opbouwSection(product, ctx, root)
+		+ videoSection(product, ctx, root)
 		+ familieSection(product, ctx, root)
+		+ opbouwSection(product, ctx, root)
 		+ achtergrondSection(product)
 		+ vragenSection(product)
-		+ videoSection(product, ctx, root)
-		+ c.reviewsSection(reviews, 'Wat klanten zeggen over de ' + product.name, { root: root, product: product })
 		+ (related.length
 			? '<section class="container pdp-related" aria-labelledby="related-heading">\n'
 				+ '\t<h2 id="related-heading">Past erbij</h2>\n'
-				+ '\t<div class="grid grid-products">\n'
+				+ '\t<div class="grid grid-products winkel-raster winkel-raster--ruim">\n'
 				+ related.map(function (p) { return c.productCard(p, ctx, { root: root }); }).join('\n') + '\n'
 				+ '\t</div>\n'
 				+ '</section>\n'
 			: '')
+		+ c.reviewsSection(reviews, 'Wat klanten zeggen over de ' + product.name, { root: root, product: product })
 		+ (product.sale === 'cart' && !product.personalize && !isKeuze(product)
-			? '<div class="pdp-sticky" data-sticky hidden>\n'
-				+ '\t<div><strong>' + h.esc(product.name) + '</strong><span data-sticky-price>' + price + '</span></div>\n'
-				+ '\t<button type="button" class="btn btn-primary" data-sticky-add>In winkelwagen</button>\n'
+			? '<div class="pdp-sticky" data-sticky' + (kies ? ' data-kies="' + h.esc(kies) + '"' : '') + ' hidden>\n'
+				+ '\t<div class="container pdp-sticky-in">\n'
+				+ '\t' + h.img(ctx.images, first.file, { alt: '', sizes: '44px', root: root, crop: true, className: 'pdp-sticky-foto', attrs: 'data-sticky-foto' }) + '\n'
+				+ '\t<p class="pdp-sticky-wat"><strong>' + h.esc(product.name) + '</strong><span data-sticky-keuze></span></p>\n'
+				+ '\t<p class="pdp-sticky-prijs" data-sticky-price>' + price + '</p>\n'
+				+ '\t<button type="button" class="btn btn-primary" data-sticky-add>' + (kies ? h.esc(kies) : 'In winkelwagen') + '</button>\n'
+				+ '\t</div>\n'
 				+ '</div>\n'
 			: '');
 
@@ -543,10 +616,11 @@ function productPage(product, ctx) {
 		path: h.productUrl(product),
 		root: root,
 		name: 'product',
+		soort: categorie ? categorie.slug : '', // voor de streep in het telefoonmenu (layout.js)
 		title: product.seo.title + ' | ' + site.name,
 		ogTitle: product.seo.title,
 		description: product.seo.description,
-		ogImage: firstEntry.og,
+		ogImage: ctx.images[h.deelbeeld(product)].og,
 		ogType: 'product',
 		// Bij de ontwerptool staat er een live preview in plaats van de foto: dan valt er niets vooraf te laden
 		preload: product.personalize ? null : { srcset: h.cropSrcset(ctx.images, first.file, root), sizes: GALLERY_SIZES },

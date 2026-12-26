@@ -1,8 +1,9 @@
 // Contactformulier op de contactpagina. De velden worden per veld gecontroleerd (validate.js): de melding staat onder
 // het veld, het veld krijgt aria-invalid en de focus gaat naar het eerste veld dat niet klopt.
-import { verstuur, track } from './util.js';
+import { verstuur, track, toonInBeeld } from './util.js';
 import { validateForm, watchForm } from './validate.js';
 import { chatVragen } from './chat.js';
+import catalog from './catalog.js';
 
 export function initForms() {
 	const form = document.getElementById('contact-form');
@@ -11,6 +12,7 @@ export function initForms() {
 	const submitBtn = form.querySelector('button[type="submit"]');
 	const SUBMIT_LABEL = submitBtn.textContent;
 
+	submitBtn.disabled = false; // staat in de HTML uit: zonder dit script kwam wat je typte in het adres
 	watchForm(form);
 
 	// contact.html?onderwerp=branding (de knoppen op de pijlerpagina's): het onderwerp staat dan al goed
@@ -25,9 +27,17 @@ export function initForms() {
 		form.elements.message.value = ('Mijn vraag aan Jelly-bot:\n' + vragen.map(function (v) { return '- ' + v; }).join('\n')).slice(0, 2000) + '\n\n';
 	}
 
+	// contact.html?product=kolk-lamp ("Stuur me een bericht" bij een product): dan staat er alvast om welk product het gaat.
+	// De naam komt uit de catalogus, nooit uit het adres
+	const id = params.get('product') || '';
+	const over = Object.prototype.hasOwnProperty.call(catalog, id) ? 'Vraag over: ' + catalog[id].name + '\n\n' : '';
+	if (over) form.elements.message.dataset.vast = over.trim(); // alleen die regel is nog geen vraag (validate.js)
+	if (over && !form.elements.message.value) form.elements.message.value = over;
+
 	function say(text, ok) {
 		message.textContent = text;
 		message.className = 'form-msg ' + (ok ? 'form-msg-success' : 'form-msg-error');
+		toonInBeeld(message);
 	}
 
 	form.addEventListener('submit', function (event) {
@@ -67,7 +77,7 @@ export function initForms() {
 		}).catch(function (error) {
 			say(error.message, false);
 			submitBtn.disabled = false;
-			submitBtn.focus();
+			submitBtn.focus({ preventScroll: true }); // de melding eronder schuift al in beeld (say)
 		}).finally(function () {
 			submitBtn.disabled = false;
 			submitBtn.textContent = SUBMIT_LABEL;

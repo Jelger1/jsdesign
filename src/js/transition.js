@@ -84,7 +84,7 @@ function haalOp(blok) {
 	opgehaald.add(blok);
 	const img = fotoIn(blok);
 	if (!img || !img.srcset) return;
-	const nodig = (innerWidth <= 900 ? innerWidth : 580) * (window.devicePixelRatio || 1); // GALLERY_SIZES in product.js
+	const nodig = (innerWidth < 700 ? innerWidth * 0.88 : innerWidth < 900 ? innerWidth * 0.46 : 560) * (window.devicePixelRatio || 1); // GALLERY_SIZES in templates/product.js
 	const kandidaten = img.srcset.split(',').map(function (deel) {
 		const stukken = deel.trim().split(/\s+/);
 		return { url: stukken[0], w: parseInt(stukken[1], 10) || 0 };

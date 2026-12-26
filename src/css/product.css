@@ -1,142 +1,258 @@
-/* Productpagina (producten/<id>.html) */
+/* Productpagina (producten/<id>.html; src/templates/product.js). Opnieuw ontworpen op 25-12-2026: de foto groot, kleuren
+   als stalen en uitvoeringen als tegels, de bon (bon.css) met wat het samen kost, dan pas de koopknop. Is die knop uit
+   beeld, dan staat onderin de koopbalk. Drie standen: een kolom tot 700 px, twee kolommen daarboven, en vanaf 900 px
+   de kleine foto's links naast de grote. */
 
-.pdp-container{padding-top:1.25rem}
+.pdp-container{padding-top:0.9rem;padding-bottom:1rem}
 
 .breadcrumbs ol{display:flex;flex-wrap:wrap;gap:0.5rem;font-size:0.85rem;color:var(--fg-muted)}
+.breadcrumbs li:not(:last-child){white-space:nowrap}
 .breadcrumbs li + li::before{content:'/';margin-right:0.5rem;color:var(--border)}
 /* Een groter tikvlak (was 37×17 px) zonder dat de regel hoger wordt: padding op een inline-link telt mee voor het
    aantikken, niet voor de opmaak (audit 28-11-2026) */
 .breadcrumbs a{padding:0.75rem 0.35rem;margin:0 -0.35rem;color:var(--fg-muted);text-decoration:none}
 .breadcrumbs a:hover{color:var(--brand)}
 .breadcrumbs [aria-current]{color:var(--soft)}
+/* Een pijler heet zoals in het menu op dat scherm (components.js > pijlerKruimels; het omslagpunt is dat van header.css) */
+.naam-smal{display:none}
+@media (max-width:56.25em){.naam-breed{display:none}.naam-smal{display:inline}}
+/* Op een telefoon alleen de weg terug ("‹ Lampen"): de naam staat eronder al groot */
+@media (max-width:699px){
+	.pdp-container .breadcrumbs li:not(:nth-last-child(2)){display:none}
+	.pdp-container .breadcrumbs li:nth-last-child(2)::before{content:'‹';margin-right:0.5rem;color:var(--fg);font-size:1.5em;line-height:0;vertical-align:-0.08em}
+	.pdp-container .breadcrumbs a{color:var(--fg);font-weight:600}
+}
 
-/* De fotokolom is zo breed als een 4:5-kader dat nog in het scherm past (foto + thumbnails zonder scrollen) */
-.pdp{--pdp-photo:clamp(320px, calc((100vh - var(--nav-height) - 12rem) * 0.8), 600px);display:grid;grid-template-columns:minmax(0, min(50%, var(--pdp-photo))) minmax(0, 1fr);gap:clamp(2rem, 5vw, 4rem);align-items:start;margin-top:1.5rem}
-
-/* Galerij: swipebaar via scroll-snap, thumbnails eronder */
-.pdp-gallery{position:sticky;top:calc(var(--nav-height) + 1.5rem)}
-/* Altijd exact 4:5, gelijk aan de productuitsnede uit de build: er wordt in de browser niets meer afgesneden */
-.pdp-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4 / 5;width:100%;border-radius:var(--radius-lg);background:var(--dark-secondary);border:1px solid var(--border);scrollbar-width:none}
+/* ------------------------------------------------------------------ foto en koopblok
+   --dia is de breedte van de grote foto. Hij is altijd 4:5, gelijk aan de productuitsnede uit de build, en past met de
+   kop erbij in het scherm: er wordt in de browser niets meer afgesneden. */
+.pdp{margin-top:0.75rem}
+.pdp-gallery{min-width:0}
+.pdp-kader{position:relative}
+.pdp-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .pdp-slides::-webkit-scrollbar{display:none}
-.pdp-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.pdp-slide{position:relative;flex:none;width:var(--dia);aspect-ratio:4 / 5;overflow:hidden;border-radius:var(--radius);background:var(--dark-secondary);scroll-snap-align:start;scroll-snap-stop:always}
 .pdp-zoom{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .pdp-zoom img{display:block;width:100%;height:100%;object-fit:cover}
-.pdp-thumbs{display:flex;gap:0.6rem;margin-top:0.75rem;flex-wrap:wrap}
-.pdp-thumb{width:72px;height:72px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--dark-secondary);cursor:pointer;opacity:0.55}
-.pdp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.pdp-thumb:hover{opacity:0.9}
-.pdp-thumb.is-active{border-color:var(--brand);opacity:1}
+.pdp-zoom:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+.pdp-thumbs{display:none}
 
-/* Koopblok */
-.pdp-buy{max-width:600px}
-.pdp-title{font-size:clamp(2rem, 4.5vw, 3rem);letter-spacing:-0.01em;margin:0 0 0.75rem 0;color:var(--soft)}
-.pdp-tagline{font-size:1.125rem;color:var(--fg-muted);line-height:1.6;margin:0 0 1.5rem 0;max-width:46ch}
-.pdp-price{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--soft);margin:0;line-height:1}
-.pdp-price-muted{font-size:1.25rem;color:var(--fg-muted)}
-.pdp-price-note{font-size:0.82rem;color:var(--fg-muted);margin:0.5rem 0 0 0}
-.pdp-form,.pdp-buy > .btn{margin-top:1.5rem}
-.pdp-add,.pdp-buy > .btn{font-size:1.05rem;padding:1rem 1.5rem}
-.pdp-note{font-size:0.85rem;color:var(--fg-muted);margin:0.75rem 0 0 0;text-align:center}
+/* Telefoon: de foto's lopen tot de rand van het scherm en de volgende gluurt om de hoek, zodat je ziet dat er meer zijn */
+@media (max-width:699px){
+	/* Dezelfde kantlijn als de tekst (styles.css > .container), anders steken de foto's uit of stoppen ze net voor de rand */
+	.pdp{--gutter:1rem;--dia:min(calc(100vw - 2 * var(--gutter) - 2.25rem), clamp(320px, calc(100svh - 16rem), 437px) * 0.8)}
+	.pdp-kader:not(.pdp-kader--een) .pdp-slides{gap:0.5rem;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
+	.pdp-kader--een{--dia:min(calc(100vw - 2 * var(--gutter)), 440px);width:var(--dia);margin-inline:auto}
+}
+@media (max-width:600px){.pdp{--gutter:1.25rem}}
+.pdp-teller{position:absolute;top:0.6rem;right:calc(100% - var(--dia) + 0.6rem);z-index:2;padding:0.4rem 0.65rem;border-radius:var(--radius-full);background:rgba(8,10,13,0.72);color:var(--sage);font:600 0.8125rem/1 var(--font-body);font-variant-numeric:tabular-nums;pointer-events:none}
 
-.product-options{display:flex;flex-direction:column;gap:0.5rem;margin:0 0 1.25rem 0}
-.product-options legend{font-size:0.8rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--fg-muted);margin-bottom:0.6rem;padding:0}
-.size-option{display:flex;align-items:center;gap:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:0.95rem;color:var(--soft);background:var(--dark-secondary);transition:border-color 0.2s ease, background-color 0.2s ease}
-.size-option:hover{border-color:var(--brand)}
-.size-option input{accent-color:var(--brand);width:18px;height:18px;margin:0;cursor:pointer}
-.size-option-price{margin-left:auto;font-weight:600;color:var(--fg-muted)}
-.size-option:has(input:checked){border-color:var(--brand);background:var(--brand-glow)}
-.size-option:has(input:checked) .size-option-price{color:var(--brand)}
-.size-option:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+/* 3D-weergave: een render zegt dat zelf, op het beeld (product.js en components.js, "weergave": "3d"). Rechtsonder op de
+   productpagina (links staat bij een lamp de schakelaar), linksonder op een kaart (rechts staat daar de winkelwagen). */
+.pdp-weergave,.product-weergave{position:absolute;right:0.6rem;bottom:0.6rem;z-index:2;padding:0.4rem 0.55rem;border-radius:6px;background:rgba(8,10,13,0.72);color:var(--sage);font:500 var(--text-xs)/1 var(--font-body);pointer-events:none}
+.pdp-weergave[hidden]{display:none}
+.product-weergave{right:auto;left:0.5rem;bottom:0.5rem;padding:0.35rem 0.5rem}
+/* Heel smal: bovenaan, anders ligt de knop met de winkelwagen eroverheen */
+@media (max-width:359px){.product-thumb:not(:has(.kaart-label)) .product-weergave{top:0.5rem;bottom:auto}}
 
-.pdp-usps{margin-top:1.75rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:0.6rem}
-.pdp-usps li{position:relative;padding-left:1.75rem;font-size:0.92rem;color:var(--soft)}
-.pdp-usps li::before{content:'✓';position:absolute;left:0;color:var(--brand);font-weight:700}
-.pdp-garantie{margin:0.85rem 0 0;font-size:0.85rem}
+/* De lamp op de foto aan of uit */
+.pdp-licht{position:absolute;left:0.6rem;bottom:0.6rem;z-index:2;display:flex;padding:3px;border-radius:var(--radius-full);background:rgba(8,10,13,0.72)}
+.pdp-licht button{min-width:3.25rem;min-height:2.5rem;padding:0 0.85rem;border:0;border-radius:var(--radius-full);background:none;color:var(--sage);font:600 0.875rem/1 var(--font-body);cursor:pointer}
+.pdp-licht button[aria-pressed="true"]{background:var(--sage);color:var(--dark)}
+.pdp-licht button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+@media (min-width:700px){
+	.pdp{--dia:clamp(300px, min(46vw, calc(100svh - var(--nav-height) - 9rem) * 0.8), 560px);display:grid;grid-template-columns:auto minmax(0, 1fr);column-gap:clamp(1.5rem, 3.5vw, 4rem);align-items:start}
+	.pdp-gallery{position:sticky;top:calc(var(--nav-height) + 1rem);width:var(--dia)}
+	.pdp-teller{display:none}
+	.pdp-thumbs{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.6rem 0 0;padding:0;list-style:none}
+	.pdp-thumb{position:relative;display:block;width:60px;height:75px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--dark-secondary);cursor:pointer;opacity:0.62}
+	.pdp-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+	.pdp-thumb:hover{opacity:1}
+	.pdp-thumb.is-active{opacity:1}
+	.pdp-thumb.is-active::after{content:'';position:absolute;inset:0;border:2px solid var(--brand);border-radius:inherit}
+	.pdp-buy{min-width:0;max-width:560px}
+}
+@media (min-width:900px){
+	.pdp{--dia:clamp(340px, min(44vw, calc(100svh - var(--nav-height) - 5.5rem) * 0.8), 560px)}
+	.pdp-gallery{display:flex;gap:0.75rem;width:auto}
+	.pdp-kader{flex:none;width:var(--dia)}
+	.pdp-thumbs{order:-1;flex:none;flex-flow:column nowrap;width:60px;max-height:calc(var(--dia) * 1.25);margin:0;overflow-y:auto;scrollbar-width:none}
+	.pdp-thumbs::-webkit-scrollbar{display:none}
+	.pdp-slide{border-radius:var(--radius-lg)}
+}
+/* Browsers van voor 2022 kennen svh niet: dan een vaste maat */
+@supports not (width:1svh){.pdp{--dia:min(80vw, 350px)}@media (min-width:700px){.pdp{--dia:min(44vw, 480px)}}}
+
+/* ------------------------------------------------------------------ naam en prijs */
+@media (max-width:699px){.pdp-buy{margin-top:1rem}}
+.pdp-title{margin:0;font-size:clamp(1.5rem, 1.15rem + 2vw, 2.5rem);line-height:1.1;letter-spacing:-0.01em;color:var(--fg);text-wrap:balance;hyphens:manual}
+.pdp-feiten{margin:0.45rem 0 0;color:var(--fg-muted);font-size:1rem;line-height:1.45}
+.pdp-prijsregel{display:flex;align-items:baseline;gap:0.6rem;margin:0.6rem 0 0;color:var(--fg-muted);font-size:var(--text-sm)}
+.pdp-price{margin:0;color:var(--fg);font:700 1.75rem/1.1 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+.pdp-price-muted{margin-top:0.6rem;font-size:1.25rem;color:var(--fg-muted)}
+.pdp-price-note{margin:0.5rem 0 0;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.45}
+/* Label boven de titel bij de ontwerptool: daar is geen foto om het op te zetten */
+.pdp-badge{display:inline-block;margin:0 0 0.6rem;padding:0.25rem 0.7rem;border-radius:var(--radius-full);background:rgba(241,0,103,0.12);border:1px solid rgba(241,0,103,0.45);color:var(--raspberry-on-dark);font-size:var(--text-xs);font-weight:600}
+/* Introductieprijs: in gewone taal onder de prijs, geen doorgestreepte "van"-prijs */
+.pdp-intro-note{margin:0.5rem 0 0;font-size:var(--text-sm);line-height:1.45;color:var(--brand)}
+/* Echte aantallen, de setprijs en een kraam op een markt */
+.pdp-bewijs{display:flex;align-items:center;gap:0.55rem;margin:0.6rem 0 0;font-size:0.9375rem;font-weight:600;color:var(--fg)}
+.pdp-bewijs::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--brand)}
+.pdp-set-note,.pdp-markt{margin:0.45rem 0 0;font-size:0.9375rem;line-height:1.5;color:var(--fg-muted)}
+.pdp-set-note a,.pdp-markt a{color:var(--brand);text-underline-offset:3px}
+
+/* ------------------------------------------------------------------ kiezen
+   Stalen voor de vaste kleuren van een lamp, tegels voor de rest. Het keuzerondje zelf ligt onzichtbaar over het hele
+   vak, zodat tikken, pijltjestoetsen en schermlezers gewoon werken. */
+.pdp-form{display:flex;flex-direction:column;gap:1.1rem;margin-top:1.1rem}
+.keuze{min-width:0;margin:0;padding:0;border:0;scroll-margin-top:calc(var(--nav-height) + 1rem)}
+.keuze legend{margin:0 0 0.5rem;padding:0;color:var(--fg);font-weight:600;font-size:1rem;line-height:1.35}
+.keuze legend span{font-weight:700}
+.keuze input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stalen{display:flex;flex-wrap:wrap;gap:0.5rem}
+.staal,.tegel{position:relative;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--dark-secondary);color:var(--fg);cursor:pointer;transition:border-color 0.2s ease, background-color 0.2s ease}
+.staal{display:grid;place-items:center;width:3.25rem;height:3.25rem}
+.staal .kleur-staal{width:1.9rem;height:1.9rem}
+.staal--eigen{border-style:dashed}
+.staal-tekst{font-weight:600;font-size:0.875rem;line-height:1}
+.tegels{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:0.5rem}
+/* Met een kleurstaal ervoor is er minder plek voor de naam. Past die niet meer, bij een lang woord (Steenkoolzwart) of
+   grote browserletters, dan komen de vakken onder elkaar. */
+.tegels--staal{grid-template-columns:repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr))}
+.tegels--lang{grid-template-columns:repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr))}
+.tegel{display:flex;flex-direction:column;justify-content:center;gap:0.1rem;min-height:3.75rem;padding:0.65rem 0.8rem;line-height:1.3}
+.tegel-naam{font-weight:700;font-size:1rem}
+.tegel-bij,.tegel-prijs{color:var(--fg-muted);font-size:var(--text-sm)}
+.tegel-prijs{font-variant-numeric:tabular-nums}
+.tegel-bij + .tegel-prijs{margin-top:auto;padding-top:0.15rem}
+.tegel--staal{display:grid;grid-template-columns:auto minmax(0, 1fr);align-content:center;align-items:center;column-gap:0.7rem}
+.tegel--staal .kleur-staal{grid-row:1 / span 2;width:1.9rem;height:1.9rem}
+.tegel--staal .tegel-naam{align-self:end}
+.tegel--staal .tegel-bij{align-self:start}
+@media (hover:hover){:is(.staal, .tegel):hover{border-color:var(--brand)}}
+:is(.staal, .tegel):has(input:checked){border-style:solid;border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:#072a2f}
+:is(.staal, .tegel):has(input:focus-visible){outline:var(--focus-ring);outline-offset:2px}
+.tegel:has(input:checked) :is(.tegel-bij, .tegel-prijs){color:var(--fg)}
+@media (max-width:480px){.tegel--staal{column-gap:0.55rem;padding-inline:0.7rem}.tegel--staal .kleur-staal{width:1.6rem;height:1.6rem}}
+@media (max-width:359px){.staal{width:3rem;height:3rem}.tegel--staal .kleur-staal{width:1.35rem;height:1.35rem}.tegel-naam{font-size:0.9375rem}}
+
+/* Een rond kleurstaal: kap boven en voet onder, of een tot drie banen (product.js > staal). De lichte ring houdt een
+   zwart staal zichtbaar op het donkere vak. */
+.kleur-staal{flex:none;display:block;width:1.75rem;height:1.75rem;border-radius:50%;background:linear-gradient(var(--kap) 0 55%, var(--voet) 55% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.34)}
+.kleur-staal-eigen{background:none;border:1.5px dashed var(--border-strong);box-shadow:none}
+
+/* Wensveld: een eigen kleur of tekst */
+.pdp-wish label{display:block;margin-bottom:0.45rem;font-weight:600;font-size:1rem;color:var(--fg)}
+.pdp-wish input{width:100%;padding:0.8rem 1rem;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--dark-secondary);color:var(--fg);font:inherit;box-sizing:border-box}
+.pdp-wish input::placeholder{color:var(--fg-muted)}
+.pdp-wish[data-tekst-bij] input{text-transform:uppercase} /* zoals hij geprint wordt */
+.pdp-wish[data-tekst-bij] input::placeholder{text-transform:none}
+.pdp-wish input:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
+.pdp-wish-hint{margin:0.5rem 0 0;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.5}
+
+/* ------------------------------------------------------------------ bestellen */
+.pdp-add{min-height:3.5rem;padding:0.9rem 1.5rem;font-size:1.0625rem}
+.pdp-form .pdp-add{margin-top:-0.35rem}
+.pdp-buy > .btn{margin-top:1.25rem}
+.pdp-note{margin:0.75rem 0 0;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.5;text-align:center}
+.request-form .pdp-note{margin-top:0.75rem}
+/* Zekerheden: wat er gebeurt als je bestelt */
+.zeker{display:grid;gap:0.6rem;margin:1.1rem 0 0;padding:0;list-style:none}
+.zeker li{display:grid;grid-template-columns:1.25rem minmax(0, 1fr);gap:0.65rem;color:var(--fg-muted);font-size:0.9375rem;line-height:1.45}
+.zeker svg{margin-top:0.05rem;color:var(--brand)}
+.zeker strong{color:var(--fg);font-weight:600}
+.pdp-garantie{margin:0.75rem 0 0;font-size:0.9375rem}
+.zeker + .pdp-garantie{margin:0.5rem 0 0 1.9rem}
 .pdp-garantie a{display:inline-block;padding:0.25rem 0;color:var(--fg-muted);text-decoration:underline;text-underline-offset:3px}
 .pdp-garantie a:hover{color:var(--brand)}
-
-/* Verhaal + specificaties */
-.pdp-details{display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);gap:clamp(2rem, 5vw, 4rem);margin-top:4rem;padding-top:3rem;border-top:1px solid var(--border)}
-.pdp-details h2{font-size:1.5rem;margin-bottom:1.25rem}
-.pdp-story p{font-size:1.1rem;line-height:1.85;color:#c0cbca;max-width:62ch;margin:0 0 1.25rem 0}
-.pdp-story p:first-of-type::first-letter{font-family:var(--font-display);font-size:2.7em;font-weight:800;float:left;line-height:0.9;padding:0.08em 0.12em 0 0;color:var(--brand)}
-.pdp-specs .feature-list{margin-bottom:1.5rem}
-.spec-list > div{display:flex;justify-content:space-between;gap:1.5rem;padding:0.8rem 0;border-bottom:1px solid var(--border);font-size:0.92rem}
-.spec-list > div:first-child{border-top:1px solid var(--border)}
-.spec-list dt{color:var(--fg-muted);flex-shrink:0}
-.spec-list dd{color:var(--soft);text-align:right}
-
-.pdp-related{padding-top:3rem;padding-bottom:4rem}
-.pdp-related h2{font-size:1.5rem}
-.pdp-related .grid-products{grid-template-columns:repeat(auto-fill, minmax(240px, 1fr))}
-
-/* Mobiele koopbalk: prijs + knop altijd binnen duimbereik */
-.pdp-sticky{display:none}
-@media (max-width:900px){
-	.pdp{grid-template-columns:minmax(0, 1fr);gap:1.5rem;margin-top:1rem}
-	.pdp-gallery{position:static;width:100%;max-width:520px;margin-inline:auto}
-	.pdp-buy{max-width:none}
-	.pdp-details{grid-template-columns:minmax(0, 1fr);margin-top:3rem;padding-top:2rem}
-	.pdp-sticky:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:1rem;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:0.75rem 1rem;padding-bottom:calc(0.75rem + env(safe-area-inset-bottom));background:rgba(16,19,24,0.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,0.35);animation:fadeInUp 0.25s ease}
-	/* Ruimte onderaan zodat de balk de footer niet afdekt */
-	body:has(.pdp-sticky){padding-bottom:calc(5rem + var(--cookie-hoogte, 0px))}
-	.pdp-sticky div{display:flex;flex-direction:column;min-width:0}
-	.pdp-sticky strong{font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-	.pdp-sticky span{font-size:0.95rem;color:var(--brand);font-weight:700}
-	.pdp-sticky .btn{flex-shrink:0;padding:0.7rem 1.25rem}
-}
-/* Liggende telefoon (28-11-2026): een lagere koopbalk, naam en prijs naast elkaar */
-@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
-	.pdp-sticky:not([hidden]){padding-top:0.4rem;padding-bottom:calc(0.4rem + env(safe-area-inset-bottom))}
-	.pdp-sticky div{flex-direction:row;align-items:baseline;gap:0.75rem}
-	.pdp-sticky .btn{min-height:44px;padding:0.45rem 1.1rem}
-}
-
-/* Label boven de titel (alleen als je bij een product "badge" invult, bv. "Nieuw") */
-.pdp-badge{display:inline-block;margin:0 0 0.6rem 0;padding:0.25rem 0.7rem;border-radius:var(--radius-full);background:rgba(241,0,103,0.12);border:1px solid rgba(241,0,103,0.45);color:var(--raspberry-on-dark);font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em}
-
-/* Levering en verzendkosten: uitklapbaar onder de voordelen */
-.pdp-delivery{margin-top:1.25rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
-.pdp-delivery summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.9rem 1.1rem;font-weight:600;font-size:0.92rem;color:var(--soft)}
+/* Levering, betalen en retour: uitklapbaar */
+.pdp-delivery{margin-top:1.1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
+.pdp-delivery summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.9rem 1rem;font-weight:600;font-size:1rem;color:var(--fg)}
 .pdp-delivery summary::-webkit-details-marker{display:none}
 .pdp-delivery summary::after{content:'+';color:var(--brand);font-size:1.3rem;line-height:1;transition:transform 0.25s ease}
 .pdp-delivery[open] summary::after{transform:rotate(45deg)}
-.pdp-delivery p{margin:0;padding:0 1.1rem 0.9rem;color:var(--fg-muted);font-size:0.9rem;line-height:1.6}
+.pdp-delivery p{margin:0;padding:0 1rem 0.9rem;color:var(--fg-muted);font-size:0.9375rem;line-height:1.6}
 .pdp-delivery a{color:var(--brand)}
+/* Wie het maakt, en waar het ook ligt */
+.pdp-maker{display:flex;align-items:center;gap:0.9rem;margin-top:0.75rem;padding:0.9rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
+.pdp-maker-foto{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 18%;background:var(--dark-secondary)}
+.pdp-maker p{margin:0;font-size:0.9375rem;line-height:1.5;color:var(--fg)}
+.pdp-maker a,.tekstknop{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.tekstknop{display:inline;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.pdp-maker a:hover,.tekstknop:hover{color:var(--fg)}
+.pdp-maker-naam{display:block;margin-top:0.25rem;font-family:var(--font-display);font-weight:800;font-stretch:112%;font-size:1rem;line-height:1.2;color:var(--fg)}
+.pdp-verkooppunten{margin:0.9rem 0 0;font-size:0.9375rem;line-height:1.55;color:var(--fg-muted)}
+.pdp-verkooppunten strong{color:var(--fg);font-weight:600}
 
-/* Introductieprijs: in gewone taal onder de prijs, geen doorgestreepte "van"-prijs */
-.pdp-intro-note{margin:0.5rem 0 0 0;font-size:0.85rem;color:var(--brand)}
-.pdp-intro-note strong{color:var(--brand)}
+/* ------------------------------------------------------------------ feiten en verhaal */
+.pdp-details{display:grid;gap:2.5rem clamp(2.5rem, 6vw, 5rem);margin-top:clamp(2.25rem, 5vw, 4rem);padding-top:clamp(1.75rem, 4vw, 3rem);border-top:1px solid var(--border)}
+@media (min-width:900px){.pdp-details{grid-template-columns:minmax(0, 5fr) minmax(0, 7fr)}}
+.pdp-details h2,.pdp-related h2,.pdp-video h2{margin:0 0 1rem;font-size:1.5rem}
+.pdp-specs .feature-list{margin-bottom:1.25rem}
+.spec-list > div{display:flex;justify-content:space-between;gap:1.5rem;padding:0.75rem 0;border-bottom:1px solid var(--border);font-size:0.9375rem;line-height:1.45}
+.spec-list > div:first-child{border-top:1px solid var(--border)}
+.spec-list dt{color:var(--fg-muted);flex-shrink:0}
+.spec-list dd{color:var(--fg);text-align:right}
+.pdp-tagline{max-width:34ch;margin:0 0 1rem;color:var(--fg);font-weight:600;font-size:1.25rem;line-height:1.4}
+.pdp-story p:not(.pdp-tagline){max-width:62ch;margin:0 0 1.1rem;color:#c0cbca;font-size:1.0625rem;line-height:1.75}
 
-/* Wensveld bij het bestellen (bijvoorbeeld een kleurwens) */
-.pdp-wish{margin:1.25rem 0}
-.pdp-wish label{display:block;margin-bottom:0.5rem;font-weight:600;font-size:0.92rem;color:var(--soft)}
-.pdp-wish input{width:100%;padding:0.8rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-secondary);color:var(--soft);font:inherit;box-sizing:border-box}
-.pdp-wish input::placeholder{color:var(--fg-muted)}
-.pdp-wish[data-tekst-bij] input{text-transform:uppercase} /* zoals hij geprint wordt */
-.pdp-wish input:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
-.pdp-wish-hint{margin:0.5rem 0 0 0;font-size:0.82rem;color:var(--fg-muted)}
+.pdp-related{padding-top:clamp(2rem, 4vw, 3rem);padding-bottom:clamp(2.5rem, 5vw, 4rem)}
+@media (min-width:600px) and (max-width:719px){.pdp-related .winkel-raster{grid-template-columns:repeat(2, minmax(0, 1fr))}}
+@media (min-width:720px) and (max-width:899px){.pdp-related .winkel-raster{grid-template-columns:repeat(4, minmax(0, 1fr))}}
+
+/* ------------------------------------------------------------------ de koopbalk
+   Onderin zodra de koopknop uit beeld is: naam, wat je koos, de prijs en de knop. Op een telefoon staat hij er meteen. */
+.pdp-sticky{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sticky);background:var(--dark-card);border-top:1px solid var(--border-strong);animation:fadeInUp 0.25s ease}
+.pdp-sticky-in.container{display:flex;align-items:center;gap:0.9rem;padding-top:0.6rem;padding-bottom:calc(0.6rem + env(safe-area-inset-bottom, 0px))}
+.pdp-sticky-foto{flex:none;width:44px;height:55px;object-fit:cover;border-radius:6px}
+.pdp-sticky-wat{flex:1 1 auto;min-width:0;margin:0;line-height:1.35}
+.pdp-sticky-wat strong,.pdp-sticky-wat span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pdp-sticky-wat strong{font-weight:700}
+.pdp-sticky-wat span{color:var(--fg-muted);font-size:var(--text-sm)}
+.pdp-sticky-prijs{flex:none;margin:0;font-weight:700;font-size:1.125rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.pdp-sticky .btn{flex:none;min-height:3rem;padding:0.6rem 1.4rem;font-size:1rem;white-space:nowrap}
+/* Ruimte onderaan zodat de balk de footer niet afdekt */
+body:has(.pdp-sticky){padding-bottom:calc(4.75rem + var(--cookie-hoogte, 0px))}
+@media (min-width:601px){body:has(.pdp-sticky) .cookie-banner{bottom:calc(1rem + var(--koopbalk-hoogte, 0px))}}
+@media (max-width:699px){
+	.pdp-sticky-in.container{display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:0 0.9rem}
+	.pdp-sticky-foto,.pdp-sticky-wat span{display:none}
+	.pdp-sticky-wat{align-self:end;font-size:0.9375rem}
+	.pdp-sticky-prijs{grid-row:2;align-self:start;font-size:1.0625rem}
+	.pdp-sticky .btn{grid-column:2;grid-row:1 / span 2}
+}
+/* Grote letters: de naam staat al bovenaan de pagina, dan zijn de prijs en de knop genoeg */
+@media (max-width:17.5em){
+	.pdp-sticky-in.container{grid-template-columns:auto minmax(0, 1fr)}
+	.pdp-sticky-wat{display:none}
+	.pdp-sticky-prijs{grid-row:1;align-self:center}
+	.pdp-sticky .btn{grid-row:1;padding-inline:0.75rem;white-space:normal}
+}
+@media (max-width:12em){
+	.pdp-sticky-prijs{display:none}
+	.pdp-sticky .btn{grid-column:1 / -1}
+}
+/* Liggende telefoon: een lagere balk, op een regel */
+@media (orientation:landscape) and (max-height:500px){
+	.pdp-sticky-in.container{display:flex;gap:0.9rem;padding-top:0.35rem;padding-bottom:calc(0.35rem + env(safe-area-inset-bottom, 0px))}
+	.pdp-sticky-foto{display:none}
+	.pdp-sticky-wat,.pdp-sticky-prijs{align-self:center}
+	.pdp-sticky .btn{min-height:2.75rem;padding-block:0.4rem}
+}
+
+/* Hoog contrast (Windows): een gekozen vak krijgt een dikke rand en de stalen houden hun kleur */
+@media (forced-colors:active){
+	:is(.staal, .tegel):has(input:checked){outline:3px solid Highlight;outline-offset:-3px}
+	.kleur-staal{forced-color-adjust:none}
+	.pdp-licht button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}
+}
 
 /* Productvideo */
 .pdp-video{padding-top:3rem}
-.pdp-video h2{font-size:1.5rem;margin-bottom:1.25rem}
 .pdp-video video{display:block;width:100%;max-width:900px;height:auto;aspect-ratio:16/9;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--dark-card)}
 .pdp-video-caption{max-width:900px;margin:0.75rem 0 0 0;font-size:0.85rem;color:var(--fg-muted)}
 
-/* Echte aantallen, setprijs, wie het maakt en waar het ook ligt (src/templates/product.js) */
-.pdp-bewijs{display:flex;align-items:center;gap:0.55rem;margin:0.65rem 0 0 0;font-size:0.92rem;font-weight:600;color:var(--fg)}
-.pdp-bewijs::before{content:'';flex:none;width:10px;height:10px;background:var(--brand)}
-.pdp-set-note{margin:0.4rem 0 0 0;font-size:0.9rem;color:var(--fg-muted)}
-.pdp-set-note a{color:var(--brand)}
-.pdp-markt{margin:0.4rem 0 0 0;font-size:0.9rem;color:var(--fg-muted)}
-.pdp-markt a{color:var(--brand)}
-.pdp-maker{display:flex;align-items:center;gap:0.9rem;margin-top:1.25rem;padding:0.9rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
-.pdp-maker-foto{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 18%;background:var(--dark-secondary)}
-.pdp-maker p{margin:0;font-size:0.9rem;line-height:1.5;color:var(--soft)}
-.pdp-maker a{color:var(--brand)}
-.pdp-maker-naam{display:block;margin-top:0.3rem;font-family:var(--font-display);font-weight:800;font-stretch:112%;font-size:0.95rem;line-height:1.2;color:var(--fg)}
-.pdp-verkooppunten{margin:0.9rem 0 0 0;font-size:0.86rem;line-height:1.55;color:var(--fg-muted)}
-.pdp-verkooppunten strong{color:var(--fg);font-weight:600}
 .review-vraag{margin-top:2.5rem;margin-bottom:0;text-align:center;font-size:0.95rem;color:var(--fg-muted)}
 .review-vraag a,.reviews-check a{color:var(--brand)}
 .reviews-check{margin:1rem 0 0 0;font-size:0.85rem;color:var(--fg-muted)}
@@ -153,29 +269,6 @@
 .pdp-vragen{padding-top:clamp(2rem, 4vw, 3rem)}
 .pdp-vragen > h2{margin:0 0 1rem}
 .pdp-vragen .faq{max-width:780px;margin-left:0;margin-right:0}
-
-/* 3D-weergave: een render zegt dat zelf, op het beeld (product.js en components.js, "weergave": "3d") */
-.pdp-slide{position:relative}
-.pdp-weergave,.product-weergave{position:absolute;left:0.75rem;bottom:0.75rem;z-index:2;padding:0.3rem 0.6rem;border-radius:4px;background:rgba(8,10,13,0.72);color:var(--sage);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:500;letter-spacing:0.08em;pointer-events:none}
-.pdp-weergave[hidden]{display:none}
-.product-weergave{left:0.6rem;bottom:0.6rem;font-size:var(--text-xs);padding:0.25rem 0.5rem}
-
-/* Aan/uit op de eerste foto van een lamp */
-.pdp-licht{position:absolute;top:0.75rem;right:0.75rem;z-index:2;display:flex;padding:3px;border-radius:var(--radius-full);background:rgba(8,10,13,0.72);border:1px solid var(--border)}
-.pdp-licht button{min-width:3.4rem;min-height:2.25rem;padding:0 0.85rem;border:0;border-radius:var(--radius-full);background:none;color:var(--fg-muted);font:500 0.78rem/1 var(--font-mono);letter-spacing:0.08em;cursor:pointer}
-.pdp-licht button[aria-pressed="true"]{background:var(--sage);color:var(--dark)}
-.pdp-licht button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-
-/* Kleurkeuze: staal met de kap boven en de voet onder */
-.kleur-keuze{margin-bottom:1.25rem}
-.kleur-opties{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 13rem), 1fr));gap:0.5rem}
-.kleur-optie{position:relative;display:flex;align-items:center;gap:0.7rem;padding:0.7rem 0.85rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-secondary);color:var(--soft);font-size:0.9rem;line-height:1.3;cursor:pointer;transition:border-color 0.2s ease, background-color 0.2s ease}
-.kleur-optie:hover{border-color:var(--brand)}
-.kleur-optie input{position:absolute;top:50%;left:1.2rem;opacity:0;width:1px;height:1px;margin:0}
-.kleur-optie:has(input:checked){border-color:var(--brand);background:var(--brand-glow)}
-.kleur-optie:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
-.kleur-staal{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:linear-gradient(var(--kap) 0 55%, var(--voet) 55% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18)}
-.kleur-staal-eigen{background:none;border:1.5px dashed var(--border-strong);box-shadow:none}
 
 /* Zo zit hij in elkaar: explosietekening naast de onderdelen */
 .pdp-opbouw{display:grid;grid-template-columns:minmax(0, 460px) minmax(0, 1fr);gap:clamp(1.5rem, 4vw, 3.5rem);align-items:center;padding-top:clamp(2.5rem, 5vw, 4rem)}
@@ -199,8 +292,12 @@
 .pdp-familie-namen [aria-current]{background:var(--dark-secondary);box-shadow:inset 0 0 0 1px var(--brand)}
 .pdp-familie-naam{font-weight:600;font-size:0.92rem}
 .pdp-familie-maat{font-size:0.78rem;color:var(--fg-muted)}
+/* Op een telefoon staan de namen in twee rijen: dan wijst een cijfer aan welke lamp het is */
+.pdp-familie-cijfers,.pdp-familie-nr{display:none}
 @media (max-width:900px){
 	.pdp-opbouw{grid-template-columns:minmax(0, 1fr)}
 	.pdp-opbouw-beeld{max-width:460px}
 	.pdp-familie-namen{grid-template-columns:repeat(3, minmax(0, 1fr))}
+	.pdp-familie-cijfers{display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));margin:0.6rem 0 0;padding:0 3.1%;color:var(--soft);font:700 0.8125rem/1 var(--font-body);text-align:center}
+	.pdp-familie-nr{display:inline;margin-right:0.35em;color:var(--fg-muted)}
 }

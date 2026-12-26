@@ -3,7 +3,7 @@
 	<div class="header-inner">
 		<a class="brand" href="{{home}}" aria-label="JelgersDesign, naar de homepage">
 			{{logo}}
-		</a>{{hier}}
+		</a>
 		<!-- Branding, Digitaal, Tastbaar en Webshop hebben een uitklapmenu (layout.js > uitklapmenus, src/js/ui.js) -->
 		<nav class="main-nav" id="main-nav" aria-label="Hoofdmenu">
 			<div class="nav-item" data-pillar="branding"><a class="nav-top" href="{{root}}design-branding.html" data-pillar="branding"{{nav:branding}}>Branding{{pijl:branding}}</a>{{sub:branding}}</div>
@@ -14,6 +14,8 @@
 			<a class="nav-top" href="{{root}}over.html"{{nav:over}}>Over</a>
 			<a class="nav-top nav-cta" href="{{root}}contact.html"{{nav:contact}}>Contact</a>
 		</nav>
+		<!-- Onder 900px staat Webshop altijd in de balk, ook als het menu dicht is: dat was te ver weg (25-12-2026) -->
+		<a class="header-winkel" href="{{root}}webshop.html"{{nav:webshop}}>Webshop</a>
 		<button id="cart-toggle" class="cart-toggle" type="button" aria-label="Winkelwagen openen" aria-controls="cart-sidebar" aria-expanded="false">
 			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<circle cx="9" cy="21" r="1"></circle>
@@ -22,39 +24,46 @@
 			</svg>
 			<span id="cart-count" class="cart-count" hidden>0</span>
 		</button>
-		<button class="nav-toggle menu-knop" type="button" aria-controls="site-menu" aria-expanded="false">
+		<button class="nav-toggle menu-knop" type="button" command="show-modal" commandfor="site-menu" aria-controls="site-menu" aria-expanded="false">
 			<span class="menu-knop-tekst">Menu</span>
 			<span class="menu-icoon" aria-hidden="true"><span></span><span></span><span></span></span>
 		</button>
 	</div>
-	<!-- Het menu onder 900px: een modale dialog die src/js/ui.js opent met showModal(). Zonder JavaScript blijft het
-	     gewone menu hierboven zichtbaar (header.css, scripting:none). -->
+	<!-- Het menu onder 900px: een modale dialog die src/js/ui.js opent met showModal(). Op elke pagina gelijk: de webshop
+	     met drie soorten producten, wat Jelger kan maken, Portfolio en Over Jelger, en onderaan contact. Elke regel is een woord
+	     dat een bezoeker zelf zou zeggen (site.json > menu > telefoon). De winkelwagen staat er nog eens, op dezelfde plek
+	     als in de balk (cart-ui.js houdt het aantal bij). Zonder JavaScript blijft het gewone menu hierboven zichtbaar (header.css, scripting:none). -->
 	<dialog class="menu" id="site-menu" aria-label="Menu">
 		<div class="menu-balk">
-			<a class="brand" href="{{home}}" aria-label="JelgersDesign, naar de homepage">{{logo}}</a>{{hierMenu}}
-			<button class="menu-sluit menu-knop" type="button">
-				<span class="menu-knop-tekst">Sluiten</span>
+			<a class="brand" href="{{home}}" aria-label="JelgersDesign, naar de homepage">{{logo}}</a>
+			<button class="cart-toggle" type="button" aria-label="Winkelwagen openen" data-open-cart data-cart-kopie>
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="9" cy="21" r="1"></circle>
+					<circle cx="20" cy="21" r="1"></circle>
+					<path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+				</svg>
+				<span class="cart-count" hidden>0</span>
+			</button>
+			<button class="menu-sluit menu-knop" type="button" command="close" commandfor="site-menu">
+				<span class="menu-knop-tekst">Sluit</span>
 				<span class="menu-icoon menu-icoon--kruis" aria-hidden="true"><span></span><span></span><span></span></span>
 			</button>
 		</div>
 		<nav class="menu-nav" aria-label="Hoofdmenu">
-			<ol class="menu-pijlers">
-				<li data-pillar="branding"><a href="{{root}}design-branding.html"{{nav:branding}}><span class="menu-blok" aria-hidden="true">01</span><span class="menu-pijler"><span class="menu-naam">Branding</span><span class="menu-wat">{{kort:branding}}</span></span></a>{{msub:branding}}</li>
-				<li data-pillar="digitaal"><a href="{{root}}websites-interactie.html"{{nav:digitaal}}><span class="menu-blok" aria-hidden="true">02</span><span class="menu-pijler"><span class="menu-naam">Digitaal</span><span class="menu-wat">{{kort:digitaal}}</span></span></a>{{msub:digitaal}}</li>
-				<li data-pillar="tastbaar"><a href="{{root}}3d-printen.html"{{nav:tastbaar}}><span class="menu-blok" aria-hidden="true">03</span><span class="menu-pijler"><span class="menu-naam">Tastbaar</span><span class="menu-wat">{{kort:tastbaar}}</span></span></a>{{msub:tastbaar}}</li>
-			</ol>
-			<ul class="menu-meer">
-				<li><a href="{{root}}portfolio/"{{nav:portfolio}}>Portfolio</a></li>
-				<li><a href="{{root}}webshop.html"{{nav:webshop}}>Webshop</a></li>
-				<li><a href="{{root}}over.html"{{nav:over}}>Over</a></li>
-			</ul>
-			{{menuWinkel}}
-			<a class="menu-cta" href="{{root}}contact.html"{{nav:contact}}>Neem contact op</a>
+			<div class="menu-winkel">
+				<a class="menu-winkel-link" href="{{root}}webshop.html"{{menuWinkelStaat}}><span class="menu-naam">Webshop</span> {{menuWinkel}}</a>
+				{{menuSoorten}}
+			</div>
+			<div class="menu-rijen">
+				<p class="menu-kop" id="menu-kop">Iets laten maken</p>
+				<ul class="menu-lijst" aria-labelledby="menu-kop">
+					{{menuDiensten}}
+				</ul>
+				<ul class="menu-lijst">
+					{{menuRest}}
+				</ul>
+			</div>
+			<p class="menu-contact"><a class="menu-cta" href="{{root}}contact.html"{{nav:contact}}>{{menuContact}}</a></p>
 		</nav>
-		<ul class="menu-socials">
-			<li><a href="{{instagram}}" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-			<li><a href="{{linkedin}}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-			<li><a href="{{github}}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-		</ul>
 	</dialog>
 </header>

@@ -2,13 +2,14 @@
 // naam en prijs komen altijd vers uit de catalogus (catalog.js wordt door de build gegenereerd).
 import catalog from './catalog.js';
 import { bundel } from './bundel.js';
-import { schoneTekst, fotoVan, isOpMaat, vasteKleur } from './regels.js';
+import { schoneTekst, fotoVan, isOpMaat, toonTekst, vasteKleur, setVoorstel, feedId } from './regels.js';
 
 const STORAGE_KEY = 'js3d-cart-v1';
 const MAX_QTY = 99;
 const listeners = new Set();
 
 let nietMeerTeKoop = false; // lag er iets in de bewaarde wagen dat er niet meer is, zoals de kerstspullen na kerst?
+let bewaard = true; // lukte het opslaan? Zo niet (geblokkeerd of vol), dan is de wagen op de volgende pagina weg
 let items = load();
 
 function findVariant(id, variantId) {
@@ -53,7 +54,13 @@ function load() {
 }
 
 function bewaar() {
-	try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) { /* privémodus: alleen in geheugen */ }
+	try {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+		bewaard = true;
+	} catch (e) { bewaard = false; } // alleen in het geheugen van deze pagina: cart-ui.js zegt dat erbij
+}
+export function nietBewaard() {
+	return !bewaard && items.length > 0;
 }
 
 function save() {
@@ -127,6 +134,52 @@ export function putBack(snapshot) {
 	return keyOf(snapshot.item);
 }
 
+// Losse onderdelen omruilen voor de set (regels.js > setVoorstel): van elk onderdeel één eraf, de set erbij
+export function voorstel(tekort) {
+	return setVoorstel(items, catalog, tekort);
+}
+export function ruilVoorSet(v) {
+	v.weg.forEach(function (deel) {
+		const regel = findByKey(keyOf({ id: deel.id, variant: deel.variant, text: '' }));
+		if (regel) regel.qty -= 1;
+	});
+	items = items.filter(function (item) { return item.qty > 0; });
+	return add(v.id, catalog[v.id].variants[0].id, 1, '');
+}
+
+// Dezelfde regel in een andere uitvoering, op dezelfde plek (de wifi-lamp in plaats van de LED-lamp). Met tekst erbij ook
+// een andere kleur of eigen tekst ("Wijzig" in de wagen). Geeft de sleutel van de gewijzigde regel, of null.
+export function wissel(key, variantId, tekst) {
+	const regel = findByKey(key);
+	if (!regel) return null;
+	const nieuw = { id: regel.id, variant: variantId, qty: regel.qty, text: cleanText(regel.id, variantId, tekst === undefined ? regel.text : tekst) };
+	if (!isValid(nieuw)) return null;
+	const dubbel = findByKey(keyOf(nieuw));
+	if (dubbel && dubbel !== regel) {
+		dubbel.qty = Math.min(MAX_QTY, dubbel.qty + regel.qty);
+		items = items.filter(function (item) { return item !== regel; });
+	} else {
+		items[items.indexOf(regel)] = nieuw;
+	}
+	save();
+	return keyOf(nieuw);
+}
+
+// De regel met dit nummer, als het nog om dit product gaat (het nummer komt uit het adres: productpagina.html?regel=2)
+export function regelNr(nr, id) {
+	const item = items[nr - 1];
+	return item && item.id === id ? { key: keyOf(item), id: id, variant: item.variant, text: item.text } : null;
+}
+
+// Een kopie van de wagen, om omruilen of wisselen in één keer terug te draaien
+export function kopie() {
+	return items.map(function (item) { return Object.assign({}, item); });
+}
+export function herstel(eerder) {
+	items = eerder.filter(isValid);
+	save();
+}
+
 export function clear() {
 	items = [];
 	save();
@@ -140,13 +193,33 @@ export function mistGezien() {
 	if (nietMeerTeKoop) bewaar();
 }
 
+// De link in de wagen opent de productpagina met dezelfde keuze (product.js > kiesUitAdres). Wat de klant zelf typte
+// gaat niet mee: een adres komt in de statistieken terecht.
+function adresVan(product, item) {
+	const vraag = new URLSearchParams();
+	const vast = vasteKleur(product, item.text);
+	if (item.variant !== product.variants[0].id) vraag.set('uitvoering', item.variant);
+	if (vast && Object.keys(product.kleurFotos)[0] !== item.text) vraag.set('kleur', item.text);
+	if (!vast && product.kleurFotos && item.text) vraag.set('kleur', 'eigen');
+	const tekst = vraag.toString();
+	return product.url + (tekst ? '?' + tekst : '');
+}
+
+// "Wijzig" in de wagen: hetzelfde adres met het nummer van de regel erbij. De productpagina haalt dan ook je eigen tekst uit
+// de wagen en past deze regel aan (cart-ui.js > teWijzigen). Leeg als er niets te kiezen valt.
+function wijzigAdres(product, item) {
+	const nr = items.indexOf(item) + 1; // 0 bij een samengevoegde set (orderLines)
+	if (!nr || !(product.personalize || product.wish || product.variants.length > 1)) return '';
+	const adres = adresVan(product, item);
+	return adres + (adres.indexOf('?') === -1 ? '?' : '&') + 'regel=' + nr;
+}
+
 // Een regel met alle weergavegegevens erbij
 function lineOf(item) {
 	const product = catalog[item.id];
 	const variant = product.variants.find(function (v) { return v.id === item.variant; });
 	const keuze = Boolean(product.bundel && product.bundel.keuze);
-	// Tussen aanhalingstekens staat alleen wat de klant zelf typte
-	const details = [variant.label, item.text ? (keuze || vasteKleur(product, item.text) ? item.text : '“' + item.text + '”') : ''].filter(Boolean).join(' · ');
+	const details = [variant.label, toonTekst(product, item.text)].filter(Boolean).join(' · ');
 	return {
 		key: keyOf(item),
 		id: item.id,
@@ -158,12 +231,14 @@ function lineOf(item) {
 		label: details,
 		// Alleen de vaste variant, zonder wat de klant typte: dit gaat naar GA4 (item_variant). Laten staan.
 		variantLabel: variant.label || '',
+		feedId: feedId(item.id, product, item.variant),
 		fullName: product.name + (details ? ' – ' + details : ''),
 		price: variant.price,
 		lineTotal: Math.round(variant.price * item.qty * 100) / 100,
 		image: fotoVan(product, item.text),
 		opMaat: isOpMaat(product, item.variant, item.text),
-		url: product.url
+		url: adresVan(product, item),
+		wijzigUrl: wijzigAdres(product, item)
 	};
 }
 
@@ -201,9 +276,13 @@ export function subscribe(fn) {
 	return function () { listeners.delete(fn); };
 }
 
-// Houd meerdere tabbladen gelijk
-window.addEventListener('storage', function (event) {
-	if (event.key !== STORAGE_KEY) return;
+// Opnieuw lezen wat er bewaard is: als een ander tabblad iets wijzigt, en als je met de terugknop op een pagina komt die de
+// browser zelf nog had. Kan de browser niets bewaren, dan is wat hier in het geheugen staat alles wat er is: laat dat staan.
+export function herlees() {
+	if (!bewaard) return;
 	items = load();
 	notify();
+}
+window.addEventListener('storage', function (event) {
+	if (event.key === STORAGE_KEY) herlees();
 });

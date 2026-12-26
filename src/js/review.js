@@ -1,7 +1,7 @@
 // review.html: een review sturen. Gaat als contactbericht naar de Supabase-functie (onderwerp "Iets anders"), met
 // product, sterren en toestemming bovenaan het bericht. Er is dus geen nieuwe backend nodig; Jelger leest de review en
 // zet hem, als je toestemming gaf, met je voornaam in data/reviews.json. review.html?product=<id> vult het product in.
-import { verstuur, track } from './util.js';
+import { verstuur, track, toonInBeeld } from './util.js';
 import { validateForm, watchForm } from './validate.js';
 
 export function initReview() {
@@ -16,6 +16,7 @@ export function initReview() {
 	const gekozen = new URLSearchParams(location.search).get('product');
 	if (gekozen && Array.prototype.some.call(product.options, function (o) { return o.value === gekozen; })) product.value = gekozen;
 
+	submitBtn.disabled = false; // staat in de HTML uit (helpers.js > verzendKnop)
 	watchForm(form);
 
 	function fout(tekst) {
@@ -60,7 +61,8 @@ export function initReview() {
 			track('review_verstuurd', { sterren: Number(ster.value) });
 			form.hidden = true;
 			success.hidden = false;
-			success.focus();
+			success.focus({ preventScroll: true });
+			toonInBeeld(success);
 		}).catch(function (error) {
 			submitBtn.disabled = false;
 			submitBtn.textContent = SUBMIT_LABEL;

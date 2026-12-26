@@ -41,7 +41,8 @@
 			</div>
 			{{nieuwsbriefCheckbox}}
 			{{privacyCheckbox}}
-			<button type="submit" class="btn primary btn-block">Verstuur bericht</button>
+			<noscript><p class="form-msg form-msg-error">Zet JavaScript aan om dit formulier te versturen.</p></noscript>
+			<button type="submit" class="btn primary btn-block" disabled>Verstuur bericht</button>
 			<p id="form-msg" class="form-msg" aria-live="polite"></p>
 		</div>
 	</form>
@@ -53,7 +54,7 @@
 			<li><strong>Ik lees je bericht zelf</strong> en reageer persoonlijk, meestal binnen 3 tot 4 werkdagen.</li>
 			<li><strong>Gaat het om een opdracht?</strong> Dan krijg je eerst een vrijblijvend voorstel: wat ik maak, wat het kost en de planning.</li>
 		</ol>
-		<p class="contact-direct">Liever direct? Mail naar {{emailLink}} of stuur een bericht via <a href="{{instagram}}" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opent in een nieuw venster)</span></a>.</p>
+		<p class="contact-direct">Liever direct? Mail naar {{emailLink}} of stuur een bericht via <a href="{{instagram}}" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opent in een nieuw venster)</span></a>.<span data-chat-regel hidden> Een korte vraag? <button type="button" class="tekstknop" data-chat-open>Vraag het Jelly-bot</button>.</span></p>
 	</aside>
 	</div>
 </div>

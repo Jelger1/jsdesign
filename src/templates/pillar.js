@@ -126,10 +126,13 @@ function eersteZin(tekst) {
 function pillarPage(pillar, ctx, tastbaarTemplate) {
 	const site = ctx.site;
 	const pagina = pillar.pagina;
-	const crumbs = [{ label: 'Home', url: './', path: '' }, { label: pillar.label, path: pillar.path }];
+	const crumbs = c.pijlerKruimels(ctx, pillar.id);
 	const shop = pillar.id === 'tastbaar' ? tastbaarSections(ctx, tastbaarTemplate, pagina.faq) : null;
 	const cases = (pagina.cases || []).map(function (id) { return ctx.projects.find(function (p) { return p.id === id; }); }).filter(Boolean);
 	const andere = ctx.pillars.filter(function (p) { return p.id !== pillar.id; });
+
+	// De tweede knop: het werk op deze pagina, of een eigen bestemming (pillars.json > pagina > tweede)
+	const tweede = pagina.tweede || { label: 'Bekijk het werk', path: '#werk' };
 
 	const hero = '<section class="pijler-hero" data-surface="' + pillar.id + '" aria-labelledby="pijler-titel">\n'
 		+ '\t<div class="container pijler-hero-in">\n'
@@ -140,7 +143,7 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 		// De vanaf-prijs bovenaan (pillars.json > pagina > prijs): Google's AI bouwde zijn antwoord op 'wat kost een
 		// huisstijl/website' uit de prijspagina's van anderen, omdat hier nergens een bedrag stond (search-check 15-11-2026)
 		+ (pagina.prijs ? '\t\t\t<p class="pijler-prijs">' + h.esc(pagina.prijs) + '</p>\n' : '')
-		+ '\t\t\t<p class="cta-row pijler-knoppen"><a class="btn primary" href="contact.html?onderwerp=' + pillar.id + '">Bespreek je project</a> <a class="btn outline" href="#werk">Bekijk het werk</a></p>\n'
+		+ '\t\t\t<p class="cta-row pijler-knoppen"><a class="btn primary" href="contact.html?onderwerp=' + pillar.id + '">Bespreek je project</a> <a class="btn outline" href="' + h.esc(tweede.path) + '">' + h.esc(tweede.label) + '</a></p>\n'
 		+ '\t\t</div>\n'
 		+ '\t\t<figure class="pijler-hier pijler-hier--' + pillar.id + '" aria-hidden="true">\n'
 		+ '\t\t\t<div class="pijler-tegel">' + hierTeken(pillar.id, ctx.pillars) + '</div>\n'
@@ -164,6 +167,20 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 		}).join('\n') + '\n'
 		+ '\t</ol>\n'
 		+ '</section>\n';
+
+	// De pagina's die bij deze pijler horen (site.json > menu > links), dezelfde als in het uitklapmenu op een breed scherm.
+	// Het telefoonmenu klapt niet uit, dus op een telefoon kom je er langs deze lijst. Daarom staat hij bovenaan, direct onder
+	// "In het kort". Een link naar een plek op deze pagina zelf (#prijzen) telt niet.
+	const links = ((site.menu[pillar.id] || {}).links || []).filter(function (l) { return l.path.indexOf(pillar.path) !== 0; });
+	const meer = !links.length ? '' : '<nav class="container pijler-ook pijler-meer" aria-labelledby="meer-titel">\n'
+		+ '\t<p class="pijler-label" id="meer-titel">Meer over ' + h.esc(pagina.meer) + '</p>\n'
+		+ '\t<ul>\n'
+		+ links.map(function (l) {
+			return '\t\t<li><a href="' + h.esc(l.path) + '"><span class="pijler-ook-naam">' + h.esc(l.label) + (l.badge ? ' <span class="nav-badge">' + h.esc(l.badge) + '</span>' : '') + '</span> '
+				+ '<span class="pijler-ook-wat">' + h.esc(l.tekst) + '</span></a></li>';
+		}).join('\n') + '\n'
+		+ '\t</ul>\n'
+		+ '</nav>\n';
 
 	// Wat het kost (pillars.json > pagina > prijzen): de pakketten als prijslijst, net als de dienstenlijst. Mensen zoeken
 	// "wat kost een huisstijl/website"; zonder bedragen bouwde Google's AI dat antwoord uit de pagina's van anderen.
@@ -240,7 +257,7 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 		+ '\t\t<p class="pijler-label">Ook bij JelgersDesign</p>\n'
 		+ '\t\t<ul>\n'
 		+ andere.map(function (p) {
-			return '\t\t\t<li data-pillar="' + p.id + '"><a href="' + h.esc(p.path) + '"><span class="pijler-ook-naam">' + h.esc(p.label) + '</span> '
+			return '\t\t\t<li data-pillar="' + p.id + '"><a href="' + h.esc(p.path) + '"><span class="pijler-ook-naam">' + h.tweeNamen(p.label, ctx.site.menu.telefoon.naam[p.id]) + '</span> '
 				+ '<span class="pijler-ook-wat">' + h.esc(p.omschrijving) + '</span></a></li>';
 		}).join('\n') + '\n'
 		+ '\t\t</ul>\n'
@@ -303,7 +320,7 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 			+ '<div class="pijler-inhoud" data-pillar="' + pillar.id + '">\n'
 			+ wijzer
 			+ '<div class="pijler" data-pillar="' + pillar.id + '">\n'
-			+ kort + diensten + prijzen + aanpak + werk + kunde + (shop ? '<div class="pijler-winkel">\n' + shop.html + '\n</div>\n' : faq)
+			+ kort + meer + diensten + prijzen + aanpak + werk + kunde + (shop ? '<div class="pijler-winkel">\n' + shop.html + '\n</div>\n' : faq)
 			+ '</div>\n'
 			+ '</div>\n'
 			+ cta

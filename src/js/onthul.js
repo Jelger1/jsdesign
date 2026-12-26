@@ -9,7 +9,9 @@
 import { prefersReducedMotion } from './util.js';
 
 const KOPPEN = 'main h2.kop-woorden';
-const BEELDEN = ['.werk-beeld', '.maker-kort-beeld', '.pijler-case-beeld', '.project-media', '.ook-media', '.case-fig-beeld', '.verwant-beeld', '.product-thumb']
+// Productfoto's alleen in de rails op de home en Tastbaar. In de webshop en bij "Past erbij" staan ze er meteen (25-12-2026):
+// wie snel door een winkel scrolt, wil zien wat er te koop is en niet wachten tot het geprint is.
+const BEELDEN = ['.werk-beeld', '.maker-kort-beeld', '.pijler-case-beeld', '.project-media', '.ook-media', '.case-fig-beeld', '.verwant-beeld', '.rail .product-thumb']
 	.map(function (s) { return 'main ' + s; }).join(', ');
 const NA_ELKAAR_MS = 140;
 const VANGNET_MS = 4000;

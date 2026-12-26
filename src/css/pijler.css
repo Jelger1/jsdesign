@@ -16,7 +16,7 @@ body[data-page="pillar"]{--section-space:var(--section-space-compact)}
 .pijler-hero{padding:clamp(1.5rem, 4vw, 3rem) 0 calc(var(--trede) + clamp(2.5rem, 6vw, 4.5rem));
 	clip-path:polygon(0 0, 100% 0, 100% calc(100% - var(--trede)), calc(100% - var(--rechts)) calc(100% - var(--trede)), calc(100% - var(--rechts) - var(--trede) * 1.732) 100%, 0 100%)}
 /* Dezelfde zijmarges als de secties eronder (.container), zonder de ruimte boven en onder */
-.pijler-hero-in.container{padding-top:0;padding-bottom:0;display:grid;gap:var(--space-10);align-items:center}
+.pijler-hero-in.container{padding-top:0;padding-bottom:0;display:grid;grid-template-columns:minmax(0, 1fr);gap:var(--space-10);align-items:center}
 /* Op het vlak minstens 14 px en halfvet voor labels (tokens.css: op raspberry is alles volle slate) */
 .pijler-hero .breadcrumbs ol{margin:0 0 var(--space-8);padding:0;list-style:none;font-family:var(--font-mono);font-size:var(--text-sm);font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
 .pijler-hero .kicker{font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-5)}
@@ -24,7 +24,13 @@ body[data-page="pillar"]{--section-space:var(--section-space-compact)}
 .pijler-titel .highlight{display:block}
 .pijler-lead{max-width:36rem;margin:0;font-size:clamp(1.125rem, 1rem + 0.45vw, 1.375rem);line-height:1.55;color:var(--fg)}
 .pijler-knoppen{flex-wrap:wrap;margin:var(--space-8) 0 0}
-.pijler-knoppen .btn{text-align:center}
+.pijler-knoppen .btn{max-width:100%;text-align:center;white-space:normal}
+/* Letters op 200%: de langste woorden blijven in beeld */
+@media (max-width:15em){
+	.pijler-knoppen .btn{padding-inline:0.75rem}
+	.pijler .pijler-titel{font-size:min(var(--kop-xl), 12vw)}
+	.pijler-lead{overflow-wrap:break-word;hyphens:auto}
+}
 
 /* Je bent hier: de tegel (zoals het app-icoon), met het isometrische raster; het actieve deel is vol, de rest gestippeld */
 .pijler-hier{margin:0;justify-self:center;width:min(100%, 25rem)}
@@ -130,7 +136,7 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 .pijler-band i:nth-child(1){flex:1 1 auto;background:linear-gradient(to top, var(--band-kleur) var(--streep), transparent var(--streep))}
 .pijler-band i:nth-child(2){flex:0 0 calc(var(--trede) * 1.732);
 	background:linear-gradient(to bottom right, transparent 50%, var(--band-kleur) 50% calc(50% + var(--streep)), transparent calc(50% + var(--streep))) left top / 100% var(--trede) no-repeat,
-		linear-gradient(var(--band-kleur), var(--band-kleur)) left bottom / calc(var(--streep) * 2) var(--streep) no-repeat}
+		linear-gradient(to bottom right, var(--band-kleur) 50%, transparent 50%) left bottom / calc(var(--streep) * 2) var(--streep) no-repeat}
 .pijler-band i:nth-child(3){flex:0 0 var(--rechts);background:linear-gradient(var(--band-kleur) var(--streep), transparent var(--streep))}
 
 @media (min-width:900px){
@@ -290,15 +296,10 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 
 /* Het winkeldeel van Tastbaar (src/pages/tastbaar.html in .pijler-winkel): compacter dan de rest van de pagina, zodat
    Tastbaar op een telefoon niet twee keer zo lang is als de andere pijlers. Smal: twee kaarten naast elkaar in de rails
-   (zonder omschrijving, net als in de webshop) en geen foto naast "Op maat". */
+   en geen foto naast "Op maat". */
 .pijler-winkel{--section-space:var(--section-space-compact)}
 @media (max-width:599px){
 	.pijler-winkel .rail-card{flex-basis:46vw}
-	.pijler-winkel .rail .product-info{padding:0.75rem 0.8rem 0.9rem}
-	.pijler-winkel .rail .product-title{font-size:var(--text-base)}
-	.pijler-winkel .rail .product-card-foot{flex-direction:column;align-items:stretch;gap:0.5rem}
-	.pijler-winkel .rail .product-card-foot .btn{width:100%;justify-content:center;text-align:center;padding:0.55rem 0.6rem}
-	.pijler-winkel .rail .product-info .muted{display:none}
 	.pijler-winkel .custom-cta-art{display:none}
 }
 
@@ -358,6 +359,9 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 	.trap--staand li:last-child::before,.trap--staand li:last-child .trap-lijn,.trap--staand .trap-schuin,.trap--staand li::after{display:none}
 	.trap-wacht.trap--staand li:not(.is-aan) .trap-lijn{scale:1 0}
 }
+
+/* Een staande trap heeft geen lijn onder 30° opzij, ook niet als stippeltekening */
+.trap.trap--staand li:not(:last-child)::after{display:none}
 
 /* De trap bouwt zich op (src/js/trap.js). Staat hij bij het laden nog onder de rand van het venster, dan wordt hij daar
    een stippeltekening (.trap-wacht; pas een beeld later komen de overgangen erbij, .trap-bouw, zodat er niets zichtbaar
@@ -448,8 +452,8 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 .pijler-case--staand .pijler-case-beeld{background:var(--iso-lijnen), var(--dark-secondary)}
 .pijler-case--staand .pijler-case-beeld img{object-fit:contain;padding:var(--space-6);filter:drop-shadow(0 18px 32px rgba(0,0,0,0.5))}
 .pijler-case-tekst{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-5) var(--space-6) var(--space-6)}
-.pijler-case-tags{display:flex;align-items:center;flex-wrap:wrap;gap:0.3rem 0.6rem;margin:0;font:500 var(--text-xs)/1.4 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--fg-muted)}
-.pijler-case-tags::before{content:'';flex:none;width:16px;height:10px;background:var(--pillar);clip-path:var(--js-blok)}
+.pijler-case-tags{display:flex;align-items:flex-start;gap:0.3rem 0.6rem;margin:0;font:500 var(--text-xs)/1.4 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--fg-muted)}
+.pijler-case-tags::before{content:'';flex:none;width:16px;height:10px;margin-top:calc(0.7em - 5px);background:var(--pillar);clip-path:var(--js-blok)}
 .pijler-case-titel{margin:0;font-size:var(--text-xl);line-height:1.15}
 .pijler-case-titel a{color:var(--fg);text-decoration:none}
 .pijler-case-titel a::after{content:'';position:absolute;inset:0;z-index:1}
@@ -564,11 +568,11 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 .voorbeeld img{display:block;width:auto;height:auto;max-width:300px;max-height:210px}
 
 /* ------------------------------------------------------------------ afsluiter */
-.pijler-ook{display:grid;gap:var(--space-4);margin-top:var(--space-8)}
-.pijler-ook ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
+.pijler-ook{display:grid;grid-template-columns:minmax(0, 1fr);gap:var(--space-4);margin-top:var(--space-8)}
+.pijler-ook ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0, 1fr);gap:var(--space-3)}
 .pijler-ook a{display:flex;flex-direction:column;gap:0.15rem;padding:var(--space-2) 0;color:var(--fg);text-decoration:none;
 	transition:border-color var(--duration) var(--ease)}
-.pijler-ook-naam{display:flex;align-items:center;gap:0.55rem;font-family:var(--font-display);font-weight:700;font-size:var(--text-lg);font-stretch:112%}
+.pijler-ook-naam{display:flex;align-items:center;gap:0.1rem 0.55rem;font-family:var(--font-display);font-weight:700;font-size:var(--text-lg);font-stretch:112%}
 .pijler-ook-naam::before{content:'';flex:none;width:1.4em;height:0.87em;clip-path:var(--js-blok);background:var(--pillar)}
 .pijler-ook-naam::after{margin-left:auto;color:var(--pillar-text)}
 .pijler-ook a:is(:hover, :focus-visible) .pijler-ook-naam{--steel:1.5em}
@@ -576,6 +580,22 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 @media (min-width:760px){
 	.pijler-ook{grid-template-columns:minmax(0, 3fr) minmax(0, 9fr);align-items:center}
 	.pijler-ook ul{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+/* Grote letters: het label "Gratis" mag onder de naam. Verder nooit: dan staat er een pijltje alleen op een regel. */
+@media (max-width:19em){
+	.pijler-ook-naam:has(.nav-badge){flex-wrap:wrap}
+}
+/* Letters op 200%: "Websitecheck" past nog op de regel */
+@media (max-width:15em){
+	.pijler-ook-naam{font-size:min(var(--text-lg), 7.8vw)}
+}
+/* "Meer over websites": de pagina's onder deze pijler, direct onder "In het kort" (pillar.js > meer) */
+.pijler-meer{margin-top:0;margin-bottom:var(--space-8)}
+.pijler-meer .pijler-ook-naam::before{content:none}
+.pijler-meer .nav-badge{font-stretch:normal}
+@media (min-width:760px){
+	.pijler-meer{grid-template-columns:minmax(0, 1fr)}
+	.pijler-meer ul{grid-template-columns:repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));gap:var(--space-3) var(--space-8)}
 }
 
 @media (forced-colors:active){

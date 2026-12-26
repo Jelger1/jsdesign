@@ -12,7 +12,7 @@ input,textarea{transition:border-color 0.2s ease, background-color 0.2s ease, bo
    .reveal, maar dat heeft geen effect meer. */
 
 /* Winkelwagenknop in de header */
-.cart-toggle{position:relative;background:transparent;border:0;color:var(--soft);cursor:pointer;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.cart-toggle{position:relative;flex:none;background:transparent;border:0;color:var(--soft);cursor:pointer;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .cart-toggle:hover{color:var(--brand)}
 .cart-toggle svg{width:26px;height:26px}
 .cart-count{background:var(--brand);color:var(--dark);border-radius:var(--radius-full);min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;position:absolute;top:2px;right:0;padding:0 5px}
@@ -20,114 +20,277 @@ input,textarea{transition:border-color 0.2s ease, background-color 0.2s ease, bo
 /* Een korte tik, zonder schaal boven 1 (merkregels) */
 @keyframes cartBump{0%{transform:scale(1)}35%{transform:scale(0.86)}100%{transform:scale(1)}}
 
-/* Productkaart, in dezelfde kaarttaal als de werktegels: bij aanwijzen tekent de rand in de kleur van Tastbaar (de
-   tekenrand hieronder, data-rand); geen lift, geen beeldzoom en geen gloed. De tweede foto bij aanwijzen blijft. De
-   letters zijn die van de studio: tekst 16, label 12 en knop 15 px. */
-.grid-products{grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:1.5rem}
-.product-card{--pillar:var(--pillar-tastbaar);background:var(--dark-card);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);position:relative}
-.product-thumb{display:block;position:relative;aspect-ratio:4 / 5;overflow:hidden;background:var(--dark-secondary)}
+/* Productkaart (opnieuw ontworpen op 25-12-2026): de foto is de kaart, zonder kader eromheen. Eronder de naam, één feit
+   (meestal de maat) en de prijs. De hele kaart is één link via de titel; de ronde knoppen liggen erboven. Bij aanwijzen
+   tekent de rand om de foto (de tekenrand hieronder, data-rand) en verschijnt de tweede foto. */
+.grid-products{grid-template-columns:repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));gap:2rem 1.25rem}
+.product-card{--pillar:var(--pillar-tastbaar);position:relative;isolation:isolate;display:grid;grid-template:auto 1fr / minmax(0, 1fr);min-width:0}
+.product-thumb{grid-area:1 / 1;position:relative;display:block;aspect-ratio:4 / 5;overflow:hidden;border-radius:var(--radius);background:var(--dark-card)}
 .product-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 0.3s ease}
 .product-thumb-alt{opacity:0}
 @media (hover:hover){
 	.product-card:hover .product-thumb-alt{opacity:1}
+	.product-card:hover .product-thumb{--aan:1}
 }
 /* Zonder muis is er geen hover: laad de tweede foto dan ook niet */
-@media (hover:none){.product-card:not(.is-aan) .product-thumb-alt{display:none}}
-.product-info{padding:1.1rem 1.1rem 1.25rem;display:flex;flex-direction:column;flex:1}
-.product-kicker{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-muted);margin:0 0 0.4rem 0}
-.product-title{font-size:1.1rem;margin:0 0 0.4rem 0;line-height:1.2}
-.product-title a{color:var(--soft);text-decoration:none}
+@media (hover:none){
+	.product-card:not(.is-aan) .product-thumb-alt{display:none}
+	.product-card:active .product-thumb{--aan:1}
+}
+.product-card:has(.product-title a:focus-visible) .product-thumb{--aan:1}
+.product-info{grid-area:2 / 1;display:flex;flex-direction:column;min-width:0;padding-top:0.7rem}
+.product-card .product-title{margin:0;font:700 1.0625rem/1.25 var(--font-body);letter-spacing:0}
+.product-title a{color:var(--fg);text-decoration:none}
 /* De hele kaart is klikbaar via de titel-link; knoppen liggen erboven */
 .product-title a::after{content:'';position:absolute;inset:0;z-index:1}
-.product-info .muted{margin:0 0 1rem 0;font-size:var(--text-base)}
-.product-card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap}
-.product-card-foot .btn{position:relative;z-index:2;padding:0.55rem 1.1rem;font-size:0.9375rem}
-/* De knop op een kaart is omlijnd; pas als je hem aanwijst (of er met de tab-toets op staat) wordt hij aqua */
-.product-card .btn-add-cart{background:transparent;color:var(--soft);border:2px solid var(--border-strong)}
-.product-card .btn-add-cart:is(:hover, :focus-visible){background:var(--brand);border-color:var(--brand);color:var(--dark);transform:none;box-shadow:none}
-/* Op een telefoon twee producten naast elkaar (de webshop wordt half zo lang): zonder de korte omschrijving, en de
-   knop over de hele breedte onder de prijs */
-@media (max-width:599px){
-	.grid-products{grid-template-columns:repeat(2, minmax(0, 1fr));gap:1.25rem 0.75rem}
-	.grid-products .product-info{padding:0.75rem 0.8rem 0.9rem}
-	.grid-products .product-info .muted{display:none}
-	.grid-products .product-title{font-size:var(--text-base)}
-	.grid-products .product-card-foot{flex-direction:column;align-items:stretch;gap:0.5rem}
-	.grid-products .product-card-foot .btn{width:100%;justify-content:center;text-align:center;padding:0.55rem 0.6rem}
-}
-.product-price{font-size:1.15rem;font-weight:700;color:var(--soft);margin:0;font-family:var(--font-display)}
-.product-price-muted{color:var(--fg-muted);font-size:0.95rem}
+.product-feit{margin:0.15rem 0 0;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.4}
+.product-card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.35rem 0.6rem;margin-top:0.3rem}
+.product-price{margin:0;color:var(--fg)}
+.product-card .product-price{font:700 1.0625rem/1.25 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
 .price-from{display:block;font-family:var(--font-body);font-size:var(--text-xs);font-weight:500;text-transform:uppercase;letter-spacing:0.12em;color:var(--fg-muted);line-height:1.2}
-.badge{z-index:2}
-/* Het label op een productkaart in de vorm van het blokje, net als in de etalage en de header (shop.css > .etalage-label) */
-.product-card .badge-promo{--tag-h:24px;--tl:calc(var(--tag-h) * 0.808);--bl:calc(var(--tag-h) * 0.818);display:inline-flex;align-items:center;height:var(--tag-h);
-	padding:0 calc(var(--tag-h) * 0.95);border-radius:0;box-shadow:none;font:700 0.66rem/1 var(--font-mono);letter-spacing:0.08em;
+.product-card .price-from{display:inline;font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+/* Waarom hij opvalt ("Meest verkocht", "Nieuw"): het label in de vorm van het blokje, net als "je bent hier" in de header */
+.kaart-label{--tag-h:1.7rem;--tl:calc(var(--tag-h) * 0.808);--bl:calc(var(--tag-h) * 0.818);position:absolute;left:0.5rem;top:0.5rem;z-index:2;display:flex;align-items:center;height:var(--tag-h);padding:0 calc(var(--tag-h) * 0.8);
+	background:var(--raspberry);color:var(--dark);font:700 0.8125rem/1 var(--font-body);white-space:nowrap;
 	clip-path:polygon(0 56.5%, var(--tl) 0, calc(100% - var(--bl)) 0, 100% 43.5%, calc(100% - var(--tl)) 100%, var(--bl) 100%)}
+/* Kleurstalen naast de prijs (components.js > kaartKleuren): dezelfde tweekleurige stalen als op de productpagina, klein
+   en overlappend. Voor een schermlezer staat het aantal erbij. */
+.kaart-kleuren{margin:0;line-height:1}
+.kaart-stalen{display:flex}
+.kaart-stalen .kleur-staal{width:1rem;height:1rem;margin-left:-0.3rem;box-shadow:0 0 0 2px var(--dark), inset 0 0 0 1px rgba(255,255,255,0.18)}
+.kaart-stalen .kleur-staal:first-child{margin-left:0}
+@media (max-width:599px){
+	.product-card .product-price{font-size:1rem}
+	.kaart-stalen .kleur-staal{width:0.875rem;height:0.875rem}
+	.kaart-label{--tag-h:1.5rem;font-size:0.75rem}
+}
+@media (max-width:359px){.kaart-label{--tag-h:1.4rem;left:0.35rem;top:0.35rem;font-size:0.6875rem}}
+/* De twee ronde knoppen op de foto: rechtsonder meteen in de winkelwagen (alleen als er niets te kiezen valt), rechtsboven
+   het licht aan of uit bij een lamp (src/js/kaart-licht.js; alleen op een aanraakscherm, met een muis gebeurt dat bij hover) */
+.kaart-wagen,.kaart-licht{grid-area:1 / 1;justify-self:end;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin:0.5rem;padding:0;border:0;border-radius:50%;cursor:pointer}
+.kaart-wagen{align-self:end;background:var(--brand);color:var(--dark)}
+.kaart-wagen-klaar,.kaart-wagen.is-klaar .kaart-wagen-icoon{display:none}
+.kaart-wagen.is-klaar{background:var(--sage)}
+.kaart-wagen.is-klaar .kaart-wagen-klaar{display:block}
+@media (hover:hover){.kaart-wagen:hover{transform:translate(-2px, -2px);box-shadow:3px 3px 0 0 var(--raspberry)}}
+.kaart-wagen:active{transform:none;box-shadow:none}
+.kaart-licht{align-self:start;background:rgba(8,10,13,0.72);color:var(--sage)}
+.kaart-licht[aria-pressed="true"]{background:var(--sage);color:var(--dark)}
+.product-card.is-aan .product-thumb-alt{opacity:1}
+@media (hover:hover){.kaart-licht{display:none}}
+:is(.kaart-wagen, .kaart-licht):focus-visible{outline:var(--focus-ring);outline-offset:3px}
 
 /* Rails (horizontaal scrollen met scroll-snap) */
 .rail{position:relative}
 .rail-track{display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0.25rem;scroll-padding-right:0.25rem;padding:0.75rem 0.25rem 1.5rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .rail-track::-webkit-scrollbar{display:none}
-.rail-card{flex:0 0 300px;scroll-snap-align:start}
-.rail-btn{position:absolute;top:38%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:var(--dark-card);border:1px solid var(--border);color:var(--brand);font-size:2rem;cursor:pointer;z-index:10;box-shadow:var(--shadow-md);display:flex;align-items:center;justify-content:center;line-height:1;padding:0 0 4px 0}
+.rail-card{flex:0 0 260px;scroll-snap-align:start}
+.rail-btn{position:absolute;top:40%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:var(--dark-card);border:1px solid var(--border);color:var(--brand);font-size:2rem;cursor:pointer;z-index:10;box-shadow:var(--shadow-md);display:flex;align-items:center;justify-content:center;line-height:1;padding:0 0 4px 0}
 .rail-btn:hover:not(:disabled){background:var(--brand);color:var(--dark);border-color:var(--brand)}
 .rail-btn:disabled{opacity:0;pointer-events:none}
 .rail-btn-prev{left:-0.5rem}
 .rail-btn-next{right:-0.5rem}
 .rail.is-static .rail-btn{display:none}
 @media (hover:none){.rail-btn{display:none}}
-@media (max-width:600px){.rail-card{flex-basis:78vw}.rail-track{gap:1rem}}
+@media (max-width:600px){.rail-card{flex-basis:60vw}.rail-track{gap:1rem}}
 
-/* Winkelwagen-zijbalk */
+/* De winkelwagen: een paneel van rechts (src/partials/cart.html, src/js/cart-ui.js). De regels en het voorstel scrollen; de
+   bon met de knop blijft onderin staan. */
 .cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;opacity:0;pointer-events:none;transition:opacity 0.3s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .cart-overlay[aria-hidden="false"]{opacity:1;pointer-events:auto}
-.cart-sidebar{position:fixed;top:0;right:0;width:100%;max-width:420px;height:100vh;height:100dvh;background:var(--dark-card);z-index:1000;transform:translateX(100%);visibility:hidden;transition:transform 0.3s ease, visibility 0s 0.3s;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;border-left:1px solid var(--border)}
+.cart-sidebar{position:fixed;top:0;right:0;width:100%;max-width:440px;height:100vh;height:100dvh;background:var(--dark-card);z-index:1000;transform:translateX(100%);visibility:hidden;transition:transform 0.3s ease, visibility 0s 0.3s;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;border-left:1px solid var(--border)}
 .cart-sidebar[aria-hidden="false"]{transform:translateX(0);visibility:visible;transition:transform 0.3s ease}
-.cart-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-.cart-header h2,.checkout-header h2{margin:0;font-size:1.25rem;display:block;color:var(--soft)}
-.cart-header h2::before,.checkout-header h2::before,.modal-content h2::before,.reviews-heading::before{display:none}
-.cart-close{background:transparent;border:0;font-size:1.4rem;cursor:pointer;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--fg-muted)}
-.cart-close:hover{background:var(--dark-secondary);transform:rotate(90deg);color:var(--soft)}
-.cart-added{margin:1rem 1rem 0;padding:0.8rem 1rem;border-radius:var(--radius);background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.35);color:var(--ok);font-weight:600;font-size:0.92rem}
-/* Na het kruisje: neutraal (niets mis), met de knop om het terug te zetten */
-.cart-added.is-weg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.25rem 0.75rem;padding:0.35rem 0.5rem 0.35rem 1rem;background:var(--dark-secondary);border-color:var(--border-strong);color:var(--soft);font-weight:500}
-.cart-added.is-weg[hidden]{display:none}
-.cart-ongedaan{min-height:44px;padding:0 0.6rem;border:0;background:none;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.cart-ongedaan:hover{color:var(--soft)}
-.cart-items{flex:1;overflow-y:auto;padding:1rem;-webkit-overflow-scrolling:touch}
-.cart-list{display:flex;flex-direction:column;gap:0.75rem}
-.cart-item{display:flex;gap:0.9rem;padding:0.9rem;border-radius:var(--radius);background:var(--dark-secondary);border:1px solid var(--border);align-items:flex-start}
-.cart-item.is-new{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-glow)}
-.cart-item-image{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--dark);flex-shrink:0;display:block}
-.cart-item-info{flex:1;min-width:0}
-.cart-item-info h3{margin:0;font-size:0.95rem;font-family:var(--font-body);font-weight:600;line-height:1.3}
-.cart-item-info h3 a{color:var(--soft);text-decoration:none}
+.cart-boven{flex:none}
+.cart-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.6rem 0.5rem 0.6rem 1.25rem;border-bottom:1px solid var(--border)}
+.cart-header h2{margin:0;hyphens:manual;font-size:1.25rem;line-height:1.2;display:block;color:var(--fg)}
+.reviews-heading::before{display:none}
+.cart-close{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:0.6rem;min-width:44px;min-height:44px;padding:0 0.85rem;border:0;border-radius:var(--radius-full);background:transparent;color:var(--fg-muted);font:600 0.9375rem/1 var(--font-body);cursor:pointer}
+.cart-close:hover{background:var(--dark-secondary);color:var(--fg)}
+/* .cart-close staat ook in het cookievenster (consent.js); wat alleen voor de winkelwagen geldt, begint met .cart-header */
+.cart-header .cart-close{margin-left:auto}
+@media (max-width:399px){
+	.cart-header{gap:0.25rem}
+	.cart-header h2{font-size:1.15rem;white-space:nowrap}
+	.cart-header .cart-close{gap:0.4rem;padding:0 0.6rem}
+}
+/* Net toegevoegd; na het kruisje of omruilen neutraal, met de knop om het terug te draaien */
+.cart-added{margin:0;padding:0.7rem 1.25rem;background:rgba(46,204,113,0.12);color:var(--ok);font-weight:600;font-size:0.9375rem;line-height:1.4}
+.cart-added.is-neutraal{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding-block:0.2rem;background:var(--dark-secondary);color:var(--fg);font-weight:500}
+.cart-ongedaan{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cart-ongedaan:hover{color:var(--fg)}
+.cart-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1.25rem 1.25rem}
+.cart-list{margin:0;padding:0;list-style:none}
+.cart-item{position:relative;isolation:isolate;display:grid;grid-template-columns:72px minmax(0, 1fr);gap:0.9rem;padding:1rem 0}
+.cart-item + .cart-item{border-top:1px solid var(--border)}
+.cart-item.is-new::before{content:'';position:absolute;z-index:-1;inset:0.3rem -0.7rem;border-radius:var(--radius);background:var(--brand-glow)}
+.cart-item-beeld{align-self:start}
+.cart-item-beeld img{display:block;width:72px;height:90px;object-fit:cover;border-radius:8px;background:var(--dark)}
+.cart-item-info{display:flex;flex-direction:column;min-width:0}
+.cart-item-info h3{margin:0;padding-right:2.4rem;font:600 1rem/1.3 var(--font-body)}
+.cart-item-info h3 a{color:var(--fg);text-decoration:none}
 .cart-item-info h3 a:hover{color:var(--brand)}
-.cart-item-variant{margin:0.15rem 0 0;font-size:0.82rem;color:var(--fg-muted)}
-.cart-item-row{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-top:0.6rem}
-.cart-item-price{font-weight:700;color:var(--soft);margin:0;font-size:0.95rem}
-.cart-item-remove{background:transparent;border:0;color:var(--fg-muted);cursor:pointer;width:44px;height:44px;border-radius:50%;font-size:0.9rem;flex-shrink:0}
+.cart-item-variant{margin:0.15rem 0 0;padding-right:2.4rem;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.4;overflow-wrap:anywhere}
+.cart-item-wijzig{position:relative;display:inline-block;padding:0.2rem 0;color:var(--brand);text-underline-offset:3px;white-space:nowrap}
+.cart-item-wijzig::after{content:'';position:absolute;inset:-0.6rem -0.5rem} /* een ruimer raakvlak, de opmaak blijft */
+.cart-item-wijzig:hover{color:var(--fg)}
+.cart-item-voorbeeld{margin:0.1rem 0 0;color:var(--fg-muted);font-size:0.8125rem;line-height:1.4}
+.cart-item-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.25rem 0.75rem;margin-top:auto;padding-top:0.55rem}
+.cart-item-price{margin:0;color:var(--fg);font-weight:700;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.cart-item-remove{position:absolute;top:0.35rem;right:-0.9rem;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--fg-muted);font-size:0.9rem;cursor:pointer}
 .cart-item-remove:hover{color:var(--danger);background:var(--dark)}
-.qty{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--dark)}
-.qty-btn{width:44px;height:44px;border:0;background:transparent;color:var(--soft);font-size:1.1rem;cursor:pointer;border-radius:50%;line-height:1}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--border-strong);border-radius:var(--radius-full)}
+.qty-btn{width:44px;height:44px;border:0;background:transparent;color:var(--fg);font-size:1.1rem;cursor:pointer;border-radius:50%;line-height:1}
 .qty-btn:hover{color:var(--brand)}
-.qty-value{min-width:1.75rem;text-align:center;font-weight:600;font-size:0.9rem}
-.cart-empty{text-align:center;padding:3rem 1rem;color:var(--fg-muted)}
-.cart-empty p{margin-bottom:1.25rem}
-.cart-footer{flex-shrink:0;padding:1.25rem 1.5rem;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--dark-card);box-shadow:0 -6px 20px rgba(0,0,0,0.3);display:flex;flex-direction:column;gap:0.6rem}
-.cart-total{display:flex;justify-content:space-between;font-size:1.15rem;color:var(--soft)}
-.cart-footer .cart-shipping-note{margin:0 0 0.35rem 0;text-align:left}
-/* Hoeveel er nog bij moet voor verzenden (cart-ui.js); zelf ophalen kan altijd */
-.cart-verzend{margin:0 0 0.6rem 0;padding:0.55rem 0.75rem;border-left:2px solid var(--brand);background:var(--dark-secondary);color:var(--fg);font-size:0.875rem;line-height:1.45}
-.cart-footer .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+.qty-value{min-width:1.5rem;text-align:center;font-weight:600;font-size:0.9375rem;font-variant-numeric:tabular-nums}
+.cart-mist{margin:1rem 0 0;padding:0.6rem 0.8rem;border-left:2px solid var(--brand);background:var(--dark-secondary);color:var(--fg);font-size:var(--text-sm);line-height:1.45}
+.cart-mist a{color:var(--brand);text-underline-offset:3px}
+/* Het setvoordeel van losse kerstornamenten */
+.cart-voordeel{display:flex;justify-content:space-between;gap:1rem;margin:0 0 1rem;padding:0.6rem 0.75rem;border:1px dashed var(--border-strong);border-radius:var(--radius);color:var(--fg);font-size:var(--text-sm)}
+.cart-voordeel span:last-child{flex:none;color:var(--ok);font-weight:600;font-variant-numeric:tabular-nums}
+/* Hooguit één voorstel (aqua rand), of twee kleine extra's (gestippeld) */
+.cart-tip{display:grid;grid-template-columns:48px minmax(0, 1fr) auto;align-items:center;gap:0.4rem 0.8rem;padding:0.65rem;border:1px dashed var(--border-strong);border-radius:var(--radius)}
+.cart-tip-vak .cart-tip{border:1px solid var(--brand);background:var(--brand-glow)}
+.cart-tip img{display:block;width:48px;height:60px;object-fit:cover;border-radius:6px}
+.cart-tip p{margin:0;color:var(--fg);font-size:var(--text-sm);line-height:1.4}
+.cart-tip strong{display:block;font-weight:600;font-size:0.9375rem}
+.cart-tip a{color:inherit;text-decoration:none}
+.cart-tip a:hover{color:var(--brand)}
+.cart-tip-knop{min-height:44px;padding:0 0.85rem;border:1.5px solid var(--brand);border-radius:var(--radius-full);background:transparent;color:var(--brand);font:700 0.9375rem/1 var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.cart-tip-knop:hover{background:var(--brand);color:var(--dark)}
+/* Kleine telefoon: de knop onder de tekst, anders blijven er maar twee woorden per regel over */
+@media (max-width:359px){.cart-tip{grid-template-columns:48px minmax(0, 1fr)}.cart-tip-knop{grid-column:2;justify-self:start}}
+.cart-tip-zelf{margin:0.2rem 0 0;font-size:var(--text-sm)}
+.cart-tip-zelf a{display:inline-block;padding:0.6rem 0;color:var(--brand);text-underline-offset:3px}
+.cart-tip-zelf a:hover{color:var(--fg)}
+.cart-suggest{padding-top:0.5rem}
+.cart-suggest h3{margin:0 0 0.6rem;color:var(--fg-muted);font:600 var(--text-sm)/1.4 var(--font-body)}
+.cart-suggest-list{display:grid;gap:0.5rem;margin:0;padding:0;list-style:none}
+.cart-deadline{margin:1rem 0 0}
+.cart-leeg{padding:2.5rem 0 0}
+.cart-leeg p{margin:0 0 1rem;font-size:1.125rem}
+.cart-leeg ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--border)}
+.cart-leeg a{display:flex;align-items:center;justify-content:space-between;min-height:3.1rem;border-bottom:1px solid var(--border);color:var(--fg);font-weight:600;text-decoration:none}
+.cart-leeg a::after{content:'›';color:var(--brand);font-size:1.4rem;line-height:1}
+.cart-leeg a:hover{color:var(--brand)}
+.cart-footer{flex:none;display:grid;gap:0.7rem;padding:0.9rem 1.25rem calc(0.85rem + env(safe-area-inset-bottom, 0px));border-top:1px solid var(--border);background:var(--dark-card);box-shadow:0 -6px 20px rgba(0,0,0,0.3)}
+.cart-footer .btn{padding-block:0.95rem;font-size:1.0625rem}
+.cart-noot{margin:0;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.4;text-align:center}
+.cart-noot strong{color:var(--fg);font-weight:600}
+@media (max-width:359px){
+	.cart-header{padding-left:1rem}
+	.cart-scroll{padding-inline:1rem}
+	.cart-footer{padding-inline:1rem}
+}
+/* Laag scherm (een kleine of liggende telefoon) of grote letters, daarom in em: alles scrolt samen, anders blijft er geen
+   ruimte over voor de regels. De kop en de bestelknop blijven staan. display:contents haalt de voet zelf weg, zodat de knop
+   in het hele paneel blijft plakken; de binnenruimte van de voet zit dan op de delen. */
+.knop-samen{display:none}
+@media (max-height:37.5em){
+	.cart-sidebar{overflow-y:auto}
+	.cart-scroll{flex:none;overflow:visible}
+	/* De kop blijft staan, met de melding ("Ongedaan maken") eronder */
+	.cart-boven{position:sticky;top:0;z-index:2;background:var(--dark-card)}
+	.cart-footer:not([hidden]){display:contents}
+	.cart-footer .bon{flex:none;margin:0.9rem 1.25rem 0.7rem}
+	/* Een dichte balk om de knop: anders staken de bedragen er onder en naast uit */
+	.cart-knopbalk{flex:none;position:sticky;bottom:0;z-index:2;padding:0.6rem 1.25rem calc(0.6rem + env(safe-area-inset-bottom, 0px));border-top:1px solid var(--border);background:var(--dark-card)}
+	.cart-noot{flex:none;padding:0.7rem 1.25rem 0.9rem}
+	/* Met Tab blijft alles tussen de vaste kop en de vaste knop in beeld */
+	.cart-sidebar{scroll-padding-block:4.75rem 7.5rem}
+	.cart-sidebar:has(.cart-added:not([hidden])){scroll-padding-top:8.25rem}
+	/* De bon met het totaal staat hier onder het scherm: dan noemt de knop het bedrag */
+	.knop-samen{display:inline}
+}
 
-/* Checkout: kleine aanvullingen op de bestaande stijl */
-.modal-content h2{padding:1.25rem 4rem 1rem 1.5rem;margin:0;color:var(--soft);font-size:1.15rem;display:block}
-.modal-nav{display:flex}
-.modal-counter{display:block}
+/* Letters op 200%: de knop is dan drie regels hoog en bleef over de artikelen heen staan */
+@media (max-height:37.5em) and (max-width:17.5em){.cart-knopbalk{position:static}}
+@media (max-height:37.5em) and (max-width:359px){.cart-knopbalk{padding-inline:1rem}}
+
+/* Heel smal: alleen het kruisje; de tekst blijft voor een schermlezer */
+@media (max-width:359px){.cart-close span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* Het balkje onderin: net toegevoegd vanuit een lijst (telefoon), of "je wagen staat nog klaar" (cart-ui.js). Licht, net
+   als de bon: licht is in de winkel altijd "jouw bestelling". */
+.wagen-balk{position:fixed;left:max(1rem, env(safe-area-inset-left, 0px));bottom:calc(1rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)));z-index:998;display:flex;align-items:center;gap:0.75rem;width:min(26rem, calc(100vw - 2rem));padding:0.6rem;border-radius:var(--radius);background:var(--sage);color:var(--dark);box-shadow:var(--shadow-lg);animation:fadeInUp 0.25s ease}
+.wagen-balk img{flex:none;display:block;width:44px;height:55px;object-fit:cover;border-radius:6px}
+.wagen-balk p{flex:1 1 auto;min-width:0;margin:0;font-size:var(--text-sm);line-height:1.35}
+.wagen-balk strong{display:block;font-size:0.9375rem}
+.wagen-balk span{color:rgba(8,10,13,0.72)}
+.wagen-balk-knop{flex:none;min-height:44px;padding:0 1rem;border:0;border-radius:var(--radius-full);background:var(--dark);color:var(--sage);font:700 0.9375rem/1 var(--font-body);white-space:nowrap;cursor:pointer}
+.wagen-balk-knop:hover{background:var(--dark-secondary)}
+.wagen-balk-sluit{flex:none;width:36px;height:44px;margin-left:-0.35rem;border:0;background:transparent;color:var(--dark);font-size:0.95rem;cursor:pointer}
+.wagen-balk :focus-visible{outline:2px solid var(--dark);outline-offset:2px}
+body:has(.wagen-balk:not([hidden])) .nb-melding{visibility:hidden}
+/* Op een productpagina staat het balkje op de koopbalk. Verdwijnt die, omdat de bestelknop zelf in beeld komt, dan zou het
+   precies over die knop zakken: dan even weg */
+@media (max-width:699px){body[data-page="product"]:has(.pdp-sticky[hidden]) .wagen-balk{visibility:hidden}}
+@media (max-width:640px){
+	.wagen-balk{right:max(0.75rem, env(safe-area-inset-right, 0px));left:max(0.75rem, env(safe-area-inset-left, 0px));width:auto}
+	/* Boven de koopbalk en de cookiemelding, die op een productpagina boven elkaar staan (pages.css) */
+	body .wagen-balk{bottom:calc(0.75rem + env(safe-area-inset-bottom, 0px) + var(--koopbalk-hoogte, 0px) + var(--cookie-hoogte, 0px))}
+	/* Boven de chatknop; in de winkel staat die er op een telefoon niet (chat.css) */
+	body:not([data-page="shop"], [data-page="category"], [data-page="product"]) .wagen-balk{bottom:calc(5rem + env(safe-area-inset-bottom, 0px) + var(--cookie-hoogte, 0px))}
+}
+/* Smalle telefoon: zonder foto, anders wordt het een vlak van zeven korte regels */
+@media (max-width:400px){
+	.wagen-balk{padding-left:1rem}
+	.wagen-balk img{display:none}
+	.wagen-balk-knop{padding:0 0.85rem}
+}
+/* Grote letters: de tekst boven de knop */
+@media (max-width:17.5em){
+	.wagen-balk{flex-wrap:wrap}
+	.wagen-balk p{flex:1 1 60%}
+}
+@media (forced-colors:active){.wagen-balk{border:1px solid CanvasText}}
+
 /* Meldingen bij formulieren: altijd --ok of --danger, ook op een tekstpagina (daar zou .text-page p winnen) */
 .form-msg-success,.text-page .form-msg-success{color:var(--ok)}
 .form-msg-error,.text-page .form-msg-error{color:var(--danger)}
+
+/* Foto's over het hele scherm (src/js/lightbox.js). Een klik of tik haalt de foto dichterbij (.is-dichtbij); dan staat de
+   baan stil en schuif je binnen de foto. */
+.foto-venster{position:fixed;inset:0;z-index:var(--z-modal);display:none;flex-direction:column;background:#050709;color:var(--fg)}
+.foto-venster[aria-hidden="false"]{display:flex}
+.foto-kop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:calc(0.6rem + env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) 0.6rem max(1.25rem, env(safe-area-inset-left, 0px))}
+.foto-kop h2{margin:0;color:var(--fg);font-size:1.0625rem;line-height:1.3}
+.foto-kop h2::before{display:none}
+.foto-knop{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--border-strong);border-radius:50%;background:rgba(16,19,24,0.85);color:var(--fg);cursor:pointer}
+.foto-knop:hover{border-color:var(--brand);color:var(--brand)}
+.foto-knop--vorige,.foto-knop--volgende{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom, 0px))}
+.foto-knop--vorige{left:calc(50% - 6.5rem)}
+.foto-knop--volgende{right:calc(50% - 6.5rem)}
+.foto-teller{position:absolute;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom, 0px));margin:0;line-height:48px;font-size:var(--text-sm);font-variant-numeric:tabular-nums;color:var(--fg);transform:translateX(-50%)}
+.foto-teller[hidden],.foto-knop[hidden]{display:none}
+.foto-baan{flex:1 1 auto;display:flex;min-height:0;margin:0;padding:0;list-style:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.foto-baan::-webkit-scrollbar{display:none}
+.foto-baan.is-stil{overflow:hidden}
+.foto-dia{flex:0 0 100%;display:flex;box-sizing:border-box;min-width:0;height:100%;padding:0 0 calc(5.25rem + env(safe-area-inset-bottom, 0px));overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+.foto-dia button{display:block;margin:auto;padding:0;border:0;background:none;cursor:zoom-in}
+.foto-dia button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.foto-dia img{display:block;width:auto;height:auto;max-width:100vw;max-height:calc(100vh - 10rem);max-height:calc(100dvh - 10rem);user-select:none;-webkit-user-select:none}
+.foto-dia.is-dichtbij{padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.foto-dia.is-dichtbij button{cursor:zoom-out}
+.foto-dia.is-dichtbij img{max-width:none;max-height:none}
+/* Breed: de pijltjes naast de foto, de foto tot onderaan */
+@media (min-width:901px){
+	.foto-knop--vorige,.foto-knop--volgende{top:50%;bottom:auto;transform:translateY(-50%)}
+	.foto-knop--vorige{left:1.25rem}
+	.foto-knop--volgende{right:1.25rem}
+	.foto-dia{padding:0 5rem 3.5rem}
+	.foto-teller{bottom:0.25rem}
+	.foto-dia img{max-width:calc(100vw - 10rem);max-height:calc(100vh - 8.25rem);max-height:calc(100dvh - 8.25rem)}
+}
+@media (orientation:landscape) and (max-height:500px){
+	.foto-kop{position:absolute;right:0;z-index:1;padding-left:0}
+	.foto-kop h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+	.foto-dia{padding:0.5rem 5rem}
+	.foto-dia img{max-width:calc(100vw - 10rem);max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem)}
+	.foto-knop--vorige,.foto-knop--volgende{top:auto;bottom:calc(0.75rem + env(safe-area-inset-bottom, 0px));transform:none}
+	.foto-knop--vorige{left:max(0.75rem, env(safe-area-inset-left, 0px))}
+	.foto-knop--volgende{right:max(0.75rem, env(safe-area-inset-right, 0px))}
+	.foto-teller{left:max(0.75rem, env(safe-area-inset-left, 0px));bottom:auto;top:0.6rem;transform:none}
+}
 
 /* Reviews: één keer in de HTML, horizontaal te scrollen */
 .reviews-banner{background:var(--dark-secondary);padding:3rem 0 3.5rem;position:relative;border-top:1px solid var(--border)}
@@ -199,39 +362,11 @@ input,textarea{transition:border-color 0.2s ease, background-color 0.2s ease, bo
 	*,*::before,*::after{animation-duration:0.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}
 }
 
-/* Winkelwagen: het product dat het verzendminimum haalt, de feestdagdeadline en "staat nog klaar" (src/js/cart-ui.js) */
-.cart-suggest-item--verzend{border-style:solid;border-color:var(--brand)}
-.cart-suggest-item--verzend span{color:var(--fg)}
-.cart-footer .cart-deadline{margin:0}
-.wagen-terug{position:fixed;left:max(1rem, env(safe-area-inset-left, 0px));bottom:calc(1rem + env(safe-area-inset-bottom, 0px) + var(--koopbalk-hoogte, 0px));z-index:998;display:flex;align-items:center;gap:0.75rem;max-width:min(380px, calc(100vw - 2rem));padding:0.7rem 0.6rem 0.7rem 1rem;background:var(--dark-card);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:6px 6px 0 0 var(--brand)}
-.wagen-terug p{margin:0;display:flex;flex-direction:column;gap:0.1rem;min-width:0;font-size:0.9rem;line-height:1.35}
-.wagen-terug span{color:var(--fg-muted);font-size:0.84rem}
-.wagen-terug .btn{flex:none;padding:0.55rem 0.9rem;font-size:0.88rem}
-.wagen-terug-sluit{flex:none;width:32px;height:32px;border:0;background:transparent;color:var(--fg-muted);font-size:0.95rem;cursor:pointer;border-radius:50%}
-.wagen-terug-sluit:hover{color:var(--fg)}
-@media (max-width:640px){.wagen-terug{right:max(1rem, env(safe-area-inset-right, 0px));max-width:none;bottom:calc(1rem + env(safe-area-inset-bottom, 0px) + var(--koopbalk-hoogte, 0px) + 76px)}}
-/* Smalle telefoons (audit 27-11-2026): lange productnamen en koppen breken af in plaats van uit hun vak te lopen,
-   en de kaartknop krijgt minder binnenruimte */
-.product-title,.product-kicker{overflow-wrap:anywhere;hyphens:auto}
+/* Smalle telefoons (audit 27-11-2026): lange productnamen en koppen breken af in plaats van uit hun vak te lopen. Koppen niet
+   vanzelf op lettergrepen: dat gaf "aan-vraag" terwijl het woord op de volgende regel paste (25-12-2026). Een kop met een heel
+   lang woord krijgt een zacht afbreekstreepje (&shy;) in de tekst zelf. */
+.product-title{overflow-wrap:break-word}
 @media (max-width:400px){
-	h1,h2{overflow-wrap:break-word;hyphens:auto}
-	.product-card .btn{padding-inline:0.75rem}
-}
-/* Kleurstalen op de productkaart (components.js > kaartKleuren): dezelfde tweekleurige stalen als op de productpagina,
-   klein en overlappend, met het aantal als tekst ernaast (betekenis ook zonder kleur) */
-.kaart-kleuren{display:flex;align-items:center;gap:0.5rem;margin:0 0 0.75rem;font-size:var(--text-sm);color:var(--fg-muted);line-height:1.3}
-.kaart-stalen{display:inline-flex;flex:none}
-.kaart-stalen .kleur-staal{width:1rem;height:1rem;margin-left:-0.3rem;box-shadow:0 0 0 2px var(--dark-card), inset 0 0 0 1px rgba(255,255,255,0.18)}
-.kaart-stalen .kleur-staal:first-child{margin-left:0}
-@media (max-width:599px){.kaart-kleuren-eigen{display:none}.kaart-kleuren{font-size:var(--text-xs);gap:0.4rem;margin-bottom:0.6rem}.kaart-stalen .kleur-staal{width:0.85rem;height:0.85rem}}
-/* Licht aan/uit op lampkaarten (components.js, src/js/kaart-licht.js): alleen op aanraakschermen, rechtsboven op het
-   beeld, in de stijl van de aan/uit-knop op de productpagina */
-.kaart-licht{display:none}
-.product-card.is-aan .product-thumb-alt{opacity:1}
-@media (hover:none){
-	.kaart-licht{display:inline-flex;align-items:center;gap:0.4rem;position:absolute;top:0.6rem;right:0.6rem;z-index:3;min-height:2.25rem;padding:0 0.75rem;border:1px solid var(--border);border-radius:var(--radius-full);background:rgba(8,10,13,0.72);color:var(--sage);font:500 0.75rem/1 var(--font-mono);letter-spacing:0.08em;cursor:pointer}
-	.kaart-licht::before{content:"";width:0.55rem;height:0.55rem;border-radius:50%;border:1.5px solid currentColor}
-	.kaart-licht[aria-pressed="true"]{background:var(--sage);color:var(--dark);border-color:var(--sage)}
-	.kaart-licht[aria-pressed="true"]::before{background:#fec600;border-color:#fec600;box-shadow:0 0 6px #fec600}
-	.kaart-licht:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+	h1,h2{overflow-wrap:break-word}
+	.product-title{hyphens:auto}
 }

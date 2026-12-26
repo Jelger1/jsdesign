@@ -42,7 +42,7 @@ if (!BASE.startsWith('/')) {
 }
 const SALE_TYPES = ['cart', 'external', 'request', 'soon'];
 // Volgorde is van belang: later wint van eerder. Alles wordt samengevoegd tot één css/styles.css.
-const CSS_FILES = ['fonts.css', 'tokens.css', 'reset.css', 'styles.css', 'components.css', 'product.css', 'shop.css', 'checkout.css', 'home.css', 'held.css', 'klanten.css', 'pages.css', 'pijler.css', 'over.css', 'portfolio.css', 'case.css', 'wijzer.css', 'keychain.css', 'kijk.css', 'header.css', 'footer.css', 'chat.css', 'brand.css'];
+const CSS_FILES = ['fonts.css', 'tokens.css', 'reset.css', 'styles.css', 'components.css', 'bon.css', 'product.css', 'shop.css', 'checkout.css', 'home.css', 'held.css', 'klanten.css', 'pages.css', 'pijler.css', 'over.css', 'portfolio.css', 'case.css', 'wijzer.css', 'keychain.css', 'kijk.css', 'header.css', 'footer.css', 'chat.css', 'brand.css'];
 
 // Lettertypen die elke pagina vooraf laadt: de koppen (Saira) en de lopende tekst (DM Sans). De rest staat in fonts.css.
 const PRELOAD_FONTS = ['saira-latin.woff2', 'dm-sans-latin.woff2'];
@@ -67,6 +67,30 @@ function write(file, content) {
 	const target = path.join(DIST, file);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
 	fs.writeFileSync(target, content);
+}
+
+// De webshop (shop.json > winkel): de volgorde, de knoppen boven de producten en de blokken ertussen
+function validateWinkel(site, products, errors, warnings) {
+	const w = site.winkel || {};
+	const ids = products.map(function (p) { return p.id; });
+	const where = 'shop.json > winkel > ';
+	(w.volgorde || []).forEach(function (id, i, lijst) {
+		if (ids.indexOf(id) === -1) errors.push(where + 'volgorde: product "' + id + '" bestaat niet');
+		if (lijst.indexOf(id) !== i) errors.push(where + 'volgorde: "' + id + '" staat er dubbel in');
+	});
+	products.forEach(function (p) {
+		if (!p.seizoen && (w.volgorde || []).indexOf(p.id) === -1) warnings.push(where + 'volgorde: "' + p.id + '" staat er niet in en komt dus achteraan in de webshop');
+	});
+	(w.rij || []).forEach(function (r) {
+		if (r.pagina && !(site.categoryPages || []).some(function (cat) { return cat.slug === r.pagina; })) errors.push(where + 'rij: categoriepagina "' + r.pagina + '" bestaat niet');
+		if (r.prijs && !(site.priceBuckets || []).some(function (b) { return b.id === r.prijs; })) errors.push(where + 'rij: prijsgrens "' + r.prijs + '" staat niet in priceBuckets');
+		if (!r.pagina === !r.prijs) errors.push(where + 'rij: elke knop heeft een "pagina" of een "prijs"');
+	});
+	(w.uitgelicht || []).forEach(function (u) {
+		const p = products.find(function (x) { return x.id === u.id; });
+		if (!p) errors.push(where + 'uitgelicht: product "' + u.id + '" bestaat niet');
+		else if (u.soort === 'ontwerp' ? !p.personalize : (p.sale !== 'cart' || p.variants.length !== 1)) errors.push(where + 'uitgelicht: "' + u.id + '" past niet bij soort "' + u.soort + '"');
+	});
 }
 
 // Controleert de data. Fouten stoppen de build, waarschuwingen en todo's niet.
@@ -165,7 +189,20 @@ function validate(products, reviews, site) {
 				else if (!b.alt) warnings.push(where + ': kleur "' + k.id + '": alt-tekst ontbreekt bij ' + b.file);
 			});
 		});
+		// Standaardkleuren naast een eigen kleur (wish > vast): de eerste is de kleur van de eerste foto
+		if (p.wish && p.wish.vast) {
+			if (p.kleuren) errors.push(where + ': kies "kleuren" of "wish > vast", niet allebei');
+			if (!Array.isArray(p.wish.vast) || !p.wish.vast.length) errors.push(where + ': "wish > vast" moet een lijst met minstens één kleur zijn');
+			else p.wish.vast.forEach(function (k) {
+				if (!k.id || k.id === 'eigen' || !k.naam || !k.tekst) errors.push(where + ': elke kleur in "wish > vast" heeft een id (niet "eigen"), naam en tekst nodig');
+				if ((k.tekst || '').length > 40) errors.push(where + ': kleur "' + k.id + '": tekst is langer dan 40 tekens (past niet in de winkelwagenregel)');
+				if (!Array.isArray(k.vlakken) || !k.vlakken.length || k.vlakken.length > 3 || k.vlakken.some(function (v) { return !/^#[0-9a-f]{6}$/i.test(v); })) errors.push(where + ': kleur "' + k.id + '": "vlakken" is een lijst van een tot drie hexkleuren');
+				if (k.foto && !fs.existsSync(path.join(ROOT, 'assets', k.foto))) errors.push(where + ': kleur "' + k.id + '": foto "' + k.foto + '" staat niet in assets/');
+			});
+		}
 		if (p.kleuren && p.kleuren.length && p.images[0].file !== p.kleuren[0].aan.file) errors.push(where + ': de eerste foto moet de foto "aan" van de eerste kleur zijn (daar wisselt de kleurkeuze)');
+		if (p.lichtBegin !== undefined && !(p.lichtBegin === 'uit' && p.kleuren && p.kleuren.length)) errors.push(where + ': "lichtBegin" kan alleen "uit" zijn, en alleen bij een lamp met "kleuren"');
+		if (p.deelbeeld && !(p.images || []).some(function (image) { return image.file === p.deelbeeld; })) errors.push(where + ': "deelbeeld" (de foto bij een gedeelde link) moet een van de foto\'s in "images" zijn');
 		if (p.opbouw && !(p.opbouw.beeld && fs.existsSync(path.join(ROOT, 'assets', p.opbouw.beeld.file)))) errors.push(where + ': opbouw.beeld ontbreekt in assets/');
 		// Eigen kaartbeeld (winkelkaarten): de eerste foto, en de tweede die bij hover invloeit
 		if (p.kaart) {
@@ -191,6 +228,22 @@ function validate(products, reviews, site) {
 			if (p.seo.description.length > 160) warnings.push(where + ': seo.description is ' + p.seo.description.length + ' tekens (richtlijn: max 160)');
 		}
 		if (!p.material) todos.push(p.name + ': materiaal');
+		// Het korte feit op de kaart en de feitenregel op de productpagina (maat eerst): zonder zie je niet hoe groot iets is
+		if (!p.kern || !p.kern.kaart || !(Array.isArray(p.kern.pagina) && p.kern.pagina.length)) errors.push(where + ': "kern" ontbreekt, met "kaart" (kort feit, liefst de maat) en "pagina" (lijst met feiten)');
+		else {
+			if (p.kern.kaart.length > 26) warnings.push(where + ': kern.kaart is ' + p.kern.kaart.length + ' tekens; op een telefoon past ongeveer 24 op één regel');
+			if (/\{los\}/.test(JSON.stringify(p.kern)) && !p.set) errors.push(where + ': {los} in "kern" kan alleen bij een set');
+		}
+	});
+	validateWinkel(site, products, errors, warnings);
+	// Het menu op een telefoon (layout.js > menuRegels): elk onderdeel heeft een naam die op één regel past, en het blok Webshop
+	// een zin en een lijst met soorten
+	const telefoon = (site.menu && site.menu.telefoon) || {};
+	const namen = telefoon.naam || {};
+	if (!telefoon.winkel || !(telefoon.soorten || []).length) errors.push('site.json > menu > telefoon: "winkel" (een korte zin) en "soorten" (een lijst met categorieën) zijn nodig');
+	['branding', 'digitaal', 'tastbaar', 'portfolio', 'over'].forEach(function (k) {
+		if (!namen[k]) errors.push('site.json > menu > telefoon > naam: "' + k + '" ontbreekt');
+		else if (namen[k].length > 18) warnings.push('site.json > menu > telefoon > naam > ' + k + ' is ' + namen[k].length + ' tekens; op een telefoon passen er ongeveer 18');
 	});
 
 	products.forEach(function (p) {
@@ -241,7 +294,7 @@ function validatePillars(pillars, site, report) {
 		if (!/^[a-z0-9-]+\.html$/.test(p.path || '')) report.errors.push(where + ': path moet eindigen op .html en alleen a-z, 0-9 en - bevatten');
 		if (paths.has(p.path)) report.errors.push(where + ': path komt dubbel voor');
 		paths.add(p.path);
-		// De korte omschrijving staat in het mobiele menu en bij "Ook bij JelgersDesign" op de andere pijlerpagina's
+		// De korte omschrijving staat in het uitklapmenu en bij "Ook bij JelgersDesign" op de andere pijlerpagina's
 		if (!p.omschrijving) report.errors.push(where + ': omschrijving is verplicht (bijvoorbeeld "Websites en interactieve verhalen")');
 		if (!p.seo || !p.seo.title || !p.seo.description) report.errors.push(where + ': seo.title en seo.description zijn verplicht');
 		else {
@@ -517,6 +570,21 @@ function applyIntro(products, today) {
 	});
 }
 
+// Wat de onderdelen van een set los kosten: rekenen, niet typen, zodat het blijft kloppen als een prijs verandert.
+// In products.json > kern staat daarvoor {los}.
+function vulKern(products) {
+	products.filter(function (p) { return p.set; }).forEach(function (p) {
+		p.kern.los = Math.round(p.set.reduce(function (som, deel) {
+			const q = products.find(function (x) { return x.id === deel.id; });
+			const v = q.variants.find(function (x) { return x.id === deel.variant; }) || q.variants[0];
+			return som + v.price * 100;
+		}, 0)) / 100;
+		const vul = function (tekst) { return tekst.replace('{los}', h.euro(p.kern.los)); };
+		p.kern.kaart = vul(p.kern.kaart);
+		p.kern.pagina = p.kern.pagina.map(vul);
+	});
+}
+
 // Zet ?v=<versie> achter relatieve imports, zodat browsers na een update nooit oude en nieuwe modules mengen
 function versionImports(source, version) {
 	return source.replace(/(from\s+|import\s+|import\s*\(\s*)(['"])(\.\/[^'"]+?\.js)\2/g, function (m, keyword, quote, spec) {
@@ -528,6 +596,23 @@ function versionImports(source, version) {
 function kleurBeelden(p) {
 	return (p.kleuren || []).flatMap(function (k) { return [k.aan, k.uit]; }).filter(Boolean);
 }
+
+// Acht foto's stonden als verkleinde kopie van 1000 px in assets/ en zijn op 25-12-2026 vervangen door het origineel van
+// 2000 px. De maten die toen op de site stonden blijven bestaan: Google Afbeeldingen, de feed en gedeelde links wijzen ernaar.
+const OUDE_BEELDMATEN = {
+	'Kami-Vase-3kleuren2.jpg': { heel: [1000], uitsnede: [960] },
+	'Kami-Vase-3kleuren1.jpg': { heel: [1000], uitsnede: [696] },
+	'Wavase-Tafel.jpg': { heel: [1000], uitsnede: [636] },
+	'BOLD-Vase2.jpg': { heel: [1000], uitsnede: [980] },
+	'BOLD-Vase1.jpg': { heel: [1000], uitsnede: [920] },
+	'Helio-Lamp-Roze-2.jpg': { heel: [1000], uitsnede: [658] },
+	'Helio-Lamp-Oranje-2.jpg': { heel: [1000], uitsnede: [565] },
+	'Helio-Lamp-Roze.jpg': { heel: [1000], uitsnede: [600] }
+};
+
+// Deelbeelden (assets/og) die eerder bij een pagina hoorden: een gedeelde link of een verstuurde mail vraagt ze nog op
+const OUDE_DEELBEELDEN = ['swirl-lamp-aan-felroze.jpg', 'kolk-lamp-aan-turquoise-grijs.jpg', 'meander-lamp-aan-zonnebloemgeel.jpg',
+	'trekzak-lamp-aan-groen.jpg', 'paddenstoel-lamp-aan-matwit-steenkoolzwart.jpg', 'helio-lamp-sfeer-avond.jpg'];
 
 function catalogData(products, images) {
 	const catalog = {};
@@ -553,19 +638,39 @@ function catalogData(products, images) {
 	return catalog;
 }
 
-// De catalogus voor de browser: ook wat alleen de winkelwagen nodig heeft (src/js/regels.js)
-function buildCatalog(products, images) {
+// De catalogus voor de browser: ook wat alleen de winkelwagen nodig heeft (src/js/regels.js, src/js/levering.js)
+function buildCatalog(products, images, site) {
 	const catalog = catalogData(products, images);
 	products.forEach(function (p) {
-		// Per vaste kleur de foto van die kleur; de winkelwagen herkent de kleur aan de tekst die met de regel meegaat
+		// Per vaste kleur de foto van die kleur; de winkelwagen herkent de kleur aan de tekst die met de regel meegaat.
+		// Met de lamp uit: brandt hij, dan is de voet bijna zwart en zie je niet welke kleur je hebt gekozen.
 		if (p.kleuren && p.kleuren.length) {
 			catalog[p.id].kleurFotos = {};
-			p.kleuren.forEach(function (k) { catalog[p.id].kleurFotos[k.tekst] = h.imgPath(images, k.aan.file, 400, '', true); });
+			p.kleuren.forEach(function (k) { catalog[p.id].kleurFotos[k.tekst] = h.imgPath(images, k.uit.file, 400, '', true); });
+		}
+		// Hetzelfde voor de standaardkleur naast een eigen kleur (wish > vast): die is niet op maat gemaakt (regels.js)
+		if (p.wish && p.wish.vast) {
+			catalog[p.id].kleurFotos = {};
+			p.wish.vast.forEach(function (k) { catalog[p.id].kleurFotos[k.tekst] = h.imgPath(images, k.foto || p.images[0].file, 400, '', true); });
+		}
+		// Welke uitvoering van elk onderdeel in een set zit: dan kan de winkelwagen losse onderdelen omruilen voor de set
+		if (p.set) {
+			catalog[p.id].setDelen = p.set.map(function (deel) {
+				const q = products.find(function (x) { return x.id === deel.id; });
+				return { id: deel.id, variant: deel.variant || q.variants[0].id };
+			});
 		}
 		// Een eigen tekst die bij één uitvoering hoort, met zijn eigen prijs
 		if (p.wish && p.wish.variant) catalog[p.id].tekstBij = p.wish.variant;
 	});
-	return 'export default ' + JSON.stringify(catalog, null, '\t') + ';\n';
+	// Verzenden: het minimum, de tarieven en welke producten door de brievenbus passen (shop.json > shipping)
+	const verzend = { minimum: site.shipping.minimum || 0, standaard: 'pakket', tarieven: {}, labels: {} };
+	Object.keys(site.shipping.tarieven).forEach(function (k) { verzend.tarieven[k] = { prijs: site.shipping.tarieven[k].prijs, label: site.shipping.tarieven[k].label }; });
+	products.forEach(function (p) {
+		const k = h.verzendTarief(site, p);
+		if (k !== verzend.standaard) verzend.labels[p.id] = k;
+	});
+	return 'export default ' + JSON.stringify(catalog, null, '\t') + ';\nexport const verzend = ' + JSON.stringify(verzend, null, '\t') + ';\n';
 }
 
 // Voor de Supabase-functie "formulier" (supabase/functions/formulier): bedrijfsgegevens, de actuele prijzen en de
@@ -593,7 +698,14 @@ function mailKoppen() {
 function buildWinkel(products, images, site, shop) {
 	const a = site.address || {};
 	const catalogus = catalogData(products, images);
-	products.forEach(function (p) { catalogus[p.id].mailImage = 'assets/mail/' + mailImageName(p, images); });
+	products.forEach(function (p) {
+		catalogus[p.id].mailImage = 'assets/mail/' + mailImageName(p, images);
+		// De kleuren die je kunt aanklikken: geen maatwerk, dus bij het ophalen te betalen (logica.js > betaalwijze)
+		const vast = p.kleuren || (p.wish && p.wish.vast);
+		if (vast) catalogus[p.id].vasteKleuren = vast.map(function (k) { return k.tekst; });
+	});
+	const verzending = { tarieven: {}, brievenbus: products.filter(function (p) { return h.verzendTarief(site, p) === 'brievenbus'; }).map(function (p) { return p.id; }) };
+	Object.keys(site.shipping.tarieven).forEach(function (k) { verzending.tarieven[k] = { prijs: site.shipping.tarieven[k].prijs, label: site.shipping.tarieven[k].label }; });
 	return JSON.stringify({
 		winkel: {
 			naam: site.name, eigenaar: site.owner, mail: h.mailCode(site.email), url: site.url, instagram: site.instagram, slogan: shop.slogan,
@@ -601,6 +713,8 @@ function buildWinkel(products, images, site, shop) {
 			kvk: site.kvk, btw: site.btw, ophaalplaats: site.pickupLocation, levertijd: site.delivery.leadTimeLong,
 			logo: MAIL_LOGO,
 			herroepen: 'herroepen.html', // de link "Bestelling herroepen" onder de mails
+			garantie: 'garantie.html', // de link "Wettelijke garantie" onder de bevestiging van een bestelling
+			verzending: verzending, // zodat de mail hetzelfde totaal noemt als de winkelwagen
 			// Kortingscode voor wie zich aanmeldt voor de nieuwsbrief (shop.json > nieuwsbriefKorting); zonder dit blok
 			// maakt en accepteert de functie geen codes
 			korting: shop.nieuwsbriefKorting ? { procent: shop.nieuwsbriefKorting.procent, maanden: shop.nieuwsbriefKorting.maanden } : undefined,
@@ -614,7 +728,10 @@ function buildWinkel(products, images, site, shop) {
 // Plaatjes voor die mails: het logo als PNG (Gmail toont geen SVG) en per product een kleine JPG van de uitsnede
 // (klassiek Outlook toont geen WebP). Een plaatje wordt alleen opnieuw gemaakt als de bron nieuwer is.
 function mailImageName(product, images) {
-	return path.basename(h.imgPath(images, product.images[0].file, 400, '', true)).replace(/\.\w+$/, '.jpg');
+	return mailNaam(product.images[0].file, images);
+}
+function mailNaam(file, images) {
+	return path.basename(h.imgPath(images, file, 400, '', true)).replace(/\.\w+$/, '.jpg');
 }
 
 async function buildMailImages(products, images) {
@@ -636,9 +753,12 @@ async function buildMailImages(products, images) {
 				.replace('fill="currentColor"', 'fill="#f3fffd"');
 			return sharp(Buffer.from(svg), { density: 300 }).resize({ width: MAIL_LOGO.breedte * 2 }).png({ compressionLevel: 9 });
 		}
-	}].concat(products.map(function (p) {
+	}].concat(Array.from(new Set(products.flatMap(function (p) {
+		// Van een lamp ook de foto van elke kleur: verstuurde mails wijzen naar de foto die toen de eerste was
+		return [p.images[0].file].concat((p.kleuren || []).flatMap(function (k) { return [k.aan.file, k.uit.file]; }));
+	}))).map(function (file) {
 		return {
-			src: path.join(DIST, h.imgPath(images, p.images[0].file, 400, '', true)), out: mailImageName(p, images),
+			src: path.join(DIST, h.imgPath(images, file, 400, '', true)), out: mailNaam(file, images),
 			make: function () { return sharp(this.src).resize(120, 150, { fit: 'cover' }).flatten({ background: '#ffffff' }).jpeg({ quality: 82, mozjpeg: true }); }
 		};
 	}));
@@ -700,7 +820,8 @@ function buildFeed(products, images, site, shop) {
 				+ (multi ? '\t\t\t<g:item_group_id>' + x(p.id) + '</g:item_group_id>\n' : '')
 				+ '\t\t\t<g:title>' + x(p.name + (multi ? ' – ' + v.label : '')) + '</g:title>\n'
 				+ '\t\t\t<g:description>' + x(p.description.join(' ')) + '</g:description>\n'
-				+ '\t\t\t<g:link>' + x(site.url + '/' + h.productUrl(p)) + '</g:link>\n'
+				// De link kiest de uitvoering alvast (src/js/product.js), zodat de prijs op de pagina die van de advertentie is
+				+ '\t\t\t<g:link>' + x(site.url + '/' + h.productUrl(p) + (v === p.variants[0] ? '' : '?variant=' + v.id)) + '</g:link>\n'
 				+ '\t\t\t<g:image_link>' + x(site.url + '/' + h.imgPath(images, p.images[0].file, 1200, '', true)) + '</g:image_link>\n'
 				+ p.images.slice(1, 10).map(function (image) { return '\t\t\t<g:additional_image_link>' + x(site.url + '/' + h.imgPath(images, image.file, 1200, '', true)) + '</g:additional_image_link>\n'; }).join('')
 				+ '\t\t\t<g:price>' + v.price.toFixed(2) + ' EUR</g:price>\n'
@@ -775,6 +896,7 @@ async function build() {
 		process.exit(1);
 	}
 	applyIntro(alleProducten, today);
+	vulKern(alleProducten);
 	if (site.markt) site.markt.actief = site.markt.tot >= today; // na "tot" staat de marktmelding nergens meer
 
 	// 1. Afbeeldingen (incrementeel)
@@ -782,11 +904,12 @@ async function build() {
 	// de 3D-printservice er geen, waardoor die pagina og:image ".../og/undefined" had. Een casepagina deelt haar cover.
 	const cases = projects.filter(function (p) { return p.tier === 'A'; });
 	// Ook van seizoensproducten die nu niet te koop zijn: verstuurde mails en gedeelde links houden zo hun foto
-	const ogFor = alleProducten.map(function (p) { return p.images[0].file; })
+	const ogFor = alleProducten.map(h.deelbeeld)
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
 		.concat(cases.map(caseCover))
 		.concat(pillars.map(function (p) { return p.pagina && p.pagina.ogImage; }).filter(Boolean))
-		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)); // deelbeeld van een categoriepagina
+		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)) // deelbeeld van een categoriepagina
+		.concat(OUDE_DEELBEELDEN);
 	// Elke productfoto krijgt een uitsnede met het product in het midden (zie "subject" in products.json)
 	const crops = {};
 	alleProducten.forEach(function (p) {
@@ -804,7 +927,8 @@ async function build() {
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
 		.concat(projects.filter(function (p) { return p.image; }).map(function (p) { return p.image; }))
 		.concat(projects.flatMap(kaartBeelden)) // de beelden die speciaal voor de tegels en kaarten zijn gemaakt
-		.concat(cases.flatMap(caseImages)); // cover en beelden van elke casepagina
+		.concat(cases.flatMap(caseImages)) // cover en beelden van elke casepagina
+		.concat(OUDE_DEELBEELDEN);
 	const imageResult = await processImages({
 		srcDir: path.join(ROOT, 'assets'),
 		outDir: path.join(DIST, 'assets/img'),
@@ -812,7 +936,8 @@ async function build() {
 		ogFor: ogFor,
 		only: used,
 		crops: crops,
-		frame: site.productFrame
+		frame: site.productFrame,
+		oudeMaten: OUDE_BEELDMATEN
 	});
 	const images = imageResult.manifest;
 
@@ -832,7 +957,7 @@ async function build() {
 	// 3. CSS en JS, met een versienummer tegen verouderde browsercache
 	const css = CSS_FILES.map(function (f) { return read('src/css/' + f); }).join('\n');
 	const jsFiles = fs.readdirSync(path.join(ROOT, 'src/js')).filter(function (f) { return f.endsWith('.js'); });
-	const catalog = buildCatalog(products, images);
+	const catalog = buildCatalog(products, images, site);
 	const hash = crypto.createHash('md5').update(css).update(catalog);
 	jsFiles.forEach(function (f) { hash.update(read('src/js/' + f)); });
 	hash.update('js/main.js als één bundel'); // nieuw nummer bij de overstap van losse modules naar één bestand (november 2026)

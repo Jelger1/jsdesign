@@ -217,6 +217,18 @@ export function stilWeggooien(reden) { return reden === 'honeypot' || reden === 
 
 // ---------------------------------------------------------------------------------------------- prijzen
 
+// Is deze regel speciaal voor de klant gemaakt? Zoals src/js/regels.js > isOpMaat: een eigen tekst (ook de uitvoering "Met
+// eigen tekst") en een eigen kleur wel, een kleur die je op de site kunt aanklikken (winkel.json > vasteKleuren) niet.
+// Geeft 'maatwerk', 'kleur' (een vaste kleur), 'standaard' of 'onzeker' (een wens die de functie niet kan plaatsen).
+const EIGEN_KLEUR = 'Eigen: '; // zo stuurt de site een eigen kleur mee (src/js/product.js)
+function soortRegel(product, variant, tekst) {
+	if (product.personalize || /eigen tekst/i.test(variant.label || '')) return 'maatwerk';
+	if (!product.wish || !tekst) return 'standaard';
+	if (tekst.indexOf(EIGEN_KLEUR) === 0) return 'maatwerk';
+	if (!product.vasteKleuren) return 'onzeker';
+	return product.vasteKleuren.indexOf(tekst) !== -1 ? 'kleur' : 'maatwerk';
+}
+
 // Rekent een bestelling na met de prijzen van de website (catalogus uit /js/winkel.json), zodat niemand
 // via een aangepaste aanvraag een lagere prijs in zijn bevestiging krijgt.
 export function prijzen(regels, catalogus) {
@@ -238,10 +250,39 @@ export function prijzen(regels, catalogus) {
 			regelTotaal: rond(v.price * r.aantal),
 			tekst: p.personalize || p.wish ? r.tekst : '',
 			tekstLabel: p.personalize ? 'Tekst op het product' : 'Wens',
+			soort: soortRegel(p, v, r.tekst),
 			afbeelding: p.mailImage || '' // productfoto voor de mail, relatief aan de site (assets/mail/...)
 		});
 	}
 	return { ok: true, regels: uit, totaal: rond(uit.reduce(function (som, r) { return som + r.regelTotaal; }, 0)) };
+}
+
+// Verzendkosten bij een bestelling, zoals de winkelwagen ze laat zien (src/js/regels.js > verzendKosten): past alles door
+// de brievenbus, dan een brievenbuspakje, anders een pakket. De tarieven staan in winkel.json > winkel.verzending; noemt
+// die ze niet, dan geeft dit null en zegt de mail dat de verzendkosten nog volgen.
+export function verzendKosten(regels, levering, winkel) {
+	if (levering === 'Ophalen') return { label: 'Ophalen in ' + winkel.ophaalplaats, bedrag: 0 };
+	const v = winkel.verzending;
+	if (!v || !v.tarieven || !regels.length) return null;
+	const alleBrievenbus = regels.every(function (r) { return (v.brievenbus || []).indexOf(r.id) !== -1; });
+	const tarief = v.tarieven[alleBrievenbus ? 'brievenbus' : 'pakket'];
+	return tarief ? { label: 'Verzenden als ' + tarief.label.toLowerCase(), bedrag: tarief.prijs } : null;
+}
+
+// Hoe de klant betaalt (keuze eigenaar, 25-12-2026; src/js/regels.js > betaalUitleg): laten verzenden en wat ik speciaal
+// voor iemand maak vooraf, een standaardkleur uit de webshop mag bij het ophalen. Wat maatwerk is, staat bij de regel
+// (soortRegel). Schreef de klant iets bij Opmerkingen, dan kan daar een eigen kleur of naam staan; dan staat erbij wat er
+// in dat geval geldt.
+// Geeft { klant: de zin in de bevestiging, kort: de regel voor Jelger }.
+export function betaalwijze(regels, data) {
+	if (data.levering !== 'Ophalen') return { klant: 'Na jouw akkoord krijg je een betaalverzoek. Is je betaling binnen, dan ga ik printen.', kort: 'Vooraf, met een betaalverzoek' };
+	const opMaat = regels.filter(function (r) { return r.soort === 'maatwerk'; }).length;
+	if (regels.length && opMaat === regels.length) return { klant: 'Dit maak ik speciaal voor jou, dus je betaalt vooraf. Na jouw akkoord krijg je een betaalverzoek. Is je betaling binnen, dan ga ik printen.', kort: 'Vooraf, met een betaalverzoek (speciaal gemaakt)' };
+	if (opMaat) return { klant: 'Wat ik speciaal voor jou maak, betaal je vooraf met een betaalverzoek. De rest betaal je contant als je het komt ophalen.', kort: 'Maatwerk vooraf, de rest contant bij het ophalen' };
+	const contant = 'Na jouw akkoord ga ik printen. Je betaalt contant als je het komt ophalen.';
+	if (regels.some(function (r) { return r.soort === 'onzeker'; })) return { klant: contant + ' Maak ik iets speciaal voor jou, zoals een eigen kleur of tekst? Dan betaal je dat vooraf met een betaalverzoek.', kort: 'Contant bij het ophalen; wat speciaal gemaakt is vooraf' };
+	if (data.opmerkingen) return { klant: contant + ' Heb je bij de opmerkingen een eigen kleur, naam of tekst gezet? Dan betaal je vooraf met een betaalverzoek.', kort: 'Contant bij het ophalen; vraagt de klant bij Opmerkingen om maatwerk, dan vooraf' };
+	return { klant: contant, kort: 'Contant bij het ophalen' };
 }
 
 // ---------------------------------------------------------------------------------------------- kortingscodes
@@ -515,21 +556,24 @@ function bestandenLijst(lijst, metLink) {
 		}).join('') + '</table>';
 }
 
-// Het vinkje "houd me op de hoogte" werd aangezet: de bevestiging zit in de mail zelf, dus geen aparte mail
+// Het vinkje voor de nieuwsbrief werd aangezet: de bevestiging zit in de mail zelf, dus geen aparte mail
 function nieuwsbriefBlok(href) {
 	return '<div style="background:' + KLEUR.zacht + ';border-radius:12px;padding:16px 18px 6px 18px;margin:6px 0 18px 0">'
-		+ '<p style="margin:0 0 10px 0;font-size:14px"><strong>Als eerste horen over nieuwe ontwerpen?</strong> Je vinkte aan dat je op de hoogte wilt blijven. '
-		+ 'Bevestig dat met één klik. Doe je niets, dan sta je ook niet op de lijst.</p>'
-		+ knoppen([[href, 'Ja, houd me op de hoogte']]) + '</div>';
+		+ '<p style="margin:0 0 10px 0;font-size:14px"><strong>Nog één klik voor de nieuwsbrief.</strong> Je vinkte de nieuwsbrief aan. '
+		+ 'Bevestig dat met de knop. Doe je niets, dan sta je ook niet op de lijst.</p>'
+		+ knoppen([[href, 'Ja, stuur me de nieuwsbrief']]) + '</div>';
 }
 
 // De bestelde producten met foto. url: het adres van de site, waar de foto's staan.
 // korting: { code, procent, bedrag } als er een kortingscode is gebruikt; totaal is dan het bedrag ná korting.
-function regelsHtml(regels, totaal, voetnoot, url, korting) {
+// verzending: { label, bedrag } (verzendKosten hierboven); die komt nog bij totaal.
+function regelsHtml(regels, totaal, voetnoot, url, korting, verzending) {
 	const cel = 'padding:12px 0;vertical-align:top;border-bottom:1px solid ' + KLEUR.lijn;
+	const sommen = (korting ? [['Subtotaal', euro(rond(totaal + korting.bedrag))], ['Korting ' + korting.procent + '% (' + esc(korting.code) + ')', '−' + euro(korting.bedrag)]] : [])
+		.concat(verzending ? [[esc(verzending.label), verzending.bedrag ? euro(verzending.bedrag) : 'gratis']] : []);
 	return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">'
 		+ regels.map(function (r) {
-			const details = [r.variant, r.tekst ? r.tekstLabel + ': “' + esc(r.tekst) + '”' : ''].filter(Boolean).join(' · ');
+			const details = [r.variant, r.tekst ? esc(keuzeTekst(r, true)) : ''].filter(Boolean).join(' · ');
 			const foto = r.afbeelding
 				? '<img src="' + esc(url + '/' + r.afbeelding) + '" width="48" height="60" alt="" style="display:block;border:0;border-radius:8px;background:' + KLEUR.zacht + '">'
 				: '<div style="width:48px;height:60px;border-radius:8px;background:' + KLEUR.zacht + '"></div>';
@@ -539,23 +583,35 @@ function regelsHtml(regels, totaal, voetnoot, url, korting) {
 				+ (r.aantal > 1 ? '<br>' + gedempt(euro(r.prijs) + ' per stuk') : '') + '</td>'
 				+ '<td style="' + cel + ';padding-left:12px;text-align:right;white-space:nowrap">' + euro(r.regelTotaal) + '</td></tr>';
 		}).join('')
-		+ (korting
-			? '<tr><td></td><td style="padding:12px 0 2px 0">Subtotaal</td><td style="padding:12px 0 2px 0;text-align:right;white-space:nowrap">' + euro(rond(totaal + korting.bedrag)) + '</td></tr>'
-				+ '<tr><td></td><td style="padding:2px 0">Korting ' + korting.procent + '% (' + esc(korting.code) + ')</td><td style="padding:2px 0;text-align:right;white-space:nowrap">−' + euro(korting.bedrag) + '</td></tr>'
-			: '')
+		+ sommen.map(function (s, i) {
+			const ruimte = 'padding:' + (i ? 2 : 12) + 'px 0 2px 0';
+			return '<tr><td></td><td style="' + ruimte + '">' + s[0] + '</td><td style="' + ruimte + ';text-align:right;white-space:nowrap">' + s[1] + '</td></tr>';
+		}).join('')
 		+ '<tr><td></td><td style="padding:14px 0 2px 0;font:700 16px/1.3 ' + LETTER + '">Totaal</td>'
-		+ '<td style="padding:14px 0 2px 0;text-align:right;white-space:nowrap;font:700 16px/1.3 ' + LETTER + '">' + euro(totaal) + '</td></tr>'
+		+ '<td style="padding:14px 0 2px 0;text-align:right;white-space:nowrap;font:700 16px/1.3 ' + LETTER + '">' + euro(rond(totaal + (verzending ? verzending.bedrag : 0))) + '</td></tr>'
 		+ (voetnoot ? '<tr><td></td><td colspan="2" style="padding:2px 0 4px 0;color:' + KLEUR.gedempt + ';font-size:13px">' + esc(voetnoot) + '</td></tr>' : '')
 		+ '</table>';
 }
 
-function regelsTekst(regels, totaal, korting) {
+// Wat de klant bij een regel koos of typte. Een eigen kleur komt binnen als "Eigen: zeegroen"; de winkelwagen laat dat
+// zien als "Eigen kleur: zeegroen" (src/js/regels.js > toonTekst) en de mail ook.
+function keuzeTekst(r, aanhaling) {
+	if (r.soort === 'kleur') return 'Kleur: ' + r.tekst;
+	if (r.tekstLabel === 'Wens' && r.tekst.indexOf(EIGEN_KLEUR) === 0) {
+		const eigen = r.tekst.slice(EIGEN_KLEUR.length);
+		return eigen === 'kleur nog afstemmen' ? 'Eigen kleur, in overleg' : 'Eigen kleur: ' + eigen;
+	}
+	return r.tekstLabel + ': ' + (aanhaling ? '“' + r.tekst + '”' : r.tekst);
+}
+
+function regelsTekst(regels, totaal, korting, verzending) {
 	return regels.map(function (r) {
 		return r.aantal + '× ' + r.naam + (r.variant ? ' (' + r.variant + ')' : '') + ' — ' + euro(r.regelTotaal)
-			+ (r.tekst ? '\n   ' + r.tekstLabel + ': ' + r.tekst : '');
+			+ (r.tekst ? '\n   ' + keuzeTekst(r) : '');
 	}).join('\n')
 		+ (korting ? '\nKorting ' + korting.procent + '% (' + korting.code + '): -' + euro(korting.bedrag) : '')
-		+ '\nTotaal: ' + euro(totaal);
+		+ (verzending ? '\n' + verzending.label + ': ' + (verzending.bedrag ? euro(verzending.bedrag) : 'gratis') : '')
+		+ '\nTotaal: ' + euro(rond(totaal + (verzending ? verzending.bedrag : 0)));
 }
 
 function adresRegel(d) {
@@ -572,7 +628,8 @@ function winkelVoet(w, soort) {
 		+ [voetLink(w.url, w.url.replace(/^https?:\/\//, '')), w.instagram && soort === 'nieuwsbrief' ? voetLink(w.instagram, 'Instagram') : '' /* in een bevestiging zo min mogelijk links: dat lijkt minder op reclame */,
 			w.portfolio ? '' : voetLink(w.url + '/voorwaarden.html', 'Algemene voorwaarden'), voetLink(w.url + '/privacy.html', 'Privacyverklaring'),
 			// Na een bestelling: de herroepingsknop (alleen als de site er een heeft; winkel.json noemt dan de pagina)
-			w.herroepen && soort === 'bestelling' ? voetLink(w.url + '/' + w.herroepen, 'Bestelling herroepen') : ''].filter(Boolean).join(' · ');
+			w.herroepen && soort === 'bestelling' ? voetLink(w.url + '/' + w.herroepen, 'Bestelling herroepen') : '',
+			w.garantie && soort === 'bestelling' ? voetLink(w.url + '/' + w.garantie, 'Wettelijke garantie') : ''].filter(Boolean).join(' · ');
 }
 
 function voetTekst(w) {
@@ -596,25 +653,30 @@ export function mailEigenaar(data, extra, winkel) {
 
 	if (data.soort === 'bestelling') {
 		const aantal = extra.regels.reduce(function (s, r) { return s + r.aantal; }, 0);
-		onderwerp = 'Nieuwe bestelling ' + extra.id + ': ' + aantal + ' item' + (aantal === 1 ? '' : 's') + ', ' + euro(extra.totaal) + ' (' + data.levering.toLowerCase() + ')';
-		preheader = data.naam + ' · ' + euro(extra.totaal) + ' · ' + (data.levering === 'Ophalen' ? 'ophalen in ' + winkel.ophaalplaats : 'verzenden naar ' + (data.plaats || ''));
+		const verzending = verzendKosten(extra.regels, data.levering, winkel);
+		const betalen = betaalwijze(extra.regels, data).kort;
+		const samen = euro(rond(extra.totaal + (verzending ? verzending.bedrag : 0)));
+		onderwerp = 'Nieuwe bestelling ' + extra.id + ': ' + aantal + ' item' + (aantal === 1 ? '' : 's') + ', ' + samen + ' (' + data.levering.toLowerCase() + ')';
+		preheader = data.naam + ' · ' + samen + ' · ' + (data.levering === 'Ophalen' ? 'ophalen in ' + winkel.ophaalplaats : 'verzenden naar ' + (data.plaats || ''));
 		inhoud = hoofdkop('Nieuwe bestelling', winkel)
 			+ alinea(label('Bestelnummer ' + esc(extra.id)))
 			+ alinea(gedempt(esc(moment) + ' · ' + esc(data.naam) + ' · ' + (data.levering === 'Ophalen' ? 'ophalen' : 'verzenden')))
 			+ knoppen([['mailto:' + data.email + '?subject=' + encodeURIComponent('Je aanvraag ' + extra.id + ' bij ' + winkel.naam), 'Mail ' + (voornaam(data.naam) || 'klant')],
 				['tel:' + data.telefoon.replace(/[^\d+]/g, ''), 'Bel ' + data.telefoon], gereageerd])
 			+ tussenkop('Besteld', winkel)
-			+ regelsHtml(extra.regels, extra.totaal, data.levering === 'Verzenden' ? 'Exclusief verzendkosten.' : 'Wordt opgehaald, geen verzendkosten.', winkel.url, extra.korting)
+			+ regelsHtml(extra.regels, extra.totaal, verzending ? '' : 'Exclusief verzendkosten.', winkel.url, extra.korting, verzending)
 			+ tussenkop('Klant', winkel)
 			+ gegevens(klant.concat([
 				['Levering', data.levering === 'Ophalen' ? 'Zelf ophalen in ' + esc(winkel.ophaalplaats) : 'Verzenden'],
 				['Adres', data.levering === 'Verzenden' ? esc(adresRegel(data)) : ''],
+				['Betalen', esc(betalen)],
 				['Opmerkingen', data.opmerkingen ? esc(data.opmerkingen).replace(/\n/g, '<br>') : ''],
 				['Akkoord', data.akkoord ? 'Voorwaarden en privacyverklaring, op ' + esc(moment) : '']
 			]));
-		tekstversie = 'NIEUWE BESTELLING ' + extra.id + '\n' + moment + '\n\n' + regelsTekst(extra.regels, extra.totaal, extra.korting)
+		tekstversie = 'NIEUWE BESTELLING ' + extra.id + '\n' + moment + '\n\n' + regelsTekst(extra.regels, extra.totaal, extra.korting, verzending)
 			+ '\n\nKLANT\nNaam: ' + data.naam + '\nE-mail: ' + data.email + '\nTelefoon: ' + data.telefoon
 			+ '\nLevering: ' + (data.levering === 'Ophalen' ? 'Zelf ophalen' : 'Verzenden, ' + adresRegel(data))
+			+ '\nBetalen: ' + betalen
 			+ (data.opmerkingen ? '\nOpmerkingen: ' + data.opmerkingen : '');
 	} else {
 		const soortNaam = TITELS[data.soort];
@@ -681,23 +743,27 @@ export function mailKlant(data, extra, winkel) {
 		preheader = 'Aanvraagnummer ' + extra.id + '. Je betaalt nog niets: ik neem eerst persoonlijk contact met je op.';
 		const regels = extra.regels.map(function (r) { return Object.assign({}, r, { tekst: zonderLinks(r.tekst) }); });
 		const adres = zonderLinks(adresRegel(data));
+		const verzending = verzendKosten(extra.regels, data.levering, winkel);
+		const contact = 'Ik neem meestal binnen 3 tot 4 werkdagen contact met je op om ' + (data.levering === 'Ophalen' ? 'de details en een moment om op te halen in ' + winkel.ophaalplaats + ' af te spreken.' : 'kleur, details en verzending door te spreken.');
+		const betalen = betaalwijze(regels, data).klant;
+		const klaar = 'Ik streef ernaar dat het daarna binnen een week ' + (data.levering === 'Ophalen' ? 'klaarligt in ' + winkel.ophaalplaats : 'onderweg is') + '.'; // zoals op de bedanktpagina (checkout.js > vervolg)
 		inhoud = bovenkop('Aanvraag ontvangen') + hoofdkop('Bedankt voor je aanvraag!', winkel)
 			+ alinea(hoi + ' ik heb je aanvraag goed ontvangen. Hieronder zie je wat je hebt aangevraagd en hoe het verder gaat.')
 			+ alinea(label('Aanvraagnummer ' + esc(extra.id)))
 			+ tussenkop('Dit heb je aangevraagd', winkel)
-			+ regelsHtml(regels, extra.totaal, data.levering === 'Verzenden' ? 'Exclusief verzendkosten. Die hoor je van mij voordat je betaalt.' : 'Je haalt het op in ' + winkel.ophaalplaats + ', dus zonder verzendkosten.', winkel.url, extra.korting)
+			+ regelsHtml(regels, extra.totaal, (verzending ? 'Inclusief btw.' : 'Inclusief btw, exclusief verzendkosten.') + (!verzending || data.opmerkingen ? ' Het definitieve bedrag hoor je van mij voordat je betaalt.' : ''), winkel.url, extra.korting, verzending)
 			+ (data.levering === 'Verzenden' ? alinea(gedempt('Bezorgadres: ' + esc(adres)), 'margin-top:10px;font-size:14px') : '')
 			+ tussenkop('Hoe gaat het nu verder?', winkel)
 			+ stappen([
-				'Ik neem persoonlijk contact met je op om kleur, details en ' + (data.levering === 'Ophalen' ? 'een moment om op te halen in ' + esc(winkel.ophaalplaats) : 'de verzendkosten') + ' af te spreken.',
-				'Pas als alles klopt, betaal je en ga ik voor je printen.',
-				esc(winkel.levertijd)
+				esc(contact),
+				esc(betalen),
+				esc(klaar)
 			])
-			+ notitie('<strong>Dit is een ontvangstbevestiging:</strong> je hoeft nu nog niets te betalen. Na ons contact krijg je van mij de definitieve bevestiging met de totaalprijs, inclusief eventuele verzendkosten, en de levertijd. Pas als jij die goedkeurt, is de bestelling definitief.')
+			+ notitie('<strong>Dit is een ontvangstbevestiging:</strong> je hoeft nu nog niets te betalen. Na ons contact krijg je van mij de definitieve bevestiging met de totaalprijs en de levertijd. Pas als jij die goedkeurt, is de bestelling definitief.')
 			+ nieuwsbrief + afsluiting;
-		tekstversie = (naam ? 'Hoi ' + naam + ',' : 'Hoi,') + '\n\nBedankt voor je aanvraag! Je aanvraagnummer is ' + extra.id + '.\n\n' + regelsTekst(regels, extra.totaal, extra.korting)
-			+ (data.levering === 'Verzenden' ? '\n(exclusief verzendkosten)\nBezorgadres: ' + adres : '\nJe haalt het op in ' + winkel.ophaalplaats + '.')
-			+ '\n\nHoe nu verder: ik neem persoonlijk contact met je op. Pas als alles klopt, betaal je en ga ik printen. ' + winkel.levertijd
+		tekstversie = (naam ? 'Hoi ' + naam + ',' : 'Hoi,') + '\n\nBedankt voor je aanvraag! Je aanvraagnummer is ' + extra.id + '.\n\n' + regelsTekst(regels, extra.totaal, extra.korting, verzending)
+			+ (data.levering === 'Verzenden' ? (verzending ? '' : '\n(exclusief verzendkosten)') + '\nBezorgadres: ' + adres : '')
+			+ '\n\nHoe nu verder: ' + contact.charAt(0).toLowerCase() + contact.slice(1) + ' ' + betalen + ' ' + klaar
 			+ '\n\nDit is een ontvangstbevestiging: je hoeft nu nog niets te betalen. Na ons contact krijg je de definitieve bevestiging met de totaalprijs en de levertijd.';
 	} else if (data.soort === 'herroeping') {
 		// De ontvangstbevestiging die de wet vraagt (art. 6:230oa lid 4 BW): op een duurzame gegevensdrager (deze mail),
@@ -718,7 +784,7 @@ export function mailKlant(data, extra, winkel) {
 				'Stuur het product binnen 14 dagen onbeschadigd terug' + (winkel.adres ? ' naar ' + esc(winkel.naam) + ', ' + esc(winkel.adres) : '') + '. De kosten van het terugsturen zijn voor jou.',
 				'Je krijgt het aankoopbedrag binnen 14 dagen na je herroeping terug, met de standaard verzendkosten van de heenzending. Ik mag daarmee wachten tot ik het product terug heb, of tot je laat zien dat het is verstuurd.'
 			])
-			+ notitie('Is je bestelling speciaal voor jou gemaakt, bijvoorbeeld met een eigen tekst of logo? Dan geldt het herroepingsrecht niet (artikel 6 van de algemene voorwaarden). Dan laat ik je dat zo snel mogelijk weten.')
+			+ notitie('Is je bestelling speciaal voor jou gemaakt, bijvoorbeeld in een eigen kleur of met een eigen tekst of logo? Dan geldt het herroepingsrecht niet (artikel 6 van de algemene voorwaarden). Dan laat ik je dat zo snel mogelijk weten.')
 			+ afsluiting;
 		tekstversie = (naam ? 'Hoi ' + naam + ',' : 'Hoi,') + '\n\nHierbij bevestig ik dat ik je herroeping heb ontvangen op ' + ontvangen + '.'
 			+ '\n\nJE VERKLARING\nNaam: ' + zonderLinks(data.naam) + '\nE-mail: ' + data.email + '\nBestelling: ' + bestelling + '\nProducten: ' + producten + '\nOntvangen op: ' + ontvangen
@@ -736,21 +802,21 @@ export function mailKlant(data, extra, winkel) {
 		// De reactietermijn zoals de site hem noemt; het oude portfolio (jelgersieler.nl) belooft nog "een paar dagen"
 		const termijn = winkel.portfolio ? 'meestal binnen een paar dagen' : 'meestal binnen 3 tot 4 werkdagen';
 		onderwerp = data.soort === 'contact' ? 'Je bericht aan ' + winkel.naam + ' is binnen' : 'Je ' + wat + ' bij ' + winkel.naam + ' is binnen';
-		preheader = data.soort === 'contact' ? 'Je hoort ' + termijn + ' van me.' : 'Je hoort zo snel mogelijk wat het kost en hoe lang het duurt.';
+		preheader = data.soort === 'contact' ? 'Je hoort ' + termijn + ' van me.' : 'Je hoort ' + termijn + ' wat het kost en hoe lang het duurt.';
 		const bericht = zonderLinks(data.bericht);
 		inhoud = bovenkop(wat.charAt(0).toUpperCase() + wat.slice(1) + ' ontvangen') + hoofdkop('Bedankt voor je ' + wat + '!', winkel)
 			+ alinea(hoi + ' ' + (data.soort === 'contact' ? 'je hoort ' + termijn + ' van me.'
-				: 'je ' + wat + (data.soort === 'offerte' && data.product ? ' voor de <strong>' + esc(data.product) + '</strong>' : '') + ' is binnen. Ik laat je zo snel mogelijk weten wat het kost en hoe lang het duurt.'))
+				: 'je ' + wat + (data.soort === 'offerte' && data.product ? ' voor de <strong>' + esc(data.product) + '</strong>' : '') + ' is binnen. Je hoort ' + termijn + ' van me wat het kost en hoe lang het duurt.'))
 			+ (data.soort === 'printservice' && !bestanden.length ? notitie('<strong>Stuur je bestand (STL of 3MF) als antwoord op deze mail</strong>, als je dat nog niet hebt gedaan. Dan kan ik het meteen bekijken.') : '')
 			+ tussenkop('Wat je hebt gestuurd', winkel)
 			+ (bericht ? citaat(bericht) : gegevens(velden.map(function (r) { return [r[0], esc(r[1]).replace(/\n/g, '<br>')]; })))
 			+ (bestanden.length ? alinea('<strong>' + (bestanden.length === 1 ? 'Je bestand is' : 'Je bestanden zijn') + ' goed aangekomen:</strong>', 'margin-top:14px') + bestandenLijst(bestanden, false) : '')
 			+ alinea('Je zit nergens aan vast: eerst hoor je van mij, daarna beslis je.')
 			+ nieuwsbrief + afsluiting;
-		tekstversie = (data.soort === 'contact' ? 'Bedankt voor je bericht. Je hoort ' + termijn + ' van me.' : 'Bedankt voor je ' + wat + '. Ik reageer zo snel mogelijk.') + '\n\n' + (bericht || velden.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'))
+		tekstversie = (data.soort === 'contact' ? 'Bedankt voor je bericht. Je hoort ' + termijn + ' van me.' : 'Bedankt voor je ' + wat + '. Je hoort ' + termijn + ' van me wat het kost en hoe lang het duurt.') + '\n\n' + (bericht || velden.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'))
 			+ (bestanden.length ? '\n\nGoed aangekomen: ' + bestanden.map(function (b) { return zonderLinks(b.naam) + ' (' + grootteTekst(b.grootte) + ')'; }).join(', ') : '');
 	}
-	if (extra.nieuwsbriefLink) tekstversie += '\n\nJe vinkte aan dat je op de hoogte wilt blijven van nieuwe ontwerpen. Bevestig dat met deze link: ' + extra.nieuwsbriefLink;
+	if (extra.nieuwsbriefLink) tekstversie += '\n\nJe vinkte de nieuwsbrief aan. Bevestig dat met deze link: ' + extra.nieuwsbriefLink;
 	return {
 		onderwerp: onderwerp,
 		html: omhulsel(onderwerp, preheader, inhoud, winkelVoet(winkel, data.soort), winkel),
@@ -797,7 +863,7 @@ export function mailHerinnering(items, winkel, nu, dashboard) {
 	const regels = items.map(function (it) {
 		const dagen = Math.max(1, Math.floor((nu - new Date(it.aangemaakt).getTime()) / 86400000));
 		const kop = it.soort === 'bestelling' ? 'Bestelling ' + it.id : it.soort === 'contact' ? 'Bericht' + (it.merk ? ' via je portfolio' : '') : it.soort === 'printservice' ? 'Printaanvraag' : it.soort === 'herroeping' ? 'Herroeping' : 'Aanvraag' + (it.product ? ' ' + it.product : '');
-		const vol = it.soort === 'bestelling' ? euro(it.totaal) + ' · ' + String(it.levering || '').toLowerCase() : String(it.tekst || '').replace(/\s+/g, ' ').trim();
+		const vol = it.soort === 'bestelling' ? euro(it.totaal) + (it.levering === 'Verzenden' ? ' zonder verzendkosten' : '') + ' · ' + String(it.levering || '').toLowerCase() : String(it.tekst || '').replace(/\s+/g, ' ').trim();
 		const samenvatting = vol.length > 160 ? vol.slice(0, 157) + '…' : vol;
 		const wie = (it.naam || it.email) + ' · ' + dagen + (dagen === 1 ? ' dag' : ' dagen') + ' geleden' + (it.keer > 1 ? ' · tweede herinnering' : '');
 		const mailOnderwerp = it.soort === 'bestelling' ? 'Je aanvraag ' + it.id + ' bij ' + winkel.naam : 'Je ' + TITELS[it.soort] + ' bij ' + (it.merk || winkel.naam);

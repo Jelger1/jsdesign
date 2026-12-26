@@ -49,6 +49,7 @@ body{font-family:var(--font-body); color:var(--soft); background:var(--dark); li
 .hero-text h1{font-size:clamp(2.25rem,4.4vw,3.75rem);margin-bottom:1.75rem; line-height:1.05; letter-spacing:-0.01em;position:relative;display:inline-block;color:var(--soft)}
 .hero-text p{font-size:1.125rem; color:var(--fg-muted); margin-bottom:1rem;max-width:52ch}
 .cta-row{display:flex; gap:0.75rem; margin-top:1.5rem}
+.cta-row .btn{text-align:center}
 .hero-art{position:relative;justify-self:end;width:100%;max-width:460px}
 /* Verschoven kader achter de foto, zelfde accent als bij het portret */
 /* Twee onderdelen van het JS-teken steken als lagen achter de foto uit: aqua rechtsboven, raspberry linksonder */
@@ -77,35 +78,10 @@ em, i{font-style:italic}
 /* Grid & Cards */
 .grid{display:grid;gap:1.25rem}
 
-/* Products */
-/* De kop van de webshop en de categorieën, in de taal van de studio: kruimelpad, kicker met het blokje van Tastbaar,
-   de kop links, geen verloopstreep en geen verloop in de tekst */
-.page-header{text-align:left;max-width:760px;margin:0.5rem 0 2.5rem 0;padding:0;position:relative;isolation:isolate}
-.page-header .kicker{margin:0 0 1rem}
-.page-header .kicker::before{background:var(--pillar-tastbaar)}
-.page-header::before{content:'';position:absolute;z-index:-1;top:-4rem;bottom:-2rem;left:50%;width:100vw;transform:translateX(-50%);pointer-events:none;
-	background-image:repeating-linear-gradient(30deg, rgba(243,255,253,0.05) 0 1px, transparent 1px 64px), repeating-linear-gradient(150deg, rgba(243,255,253,0.05) 0 1px, transparent 1px 64px);
-	-webkit-mask-image:radial-gradient(ellipse 42% 85% at 30% 45%, #000 10%, transparent 75%);mask-image:radial-gradient(ellipse 42% 85% at 30% 45%, #000 10%, transparent 75%)}
-.page-header h1{margin-bottom:0.75rem;font-size:var(--kop-m);color:var(--soft)}
-.page-subtitle{margin:0 0 0.5rem;font-size:var(--text-md);font-weight:600;line-height:1.4;color:var(--fg)}
-.page-description{font-size:1.05rem;color:var(--fg-muted);line-height:1.7;margin:0}
-.page-description .highlight{background:none;-webkit-text-fill-color:currentColor;color:inherit;font-weight:inherit}
-.products{margin-top:2rem}
-
-
 .muted{color:var(--fg-muted);font-size:.9rem;line-height:1.5}
 
 
-/* Badges */
-.badge{position:absolute;top:12px;left:12px;padding:6px 12px;border-radius:4px;font-size:0.8rem;font-weight:600;text-transform:uppercase;z-index:1;color:white;box-shadow:var(--shadow-md)}
-.badge-sale{background:var(--danger)}
-.badge-promo{background:var(--raspberry);color:var(--dark)}
-
-
-/* Checkout overlay */
-.checkout-item{display:flex;justify-content:space-between;padding:0.4rem 0;font-size:0.9rem;border-bottom:1px solid var(--border);color:var(--soft)}
-.checkout-item:last-child{border-bottom:0}
-.checkout-item-total{border-top:2px solid var(--brand);margin-top:0.5rem;padding-top:0.6rem;font-size:1.05rem;color:var(--soft)}
+/* Formulieren bij afrekenen; de rest in checkout.css */
 .checkout-form .form-group{margin-bottom:1.15rem}
 .checkout-form label{display:block;margin-bottom:0.35rem;font-weight:600;font-size:0.9rem;color:var(--soft);letter-spacing:0.02em}
 .checkout-form input,.checkout-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;transition:border-color 0.2s, background 0.2s, box-shadow 0.2s;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
@@ -119,10 +95,10 @@ em, i{font-style:italic}
 .checkout-msg-error,.text-page .checkout-msg-error{color:var(--danger);font-weight:600}
 .checkout-form button[type="submit"]{margin-top:0.5rem;font-size:1rem;padding:0.85rem 1.5rem}
 .checkout-form button[type="submit"]:disabled{opacity:0.6;cursor:not-allowed;transform:none !important}
+/* Terwijl een formulier verstuurt, blijft de knop met aria-disabled te bereiken; zo raakt een schermlezer zijn plek niet kwijt */
+.btn[aria-disabled="true"]{opacity:0.45;cursor:not-allowed;transform:none !important;box-shadow:none !important}
 .checkout-disclaimer{font-size:0.8rem;color:var(--fg-muted);text-align:center;margin:0.75rem 0 0.25rem 0;line-height:1.4}
 .checkout-garantie a{display:inline-block;padding:0.25rem 0;color:inherit;text-underline-offset:3px}
-.cart-shipping-note{font-size:0.8rem;color:var(--fg-muted);text-align:center;margin:0 0 0.75rem 0}
-/* Checkout success screen */
 /* Gelukt (bedankt, bevestigen): het blokje uit het teken, massief in aqua, zoals overal "hier" massief is */
 .success-icon{width:72px;height:45px;clip-path:var(--js-blok);background:var(--brand);color:var(--dark);font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem}
 
@@ -138,8 +114,6 @@ em, i{font-style:italic}
 .btn.outline:hover{background:var(--dark-secondary);border-color:var(--brand);color:var(--brand);transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--raspberry)}
 .btn.outline:active{transform:translate(-1px, -1px);box-shadow:2px 2px 0 0 var(--raspberry)}
 .btn-block{width:100%;text-align:center;justify-content:center}
-.btn-add-cart{background:var(--brand);color:var(--dark);border-color:var(--brand);font-size:0.9rem;padding:0.65rem 1.25rem;font-weight:700;border-radius:var(--radius-full)}
-.btn-add-cart:hover{transform:translate(-2px, -2px);box-shadow:3px 3px 0 0 var(--raspberry)}
 .btn-text{background:transparent;border:0;color:var(--brand);cursor:pointer;font-weight:600;font-size:1rem;padding:0.5rem 0;transition:color 0.2s;text-decoration:underline;text-underline-offset:4px}
 .btn-text:hover{color:var(--gradient-end)}
 
@@ -160,19 +134,6 @@ em, i{font-style:italic}
 .form-msg{margin-top:1rem;font-weight:600;text-align:center;min-height:1.5em}
 
 
-/* Modal */
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);z-index:1000; backdrop-filter:blur(8px)}
-.modal[aria-hidden="false"]{display:flex}
-.modal-content{background:var(--dark-card);padding:0;border-radius:var(--radius);max-width:700px;width:90%;position:relative; overflow:hidden; box-shadow:var(--shadow-lg);border:1px solid var(--border)}
-.modal-content h3{padding:1.5rem 1.5rem 1rem; margin:0;color:var(--soft)}
-.modal-content img{width:100%;height:auto; display:block; max-height:70vh; object-fit:contain; background:var(--dark-secondary); transition:opacity 0.15s ease}
-.modal-close{position:absolute;right:1rem;top:1rem;border:0;background:var(--dark-secondary);font-size:1.5rem;cursor:pointer; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:all 0.2s; z-index:10;color:var(--soft);border:1px solid var(--border)}
-.modal-close:hover{background:var(--dark-card); transform:rotate(90deg);border-color:var(--brand)}
-.modal-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:var(--dark-secondary);font-size:2.5rem;cursor:pointer;width:50px;height:50px;border-radius:50%;display:none;align-items:center;justify-content:center;transition:all 0.2s;z-index:10;color:var(--soft);line-height:1;border:1px solid var(--border)}
-.modal-nav:hover{background:var(--dark-card);transform:translateY(-50%) scale(1.1);border-color:var(--brand)}
-.modal-prev{left:1rem}
-.modal-next{right:1rem}
-.modal-counter{display:none;text-align:center;padding:0.75rem;font-size:0.9rem;color:var(--fg-muted);background:var(--dark-secondary);position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);border-radius:var(--radius-full);padding:0.5rem 1rem;border:1px solid var(--border)}
 
 /* Responsive */
 
@@ -193,11 +154,7 @@ em, i{font-style:italic}
 	.hero-inner{padding:0 1.25rem}
 	.contact-form-card{padding:1.5rem;border-radius:var(--radius)}
 	.form-row{flex-direction:column;gap:0}
-	.badge{font-size:0.7rem;padding:4px 8px}
 	.hero-art{max-width:300px}
-	.page-header{padding:0 0 1.5rem 0;margin-bottom:2rem}
-	.page-subtitle{font-size:1.125rem}
-	.page-description{font-size:0.95rem}
 }
 
 /* Mission Section */
@@ -215,6 +172,8 @@ section{position:relative}
 
 /* Focus states for accessibility */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+/* Safari op de iPhone tekent de rand ook als je met je vinger iets opent en de focus naar "Sluit" gaat (ui.js > initInvoer) */
+.met-vinger :is(a, button):focus-visible{outline:none}
 
 /* Better text rendering */
 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}

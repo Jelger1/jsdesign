@@ -7,6 +7,7 @@
 .reviews-banner + .site-footer{border-top:0}
 .reviews-banner + .site-footer::before{display:none}
 .footer-inner{display:flex;flex-direction:column;gap:var(--footer-gap);max-width:var(--max-width);margin:0 auto;padding:0 var(--gutter)}
+@media (max-width:600px){.footer-inner{padding-inline:1.25rem}} /* gelijk met de tekst erboven (.container) */
 
 /* Merk en drie kolommen: vier naast elkaar boven 900px, daaronder twee (smal het merk erboven) */
 .footer-grid{display:grid;grid-template-columns:minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));gap:2.5rem clamp(1.5rem, 4vw, 3.5rem)}
@@ -33,7 +34,7 @@
 .footer-copyright{margin:0;font-size:0.85rem;color:var(--fg-muted)}
 /* Socials als kleine knoppen die bij aanwijzen een laag omhoog komen (extrude) */
 .footer-socials{display:flex;flex-wrap:wrap;gap:0.5rem}
-.footer-socials a{display:inline-flex;align-items:center;min-height:2.25rem;padding:0 0.95rem;border:1px solid var(--border);border-radius:var(--radius-full);color:var(--fg);font-size:var(--text-base);font-weight:500;text-decoration:none}
+.footer-socials a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 0.95rem;border:1px solid var(--border);border-radius:var(--radius-full);color:var(--fg);font-size:var(--text-base);font-weight:500;text-decoration:none}
 .footer-socials a:hover{border-color:var(--brand);color:var(--brand);transform:translate(-2px, -2px);box-shadow:3px 3px 0 0 var(--extrude-color)}
 .footer-socials a:active{transform:translate(-1px, -1px);box-shadow:1px 1px 0 0 var(--extrude-color)}
 /* Juridische links en de knop voor de cookie-instellingen (src/js/consent.js) */

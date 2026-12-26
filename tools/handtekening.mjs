@@ -3,7 +3,7 @@
 //   node tools/handtekening.mjs
 //
 // Het merkdeel is een donkere kaart zoals de site: links het logo, rechts de drie pijlers als label in de vorm van het
-// blokje (zoals .etalage-label in shop.css), elk een link naar de pijlerpagina. Daaronder de knop "Bekijk mijn werk",
+// blokje (zoals .kaart-label in components.css), elk een link naar de pijlerpagina. Daaronder de knop "Bekijk mijn werk",
 // aqua met de raspberry extrude (.btn.primary bij aanwijzen). De kaart is in stukken gesneden (logo + drie labels), zodat
 // elk label apart klikbaar is; in de mail sluiten de stukken naadloos op elkaar aan. De achtergrond zit in de plaatjes:
 // een kleur in de HTML zou de donkere modus van de Gmail-app omkeren, plaatjes laat hij met rust.
@@ -57,7 +57,7 @@ function tekenpagina() {
 		+ '#logo svg{display:block;width:132px;height:auto}'
 		+ '.cel{display:flex;padding-right:18px}'
 		+ '.rij1{align-items:flex-end;padding-bottom:4px}.rij2{align-items:center}.rij3{align-items:flex-start;padding-top:4px}'
-		// Het label in de vorm van het blokje: .etalage-label (shop.css), 22 px hoog
+		// Het label in de vorm van het blokje: .kaart-label (components.css), 22 px hoog
 		+ '.label{--h:22px;--tl:calc(var(--h) * 0.808);--bl:calc(var(--h) * 0.818);display:inline-flex;align-items:center;height:var(--h);padding:0 calc(var(--h) * 0.95);'
 		+ 'color:' + KLEUR.slate + ';font:700 10.5px/1 "JetBrains Mono";letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;'
 		+ 'clip-path:polygon(0 56.5%, var(--tl) 0, calc(100% - var(--bl)) 0, 100% 43.5%, calc(100% - var(--tl)) 100%, var(--bl) 100%)}'

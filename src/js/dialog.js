@@ -38,8 +38,9 @@ export function closeDialog(el) {
 	el.setAttribute('aria-hidden', 'true');
 	el.setAttribute('inert', '');
 	if (stack.length === 0) document.body.classList.remove('is-locked');
-	if (entry.onClose) entry.onClose();
-	if (entry.opener && document.contains(entry.opener)) entry.opener.focus({ preventScroll: true });
+	// De focus gaat terug naar waar je vandaan kwam, of naar het element dat onClose teruggeeft (de foto waar je naar keek)
+	const naar = (entry.onClose && entry.onClose()) || entry.opener;
+	if (naar && document.contains(naar)) naar.focus({ preventScroll: true });
 }
 
 export function isOpen(el) {

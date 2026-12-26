@@ -64,9 +64,11 @@ export function initKijk() {
 	alle('.product-card', function (art) {
 		if (art.closest('.cart-sidebar, dialog')) return;
 		const a = art.querySelector('.product-title a');
-		voegToe({ kaart: art, zone: art.querySelector('.product-thumb'), wat: leesLink(a || art.querySelector('.product-thumb')), plek: 'hoek', pijler: 'tastbaar', veld: art, links: a ? [a] : [] });
+		const wat = leesLink(a || art.querySelector('.product-thumb'));
+		if (wat) wat.tekst = art.dataset.kies || 'Bekijk'; // hetzelfde als op de knop ("Kies je kleur", components.js > kiesTekst)
+		voegToe({ kaart: art, zone: art.querySelector('.product-thumb'), wat: wat, plek: 'hoek', pijler: 'tastbaar', veld: art, links: a ? [a] : [] });
 	});
-	const galerij = document.querySelector('.pdp-gallery[data-gallery]');
+	const galerij = document.querySelector('.pdp-gallery[data-gallery] .pdp-kader');
 	if (galerij && galerij.querySelector('.pdp-zoom')) {
 		voegToe({ kaart: galerij, zone: galerij.querySelector('.pdp-slides'), wat: { tekst: 'Vergroot de foto', soort: 'hier' }, plek: 'hoek', pijler: 'tastbaar', altijdVast: true, veld: galerij, links: Array.prototype.slice.call(galerij.querySelectorAll('.pdp-zoom')) });
 	}

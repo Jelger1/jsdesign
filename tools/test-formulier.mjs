@@ -9,14 +9,16 @@ import {
 	controleer, spamSignaal, telLinks, stilWeggooien, prijzen, ordernummer, mailEigenaar, mailKlant, ontcijferMail, MIN_DUUR_MS,
 	controleerBestanden, bestandsnaam, grootteTekst, typesTekst, mailNieuwsbrief, mailHerinnering, telling,
 	herkomstLijst, toegestaneHerkomst, maakKortingscode, normaliseerCode, codeGeldigTot, kortingFout, kortingOp, mailKortingscode,
-	CODE_TEKENS, GEEN_KORTING_OVER
+	CODE_TEKENS, GEEN_KORTING_OVER, verzendKosten, betaalwijze
 } from '../supabase/functions/formulier/logica.js';
+import { verzendKosten as verzendKostenWagen, betaalUitleg, isOpMaat, schoneTekst, toonTekst } from '../src/js/regels.js';
 import helpers from '../src/templates/helpers.js';
 
 const CATALOGUS = {
 	vaas: { name: 'Kami Vase', sale: 'cart', variants: [{ id: 'm', label: 'Medium', price: 24.95 }, { id: 'l', label: 'Large', price: 34.95 }], personalize: false, wish: true, mailImage: 'assets/mail/kami-vase-c-400.jpg' },
 	hanger: { name: 'Straatnaam Sleutelhanger', sale: 'cart', variants: [{ id: 'standaard', label: '', price: 3.95 }], personalize: true, wish: false },
 	lamp: { name: 'Helio Lamp', sale: 'cart', variants: [{ id: 'standaard', price: 0.1 }], personalize: false, wish: false },
+	bol: { name: 'Bold Vase', sale: 'cart', variants: [{ id: 'standaard', label: '', price: 34.95 }], personalize: false, wish: true, vasteKleuren: ['Zwart'] },
 	lightbox: { name: 'Custom Lightbox', sale: 'request', variants: [], personalize: false, wish: false },
 	non: { name: 'Blonde Non', sale: 'external', variants: [], personalize: false, wish: false }
 };
@@ -185,7 +187,8 @@ test('prijzen: narekenen met de catalogus', function () {
 	assert.equal(r.regels[2].regelTotaal, 0.3, 'geen 0.30000000000000004');
 	assert.equal(r.regels[2].tekst, '', 'tekst alleen bij producten met een wens of personalisatie');
 	assert.equal(r.totaal, 109.1);
-	assert.deepEqual(Object.keys(r.regels[0]).sort(), ['aantal', 'afbeelding', 'id', 'naam', 'prijs', 'regelTotaal', 'tekst', 'tekstLabel', 'variant']);
+	assert.deepEqual(Object.keys(r.regels[0]).sort(), ['aantal', 'afbeelding', 'id', 'naam', 'prijs', 'regelTotaal', 'soort', 'tekst', 'tekstLabel', 'variant']);
+	assert.deepEqual(r.regels.map(function (x) { return x.soort; }), ['onzeker', 'maatwerk', 'standaard'], 'bepaalt of je vooraf betaalt');
 	assert.equal(r.regels[0].afbeelding, 'assets/mail/kami-vase-c-400.jpg');
 	assert.equal(r.regels[1].afbeelding, '', 'zonder foto in de catalogus: leeg');
 
@@ -237,7 +240,7 @@ test('mails bij een bestelling', function () {
 	assert.equal(klant.onderwerp, 'Je aanvraag bij JelgerS3D is binnen (JS3D-TEST01)');
 	assert.ok(klant.html.includes('Hoi Anne-Marie,'));
 	assert.ok(klant.html.includes('ontvangstbevestiging'));
-	assert.ok(klant.html.includes('Exclusief verzendkosten'));
+	assert.ok(klant.html.includes('exclusief verzendkosten'), 'noemt winkel.json geen tarieven, dan staat er dat de verzendkosten nog volgen');
 	assert.ok(klant.html.includes('€24,95 per stuk'));
 	assert.ok(klant.html.includes('Wens: “Rood”'));
 	assert.ok(!klant.html.includes('in het rood'), 'opmerkingen alleen voor Jelger');
@@ -249,7 +252,7 @@ test('mails bij een bestelling', function () {
 	assert.ok(!klant.html.includes('gereageerd'), 'de knop voor Jelger staat niet in de mail aan de klant');
 	assert.ok(!klant.html.includes('Als eerste horen'), 'zonder vinkje geen nieuwsbriefblok');
 	const metNieuwsbrief = mailKlant(data, Object.assign({}, extra, { nieuwsbriefLink: 'https://jelgers3d.nl/nieuwsbrief.html#t=abc' }), WINKEL);
-	assert.ok(metNieuwsbrief.html.includes('href="https://jelgers3d.nl/nieuwsbrief.html#t=abc"') && metNieuwsbrief.html.includes('Ja, houd me op de hoogte'));
+	assert.ok(metNieuwsbrief.html.includes('href="https://jelgers3d.nl/nieuwsbrief.html#t=abc"') && metNieuwsbrief.html.includes('Ja, stuur me de nieuwsbrief'));
 	assert.ok(metNieuwsbrief.tekst.includes('https://jelgers3d.nl/nieuwsbrief.html#t=abc'));
 
 	const ophalen = ok(bestelling({ bestelling: { levering: 'Ophalen', regels: [{ id: 'vaas', variant: 'm', aantal: 1 }] } }));
@@ -258,6 +261,94 @@ test('mails bij een bestelling', function () {
 	const klant1 = mailKlant(ophalen, extra1, WINKEL);
 	assert.ok(klant1.html.includes('een moment om op te halen in Kerkrade'));
 	assert.ok(!klant1.html.includes('Bezorgadres'));
+});
+
+// De tarieven zoals winkel.json ze noemt (build.js > buildWinkel)
+const MET_VERZENDING = Object.assign({}, WINKEL, { garantie: 'garantie.html', herroepen: 'herroepen.html',
+	verzending: { tarieven: { brievenbus: { prijs: 6.95, label: 'Brievenbuspakje' }, pakket: { prijs: 7.95, label: 'Pakket' } }, brievenbus: ['hanger'] } });
+const mailsVan = function (inhoud) {
+	const data = ok(bestelling({ bestelling: Object.assign({ levering: 'Ophalen' }, inhoud) }));
+	const r = prijzen(data.regels, CATALOGUS);
+	const extra = { id: 'JS3D-TEST', regels: r.regels, totaal: r.totaal, moment: MOMENT, dashboard: 'https://x' };
+	return { klant: mailKlant(data, extra, MET_VERZENDING), jelger: mailEigenaar(data, extra, MET_VERZENDING), regels: r.regels, data: data };
+};
+
+test('mails bij een bestelling: hetzelfde totaal als in de winkelwagen, met verzenden erbij', function () {
+	const adres = { levering: 'Verzenden', adres: 'Straat 1', postcode: '6461 AA', plaats: 'Kerkrade', land: 'Nederland' };
+	const pakket = mailsVan(Object.assign({}, adres, { regels: [{ id: 'vaas', variant: 'm', aantal: 2 }, { id: 'hanger', variant: 'standaard', aantal: 1, tekst: 'Niersprinkstraat' }] }));
+	[pakket.klant, pakket.jelger].forEach(function (mail) {
+		assert.ok(mail.html.includes('Verzenden als pakket') && mail.html.includes('€7,95') && mail.html.includes('€61,80'), '53,85 + 7,95');
+		assert.ok(mail.tekst.includes('Verzenden als pakket: €7,95') && mail.tekst.includes('Totaal: €61,80'), mail.tekst);
+		assert.ok(!/clusief verzendkosten/i.test(mail.html + mail.tekst));
+	});
+	assert.equal(pakket.jelger.onderwerp, 'Nieuwe bestelling JS3D-TEST: 3 items, €61,80 (verzenden)', 'het onderwerp noemt hetzelfde totaal als de mail');
+	assert.ok(pakket.klant.html.includes('binnen een week onderweg is.') && !pakket.klant.html.includes('definitieve bedrag'), 'de verzendkosten staan er al in, dus geen voorbehoud');
+
+	const brievenbus = mailsVan(Object.assign({}, adres, { regels: [{ id: 'hanger', variant: 'standaard', aantal: 6, tekst: 'Niersprinkstraat' }] }));
+	assert.ok(brievenbus.klant.tekst.includes('Verzenden als brievenbuspakje: €6,95') && brievenbus.klant.tekst.includes('Totaal: €30,65'), brievenbus.klant.tekst);
+
+	const ophalen = mailsVan({ regels: [{ id: 'vaas', variant: 'm', aantal: 1 }] });
+	assert.ok(ophalen.klant.tekst.includes('binnen een week klaarligt in Kerkrade.'), ophalen.klant.tekst);
+	assert.ok(ophalen.klant.tekst.includes('Ophalen in Kerkrade: gratis') && ophalen.klant.tekst.includes('Totaal: €24,95'), ophalen.klant.tekst);
+	assert.ok(ophalen.klant.html.includes('href="https://jelgers3d.nl/garantie.html"') && ophalen.klant.html.includes('href="https://jelgers3d.nl/herroepen.html"'), 'garantie en herroepen in de voet');
+	assert.ok(!mailKlant(ok({ soort: 'contact', naam: 'Jan', email: 'jan@voorbeeld.nl', bericht: 'x' }), { id: 'x', moment: MOMENT }, MET_VERZENDING).html.includes('garantie.html'), 'niet bij een gewoon bericht');
+});
+
+test('mails bij een bestelling: maatwerk en verzenden vooraf betalen, een standaardkleur mag bij het ophalen', function () {
+	const standaard = mailsVan({ regels: [{ id: 'vaas', variant: 'm', aantal: 1 }] });
+	assert.ok(standaard.klant.html.includes('Je betaalt contant als je het komt ophalen.') && !standaard.klant.html.includes('betaalverzoek'), 'zonder eigen keuze alleen contant');
+	assert.ok(standaard.jelger.html.includes('Contant bij het ophalen</td>'));
+
+	const kleur = mailsVan({ regels: [{ id: 'vaas', variant: 'm', aantal: 1, tekst: 'Zwart' }] });
+	assert.ok(kleur.klant.html.includes('contant als je het komt ophalen') && kleur.klant.html.includes('Dan betaal je dat vooraf'), 'een gekozen kleur kan standaard of eigen zijn, als winkel.json dat niet zegt');
+
+	// Noemt winkel.json de vaste kleuren, dan is een kleur daaruit een gewoon product
+	const vast = mailsVan({ regels: [{ id: 'bol', variant: 'standaard', aantal: 1, tekst: 'Zwart' }] });
+	assert.ok(vast.klant.html.includes('Kleur: Zwart') && !/Wens|vooraf|speciaal/.test(vast.klant.html), vast.klant.tekst);
+	assert.ok(vast.jelger.html.includes('Contant bij het ophalen</td>') && vast.jelger.tekst.includes('Kleur: Zwart'));
+	const gemengd = mailsVan({ regels: [{ id: 'bol', variant: 'standaard', aantal: 1, tekst: 'Zwart' }, { id: 'hanger', variant: 'standaard', aantal: 1, tekst: 'Jelger' }] });
+	assert.ok(gemengd.klant.html.includes('Wat ik speciaal voor jou maak, betaal je vooraf met een betaalverzoek. De rest betaal je contant als je het komt ophalen.'), gemengd.klant.tekst);
+	assert.ok(gemengd.jelger.html.includes('Maatwerk vooraf, de rest contant bij het ophalen'));
+	const oudeWens = mailsVan({ regels: [{ id: 'bol', variant: 'standaard', aantal: 1, tekst: 'zeegroen' }] });
+	assert.ok(oudeWens.klant.html.includes('dus je betaalt vooraf'), 'een kleur die niet in de lijst staat, is maatwerk (een winkelwagen van voor de kleurkeuze)');
+
+	const eigen = mailsVan({ regels: [{ id: 'vaas', variant: 'm', aantal: 1, tekst: 'Eigen: zeegroen' }, { id: 'hanger', variant: 'standaard', aantal: 1, tekst: 'Jelger' }] });
+	assert.ok(eigen.klant.html.includes('speciaal voor jou, dus je betaalt vooraf') && !eigen.klant.html.includes('contant'), eigen.klant.tekst);
+	assert.ok(eigen.klant.html.includes('Eigen kleur: zeegroen') && !eigen.klant.html.includes('Eigen: '), 'zoals in de winkelwagen');
+	assert.ok(eigen.jelger.tekst.includes('Betalen: Vooraf, met een betaalverzoek (speciaal gemaakt)'));
+	assert.ok(mailsVan({ regels: [{ id: 'vaas', variant: 'm', aantal: 1, tekst: 'Eigen: kleur nog afstemmen' }] }).klant.tekst.includes('Eigen kleur, in overleg'));
+
+	const opmerking = mailsVan({ opmerkingen: 'Graag in het paars', regels: [{ id: 'vaas', variant: 'm', aantal: 1 }] });
+	assert.ok(opmerking.klant.html.includes('Heb je bij de opmerkingen een eigen kleur, naam of tekst gezet? Dan betaal je vooraf') && opmerking.klant.html.includes('Het definitieve bedrag hoor je van mij'), 'bij de opmerkingen kan een eigen kleur staan');
+	assert.ok(mailKlant(ok(bestelling()), Object.assign({ id: 'x', moment: MOMENT }, prijzen(ok(bestelling()).regels, CATALOGUS)), MET_VERZENDING).html.includes('Is je betaling binnen, dan ga ik printen.'), 'verzenden: vooraf');
+});
+
+test('mails bij een bestelling: verzendkosten en betaalwijze gelijk aan de winkelwagen, voor elk product', { skip: !existsSync(new URL('../dist/js/winkel.json', import.meta.url)) && 'bouw eerst de site' }, async function () {
+	const { winkel, catalogus } = JSON.parse(readFileSync(new URL('../dist/js/winkel.json', import.meta.url), 'utf8'));
+	const { default: catalog, verzend } = await import('../dist/js/catalog.js');
+	Object.keys(catalogus).filter(function (id) { return catalogus[id].sale === 'cart'; }).forEach(function (id) {
+		const p = catalog[id];
+		// Bij een set naar keuze is de tekst de gekozen inhoud; een eigen kleur vul je daar niet in
+		const teksten = p.personalize ? ['Jelger'] : [''].concat(p.bundel && p.bundel.keuze ? [] : ['Eigen: zeegroen'], Object.keys(p.kleurFotos || {}));
+		p.variants.forEach(function (v) {
+			teksten.forEach(function (ruw) {
+				const tekst = schoneTekst(p, v.id, ruw); // zo gaat hij de winkelwagen in
+				const r = prijzen([{ id: id, variant: v.id, aantal: 1, tekst: tekst }], catalogus);
+				assert.equal(r.ok, true, r.fout);
+				const opMaat = isOpMaat(p, v.id, r.regels[0].tekst);
+				const regel = [{ id: id, opMaat: opMaat }];
+				['Verzenden', 'Ophalen'].forEach(function (levering) {
+					const site = verzendKostenWagen(regel, levering, verzend);
+					const mail = verzendKosten(r.regels, levering, winkel);
+					assert.deepEqual([mail.label, mail.bedrag], [site.label, site.bedrag], id + ' ' + levering);
+					const zin = betaalwijze(r.regels, { levering: levering }).klant;
+					if (levering === 'Verzenden') assert.equal(zin, betaalUitleg(regel, levering), 'dezelfde zin als bij het afrekenen');
+					else assert.ok(zin.startsWith(betaalUitleg(regel, levering)), id + ' "' + tekst + '": ' + zin);
+				});
+				if (r.regels[0].tekst.indexOf('Eigen: ') === 0 && p.kleurFotos) assert.equal(toonTekst(p, r.regels[0].tekst), 'Eigen kleur: zeegroen');
+			});
+		});
+	});
 });
 
 test('mails: geen spam via de bevestiging aan de klant', function () {
@@ -469,7 +560,7 @@ test('herinnering aan Jelger', function () {
 	const mail = mailHerinnering(items, WINKEL, nu, 'https://supabase.com/dashboard/project/abc/editor');
 	assert.equal(mail.onderwerp, 'Herinnering: 1 bestelling, 1 aanvraag en 1 bericht wachten op je reactie');
 	assert.equal(mailHerinnering([items[0]], WINKEL, nu).onderwerp, 'Herinnering: 1 bestelling wacht op je reactie');
-	assert.ok(mail.html.includes('Bestelling JS3D-1') && mail.html.includes('€49,90 · verzenden'));
+	assert.ok(mail.html.includes('Bestelling JS3D-1') && mail.html.includes('€49,90 zonder verzendkosten · verzenden'));
 	assert.ok(mail.html.includes('Anne de Vries · 2 dagen geleden'));
 	assert.ok(mail.html.includes('Jan · 4 dagen geleden · tweede herinnering'));
 	assert.ok(mail.html.includes('piet@voorbeeld.nl · 2 dagen geleden'));

@@ -7,6 +7,18 @@ const { productsFor } = require('./category');
 // datum: wanneer de tekst voor het laatst is bijgewerkt. De privacyverklaring en de voorwaarden hebben elk hun eigen datum
 // (site.json > legal.updated en legal.termsUpdated). root: de weg naar de hoofdmap, voor de link achter het e-mailadres
 // (de archiefpagina's staan in een submap)
+// Een tabel met class "text-table--blokjes" wordt op een telefoon een rij blokjes. Boven elk stuk tekst staat dan de naam
+// van zijn kolom (pages.css); die komt hier uit de kop van de tabel.
+function kolomnamen(html) {
+	return html.replace(/<table class="[^"]*text-table--blokjes[^"]*">[\s\S]*?<\/table>/g, function (tabel) {
+		const koppen = Array.from(tabel.matchAll(/<th scope="col">([\s\S]*?)<\/th>/g), function (m) { return m[1]; });
+		return tabel.replace(/<tr>[\s\S]*?<\/tr>/g, function (rij) {
+			let kolom = 0; // de eerste is de kop van de rij (th)
+			return rij.replace(/<td>/g, function () { kolom++; return '<td data-kop="' + h.esc(koppen[kolom]) + '">'; });
+		});
+	});
+}
+
 function legalValues(site, datum, root) {
 	const updated = new Date((datum || (site.legal && site.legal.updated) || '2026-01-01') + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
 	return {
@@ -104,7 +116,7 @@ function privacyPage(ctx, template) {
 		title: 'Privacyverklaring | ' + site.name,
 		description: 'Hoe ' + site.name + ' omgaat met je gegevens: welke gegevens ik ontvang bij een bestelling of bericht, waarvoor ik ze gebruik en wat je rechten zijn.',
 		ogImage: ctx.images[site.defaultOgImage].og,
-		main: '<div class="container text-page">\n' + body + '\n</div>'
+		main: '<div class="container text-page">\n' + kolomnamen(body) + '\n</div>'
 	};
 }
 
@@ -114,6 +126,7 @@ function printServicePage(ctx, template) {
 	const site = ctx.site;
 	const ps = site.printService || {};
 	const prijs = function (gram) { return Math.max(ps.minimumOrder, gram * ps.pricePerGram); };
+	const crumbs = c.pijlerKruimels(ctx, 'tastbaar', { label: '3D-printservice', path: '3d-printservice.html' });
 
 	// Voorbeeldgewichten: laat zien waar het minimumbedrag ophoudt en de prijs per gram begint
 	const rijen = [100, 150, 250, 500, 1000].map(function (gram) {
@@ -155,12 +168,13 @@ function printServicePage(ctx, template) {
 		+ '\t' + h.nieuwsbriefCheckbox('rq-nieuwsbrief') + '\n'
 		+ '\t' + h.privacyCheckbox(site, '', 'rq-privacy', false) + '\n'
 		+ '\t<p class="checkout-msg" data-request-msg role="alert"></p>\n'
-		+ '\t<button type="submit" class="btn btn-primary btn-block">Verstuur je aanvraag</button>\n'
-		+ '\t<p class="pdp-note">Vrijblijvend. Je hoort eerst de prijs en de levertijd; je betaalt pas na jouw akkoord.</p>\n'
+		+ '\t' + h.verzendKnop('Verstuur je aanvraag') + '\n'
+		+ '\t<p class="pdp-note">Vrijblijvend. Je hoort meestal binnen 3 tot 4 werkdagen wat het kost en hoe lang het duurt. Je betaalt pas na jouw akkoord.</p>\n'
 		+ '</form>\n'
-		+ '<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Ik laat je zo snel mogelijk weten wat het kost en hoe lang het duurt.</p></div>';
+		+ '<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Je hoort meestal binnen 3 tot 4 werkdagen van me wat het kost en hoe lang het duurt.</p></div>';
 
 	const body = h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
+		kruimels: c.breadcrumbs(crumbs),
 		prijsPerGram: h.euro(ps.pricePerGram),
 		minimum: h.euro(ps.minimumOrder),
 		verzendMinimum: h.euro(site.shipping.minimum),
@@ -174,6 +188,9 @@ function printServicePage(ctx, template) {
 		maxMB: String(site.uploads ? site.uploads.maxMB : 50),
 		emailLink: h.mailLink(site.email, ''),
 		prijstabel: prijstabel,
+		// Prints in één kleur, zoals bij deze dienst
+		voorbeelden: c.fotoTegels(ctx, [['dr-joep', 'Strakke vlakken, in zwart.'], ['bold-vase', 'Fijne ribbels, waterdicht.'], ['kami-vase', '25 cm hoog, in zandkleur.', 'Kami-Vase-1kleur1.jpg']]
+			.map(function (v) { const x = ctx.byId[v[0]]; return { file: v[2] || x.images[0].file, kop: '<a href="' + h.productUrl(x) + '">' + h.esc(x.name) + '</a>', tekst: v[1] }; }), 'drie'),
 		faq: faq,
 		formulier: formulier
 	});
@@ -188,7 +205,7 @@ function printServicePage(ctx, template) {
 		label: '3D-printservice', // in sitemap.html
 		description: 'Stuur je 3D-bestand (' + ps.formats.replace(' en ', ' of ') + ') en ik print het in ' + site.pickupLocation + '. Standaard PLA ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht.',
 		ogImage: ctx.images[site.homeImages.hero.file].og,
-		jsonLd: [{
+		jsonLd: [c.breadcrumbsLd(crumbs, site), {
 			'@context': 'https://schema.org',
 			'@type': 'Service',
 			name: '3D-printservice',
@@ -309,7 +326,7 @@ function seizoenPages(ctx, producten, categorieen) {
 	return producten.map(function (p) {
 		const lijkt = (p.related || []).map(function (id) { return ctx.byId[id]; }).filter(Boolean)[0];
 		return pagina({
-			path: h.productUrl(p), root: '../', naam: p.name, seizoen: p.seizoen.naam, even: Boolean(p.seizoen.tekst), beeld: p.images[0].file,
+			path: h.productUrl(p), root: '../', naam: p.name, seizoen: p.seizoen.naam, even: Boolean(p.seizoen.tekst), beeld: h.deelbeeld(p),
 			tekst: p.seizoen.tekst || 'Dit ontwerp is er alleen rond ' + p.seizoen.naam + '. Je kunt het nu niet bestellen.',
 			ook: lijkt && { url: h.productUrl(lijkt), label: 'Bekijk ' + lijkt.name }
 		});
@@ -317,7 +334,7 @@ function seizoenPages(ctx, producten, categorieen) {
 		const eerste = productsFor(cat, producten)[0];
 		const lijkt = (site.categoryPages || []).filter(function (c) { return c.filter && c.filter.collection === eerste.collection; })[0];
 		return pagina({
-			path: cat.slug + '.html', root: '', naam: cat.label, seizoen: eerste.seizoen.naam, beeld: cat.beeld ? cat.beeld.file : eerste.images[0].file,
+			path: cat.slug + '.html', root: '', naam: cat.label, seizoen: eerste.seizoen.naam, beeld: cat.beeld ? cat.beeld.file : h.deelbeeld(eerste),
 			tekst: 'Deze ontwerpen zijn er alleen rond ' + eerste.seizoen.naam + '. Je kunt ze nu niet bestellen.',
 			ook: lijkt && { url: lijkt.slug + '.html', label: 'Bekijk ' + lijkt.label }
 		});
@@ -362,7 +379,7 @@ function notFoundPage(ctx) {
 	const site = ctx.site;
 	// De drie pijlers met hun blokje, dan het portfolio, de webshop en contact
 	const links = ctx.pillars.map(function (p) {
-		return '<li data-pillar="' + p.id + '"><a class="chip-link chip-link--pijler" href="' + ctx.base + p.path + '">' + h.esc(p.label) + '</a></li>';
+		return '<li data-pillar="' + p.id + '"><a class="chip-link chip-link--pijler" href="' + ctx.base + p.path + '">' + h.tweeNamen(p.label, site.menu.telefoon.naam[p.id]) + '</a></li>';
 	}).concat([['portfolio/', 'Portfolio'], ['webshop.html', 'Webshop'], ['contact.html', 'Contact']].map(function (l) {
 		return '<li><a class="chip-link" href="' + ctx.base + l[0] + '">' + l[1] + '</a></li>';
 	})).join('\n\t\t');
@@ -495,8 +512,7 @@ function websitecheckPage(ctx, template) {
 		{ q: 'Wat doe je met mijn gegevens?', a: 'Ik gebruik je naam, e-mailadres en webadres alleen voor deze check en om je het verslag te sturen. Meer staat in de <a href="privacy.html">privacyverklaring</a>.' }
 	];
 	// Onder Digitaal, net als de andere websitepagina's (digitaal-extra.js)
-	const digitaal = ctx.pillars.find(function (p) { return p.id === 'digitaal'; });
-	const crumbs = [{ label: 'Home', url: './', path: '' }, { label: digitaal.label, url: digitaal.path, path: digitaal.path }, { label: 'Websitecheck', path: 'websitecheck.html' }];
+	const crumbs = c.pijlerKruimels(ctx, 'digitaal', { label: 'Websitecheck', path: 'websitecheck.html' });
 	return {
 		path: 'websitecheck.html',
 		root: '',

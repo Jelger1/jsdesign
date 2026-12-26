@@ -24,6 +24,13 @@ Beheer en werkwijze: zie `docs/`. De Supabase-functie deploy je alleen volgens `
 
 **Bewuste afwijking van de oude webshop** (een nieuw product, een andere prijs, een nieuwe sleutel in `winkel.json` zoals `winkel.logo`): `contract` houdt dan elke publicatie tegen, ook de nachtelijke build voor introductieprijzen en deadlines. Zet in dezelfde commit het onderwerp uit de foutmelding met de reden in `AFWIJKINGEN` bovenaan `tools/contract.mjs`; daar staan voorbeelden. Vóór de cutover geldt de content-freeze, dan hoort er niets bij te komen. De referentie zelf pas je niet aan: die maak je alleen opnieuw bij een her-sync met de oude webshop (`tools/contract-referentie.mjs`), en het verschil kijk je dan apart na.
 
+## De webshop
+
+- **Een product** staat in `data/products.json`. Op de kaart staan de naam, `kern.kaart` (één kort feit, liefst de maat) en de prijs; `kern.pagina` is de regel met feiten op de productpagina. Kleuren die je kunt aanklikken staan in `kleuren` (lampen, met eigen foto's) of in `wish.vast` (vlakjes); `opVerzoek` noemt wat via de opmerkingen kan. De build zegt het als er iets ontbreekt.
+- **De volgorde, de filterknoppen en de twee blokken tussen de producten** staan in `data/shop.json` > `winkel`.
+- **De rekenregels** (verzendkosten, wat op maat is, hoe je betaalt, het voorstel voor een set) staan in `src/js/regels.js`, met tests in `tools/test-regels.mjs`. De bestelfunctie rekent voor de mails hetzelfde uit in `supabase/functions/formulier/logica.js`, met de live `js/winkel.json`. Verandert er een regel, pas dan beide aan en deploy de functie apart (`docs/deploy-functie.md`).
+- **Verzenden of ophalen** is één keuze voor de winkelwagen en het afrekenen samen: `src/js/levering.js`.
+
 ## Seizoensproducten
 
 Een product met `"seizoen": "kerst-eend"` in `data/products.json` staat alleen op de site van en tot en met de dagen die in `data/shop.json` > `seizoenen` bij die naam staan (`van` mag weg). De nachtelijke build regelt het wisselen. Daarbuiten:
@@ -32,7 +39,7 @@ Een product met `"seizoen": "kerst-eend"` in `data/products.json` staat alleen o
 - geeft het oude adres een korte melding met een link naar de webshop (`seizoenPages` in `src/templates/pages.js`, noindex), zodat links uit posts en mails blijven werken;
 - blijven de foto's staan, want verstuurde mails laden ze van de site.
 
-Volgend jaar weer? Pas de datums aan in `seizoenen`. Bij de Kerst-eend staat de laatste dag ook in woorden: in `data/products.json` (beschrijving en label) en in de etalage. De etalage (`data/shop.json` > `winkel` > `etalage`) toont de eerste drie producten uit de lijst die er dan zijn.
+Volgend jaar weer? Pas de datums aan in `seizoenen`. Bij de Kerst-eend staat de laatste dag ook in woorden: in `data/products.json` (beschrijving en label). Waar een product in de webshop staat, bepaalt `data/shop.json` > `winkel` > `volgorde`; wat er dan niet is, slaat de build over.
 
 ## Sitemap
 

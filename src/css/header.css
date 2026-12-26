@@ -2,15 +2,14 @@
    (die knop staat in components.css). De pagina waar je bent (aria-current) staat op een label: het blokje uit het teken,
    in de breedte uitgerekt, vol in de pijlerkleur (--pillar, buiten de pijlers raspberry) met donkere tekst. De sectie
    erboven (data-ancestor: Portfolio bij een case, Webshop bij een product) krijgt hetzelfde label als omlijning. Vol is
-   hier, omlijnd is de sectie erboven, niets is elders. Onder 900px staat het label naast het logo, en opent de menuknop
-   het menu als modale dialog over het hele scherm (src/js/ui.js), in de beeldtaal van het teken: de drie pijlers als
-   genummerde blokjes aan één lijn. Daar rekt het blokje van de huidige pijler uit tot het label onder zijn naam.
-   Branding, Digitaal, Tastbaar en Webshop klappen uit: op de desktop tot een paneel onder de naam, in het mobiele menu
-   tot een lijst onder de pijler (zie "uitklapmenu's" hieronder). De gewone links in de bovenbalk heten .nav-top. */
+   hier, omlijnd is de sectie erboven, niets is elders. Branding, Digitaal, Tastbaar en Webshop klappen uit tot een paneel
+   onder de naam (zie "uitklapmenu's" hieronder). De gewone links in de bovenbalk heten .nav-top.
+   Onder 900px blijven in de balk het logo, Webshop, de winkelwagen en de menuknop over. Die opent het menu als modale
+   dialog over het hele scherm (src/js/ui.js): bovenaan de webshop, dan wat Jelger kan maken, en onderaan Contact. */
 
 /* Skip-link voor toetsenbordgebruikers */
-.skip-link{position:absolute;left:1rem;top:-4rem;z-index:var(--z-skiplink);background:var(--brand);color:var(--dark);padding:0.6rem 1rem;border-radius:var(--radius);font-weight:700;text-decoration:none}
-.skip-link:focus{top:0.5rem}
+.skip-link{position:absolute;left:1rem;top:0;transform:translateY(-110%);z-index:var(--z-skiplink);background:var(--brand);color:var(--dark);padding:0.6rem 1rem;border-radius:var(--radius);font-weight:700;text-decoration:none}
+.skip-link:focus{top:0.5rem;transform:none}
 
 .site-header{position:sticky;top:0;z-index:var(--z-header);height:var(--nav-height);display:flex;align-items:center;background:rgba(8,10,13,0.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--fg);border-bottom:1px solid var(--border)}
 /* Onderrand in het merkverloop */
@@ -20,7 +19,7 @@
 /* Logo: het teken in drie delen met DESIGN in Saira Black in de tekstkleur (src/partials/logo.svg, ook in de footer). Elk deel heeft
    zijn eigen pijlerkleur. In de header van een pagina die bij een pijler hoort (body data-pillar, layout.js) staat het
    hele teken in die pijlerkleur: een goedgekeurde variant (README). De footer houdt altijd de drie kleuren. */
-.brand{display:inline-flex;align-items:center;flex:none;color:var(--fg);text-decoration:none;border-radius:4px}
+.brand{display:inline-flex;align-items:center;flex:none;min-height:44px;color:var(--fg);text-decoration:none;border-radius:4px}
 .brand:hover{opacity:0.85}
 .brand-logo{display:block;width:152px;height:auto}
 .logo-deel--branding{fill:var(--pillar-branding)}
@@ -44,7 +43,7 @@ body[data-pillar] .site-header .logo-deel{fill:var(--pillar)}
    0,808 en 0,818 keer de hoogte, links op 56,5% en rechts op 43,5%, dus met de lichte draai van het blokje in het logo.
    --tag-rand is dezelfde vorm als rand van --tag-s breed (evenodd: een binnenvorm die op elke zijde --tag-s naar binnen
    ligt). Deze variabelen staan op de elementen zelf en niet op :root, omdat --tag-h per element verschilt. */
-.main-nav .nav-top,.header-hier,.menu-naam,.menu-meer a{
+.main-nav .nav-top,.menu-hier{
 	--tag-s:2px;
 	--tl:calc(var(--tag-h, 28px) * 0.808);
 	--bl:calc(var(--tag-h, 28px) * 0.818);
@@ -80,6 +79,8 @@ body[data-pillar] .site-header .logo-deel{fill:var(--pillar)}
 .main-nav .nav-cta::after{content:none}
 .main-nav .nav-cta:hover,.main-nav .nav-cta[aria-current="page"]{color:var(--dark);transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--extrude-color)}
 .main-nav .nav-cta:active{transform:translate(-1px, -1px);box-shadow:2px 2px 0 0 var(--extrude-color)}
+/* In de winkel is aqua de kleur van bestellen; daar is "Contact" omlijnd (25-12-2026) */
+body:is([data-page="shop"], [data-page="category"], [data-page="product"], [data-page="checkout"]) .main-nav .nav-cta{background:transparent;border-color:var(--border-strong);color:var(--fg)}
 
 /* ---------------------------------------------------------------- uitklapmenu's (desktop)
    Branding, Digitaal, Tastbaar en Webshop hebben een paneel (layout.js > uitklapmenus): bovenaan het overzicht van dat
@@ -107,7 +108,7 @@ body[data-pillar] .site-header .logo-deel{fill:var(--pillar)}
 @media (prefers-reduced-motion:reduce){
 	.nav-sub{transform:none}
 }
-.nav-sub-kaart{width:21rem;padding:0.5rem;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--dark-card);box-shadow:var(--shadow-lg)}
+.nav-sub-kaart{width:21rem;max-height:calc(100vh - var(--nav-height) - 1rem);max-height:calc(100dvh - var(--nav-height) - 1rem);overflow-y:auto;padding:0.5rem;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--dark-card);box-shadow:var(--shadow-lg)}
 .nav-sub-links{display:grid;gap:0.125rem}
 .nav-sub-links--na{margin-top:0.375rem;padding-top:0.375rem;border-top:1px solid var(--border)}
 .nav-sub-link{display:grid;gap:0.2rem;padding:0.7rem 0.85rem;border-radius:var(--radius);color:var(--fg);text-decoration:none}
@@ -132,23 +133,26 @@ body[data-pillar] .site-header .logo-deel{fill:var(--pillar)}
 
 /* Op een smaller scherm passen zeven onderdelen alleen met minder ruimte ertussen. Tot 1100px staat er vast 1,5rem
    tussen de links (daarboven 2,2vw, dus dat sluit aan): genoeg voor de punten van het label, dat 14px buiten zijn link
-   steekt. Onder 960px past dat alleen zonder de vaste blokjes voor de pijlernamen (het label van de huidige pijler
-   blijft). */
-@media (max-width:1100px){
+   steekt. Onder 1024px past dat alleen zonder de vaste blokjes voor de pijlernamen (het label van de huidige pijler
+   blijft), en onder 940px met nog iets minder ruimte. In em, net als de overgang naar het telefoonmenu: met grotere
+   letters viel de winkelwagenknop anders buiten beeld. */
+@media (max-width:68.75em){
 	.header-inner{gap:1rem}
 	.main-nav{gap:1.5rem}
 	.main-nav .nav-cta{margin-left:0.25rem;padding:0 1rem}
 }
-@media (max-width:960px){
+@media (max-width:63.99em){
 	.main-nav .nav-top[data-pillar]{--voor:0px}
 	.main-nav .nav-top[data-pillar]::before{display:none}
 }
+@media (max-width:58.75em){.main-nav{gap:1.1rem}.main-nav .nav-top{--tag-x:10px}}
 
 /* ---------------------------------------------------------------- menuknop en sluitknop
    Het woord en drie gestapelde blokjes in de pijlerkleuren, als lagen van een print. Open worden de buitenste twee een
    kruis en verdwijnt de middelste. De sluitknop in het menu staat precies op de plek van de menuknop. */
 .nav-toggle{display:none}
-.menu-knop{align-items:center;gap:0.7rem;min-height:44px;padding:0 0.5rem;background:transparent;border:0;border-radius:var(--radius);color:var(--fg);font:500 var(--text-sm)/1 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;cursor:pointer}
+.menu-knop-tekst{min-width:2.8em;text-align:right} /* "Menu" en "Sluit" even breed: er verschuift niets */
+.menu-knop{align-items:center;gap:0.55rem;min-height:44px;padding:0 0.5rem;background:transparent;border:0;border-radius:var(--radius);color:var(--fg);font:600 0.9375rem/1 var(--font-body);cursor:pointer}
 .menu-icoon{
 	--stapel:polygon(100% 46%, 50.3% 80.9%, 0 54%, 49.7% 19.1%); /* het blokje (--js-blok) in een vierkant vak */
 	--streep:polygon(100% 44%, 100% 56%, 0 56%, 0 44%);
@@ -169,193 +173,208 @@ body[data-pillar] .site-header .logo-deel{fill:var(--pillar)}
 .nav-toggle[aria-expanded="true"] .menu-icoon span:nth-child(3),.menu-icoon--kruis span:nth-child(3){transform:rotate(-45deg)}
 
 /* ---------------------------------------------------------------- het menu onder 900px
-   Een native <dialog> (showModal) over het hele scherm, met het isoraster van het teken en een zachte gloed
-   in aqua en raspberry. Bovenin dezelfde balk als de header (logo en sluitknop op dezelfde plek), daaronder de drie
-   pijlers als genummerde blokjes aan één lijn, Portfolio · Webshop · Over, de contactknop en onderaan de socials. */
+   Een native <dialog> (showModal) over het hele scherm, op elke pagina gelijk. Bovenin dezelfde balk als in de header, met
+   de winkelwagen en de sluitknop op hun vaste plek; hij blijft staan als het menu op een klein scherm moet scrollen.
+   Daaronder vier groepen: de webshop (een licht vlak met foto en drie soorten producten), wat Jelger kan maken, eerder
+   werk met Over, en de contactknop. De hoogte die over is, wordt over de regels verdeeld, zodat alles op vrijwel elke
+   telefoon zonder scrollen past. Een regel is over de hele breedte aan te tikken en minstens 44px hoog, meestal 48px of meer. */
 .menu{
 	position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;
-	flex-direction:column;overflow-y:auto;overscroll-behavior:contain;color:var(--fg);
-	background:var(--dark)
+	flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;color:var(--fg);background:var(--dark);
+	scroll-padding-top:calc(var(--nav-height) + 4px) /* met Tab blijft een regel onder de vaste balk uit */
 }
 .menu[open]{display:flex}
 .menu::backdrop{background:transparent}
-.menu::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--iso-lijnen);
-	-webkit-mask-image:radial-gradient(90% 60% at 25% 40%, #000 20%, transparent 85%);mask-image:radial-gradient(90% 60% at 25% 40%, #000 20%, transparent 85%)}
 html:has(.menu[open]){overflow:hidden}
-.menu-balk{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);height:var(--nav-height);padding:0 var(--gutter);border-bottom:1px solid var(--border)}
-.menu-balk::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--border)}
+.menu-balk{position:sticky;top:0;z-index:2;flex:none;display:flex;align-items:center;gap:0.25rem;height:var(--nav-height);padding:0 var(--gutter);border-bottom:1px solid var(--border);background:var(--dark)}
 .menu-sluit{display:inline-flex;margin-right:-0.5rem}
+.menu-nav{--rand:max(1.25rem, var(--gutter));flex:1 0 auto;display:flex;flex-direction:column;max-height:54rem}
+.menu-nav a{color:var(--fg);text-decoration:none}
+.menu-nav a:focus-visible{outline-offset:-4px}
+.menu-winkel{flex:3 0 auto}
+.menu-rijen{flex:5 0 auto;display:flex;flex-direction:column}
+.menu-lijst{flex:2 0 auto;display:flex;flex-direction:column}
+.menu-kop + .menu-lijst{flex-grow:3}
+.menu-lijst li{flex:1 0 auto;display:grid}
 
-/* --blok-b is de breedte van een blokje, --blok-midden de afstand van de bovenkant van een pijler tot het midden van
-   zijn blokje (het blokje staat op de eerste regel van de naam) en --tussen de ruimte tussen twee pijlers. Daaraan
-   hangen de lijnen. */
-.menu-nav{--blok-b:52px;--blok-midden:1.1rem;--tussen:var(--space-8);flex:none;max-width:28rem;padding:var(--space-10) var(--gutter) 0}
-.menu-pijlers{display:grid;gap:var(--tussen)}
-.menu-pijlers > li{position:relative}
-.menu-pijlers > li > a{position:relative;display:flex;align-items:flex-start;gap:var(--space-4);color:var(--fg);text-decoration:none;border-radius:var(--radius)}
-.menu-blok{flex:none;width:var(--blok-b);height:32px;margin-top:calc(var(--blok-midden) - 16px);display:grid;place-items:center;background:var(--pillar);clip-path:var(--js-blok);
-	color:var(--dark);font:700 0.75rem/1 var(--font-mono);letter-spacing:0.02em}
-.menu-pijler{display:block;min-width:0;padding-bottom:0.15rem}
-.menu-naam{display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.75rem;font-family:var(--font-display);font-weight:700;font-size:2rem;line-height:1.1;letter-spacing:-0.01em}
-.menu-wat{display:block;margin-top:0.15rem;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.4}
+/* Een regel is één gewoon woord. Binnen een groep staan er lijnen tussen die bij de tekst beginnen, tussen twee groepen een
+   lijn over de hele breedte. */
+.menu-kop{margin:0;padding:1rem var(--rand) 0;color:var(--soft);font-size:1rem;font-weight:600;line-height:1.4}
+.menu-lijst a{display:flex;flex-wrap:wrap;align-items:center;gap:0.1rem 0.75rem;min-height:3rem;padding:0.35rem var(--rand)}
+.menu-lijst li + li{background:linear-gradient(var(--border), var(--border)) right top / calc(100% - var(--rand)) 1px no-repeat}
+.menu-lijst + .menu-lijst{border-top:1px solid var(--border-strong)}
+.menu-naam{font:700 clamp(1.25rem, 0.45rem + 4.1vw, 1.5625rem)/1.15 var(--font-display);letter-spacing:-0.005em}
 
-/* De lijn: van het midden van elk blokje naar het midden van het volgende, in het verloop van
-   de ene pijlerkleur naar de andere. Bij Tastbaar houdt hij op: de rij eronder hoort niet bij een pijler */
-.menu-pijlers > li:not(:last-child)::before{content:'';position:absolute;left:calc(var(--blok-b) / 2 - 0.5px);top:var(--blok-midden);bottom:calc(-1 * var(--tussen) - var(--blok-midden));width:1px;
-	background:linear-gradient(var(--pillar), var(--volgende));opacity:0.75}
-.menu-pijlers > li[data-pillar="branding"]{--volgende:var(--pillar-digitaal)}
-.menu-pijlers > li[data-pillar="digitaal"]{--volgende:var(--pillar-tastbaar)}
+/* "Je bent hier": het label uit de header. Een woord en een vorm, dus niet alleen een kleur. */
+.menu-hier{--tag-h:2em;--tag-x:1.1em;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-self:start;height:var(--tag-h);margin-left:auto;padding-inline:var(--tag-x);
+	color:var(--dark);font:700 0.875rem/1 var(--font-body);white-space:nowrap}
+.menu-hier::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--pillar, var(--raspberry));clip-path:var(--tag-vorm)}
 
-/* Portfolio · Webshop · Over: kleiner, op één rij */
-.menu-meer{display:flex;flex-wrap:wrap;align-items:center;margin-top:var(--space-8)}
-.menu-meer li{display:flex;align-items:center}
-.menu-meer li + li::before{content:'';flex:none;width:4px;height:4px;margin:0 0.8rem;border-radius:50%;background:var(--fg-muted)}
-.menu-meer a{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-family:var(--font-display);font-weight:600;font-size:var(--text-md);letter-spacing:0.01em;text-decoration:none;border-radius:4px}
-.menu-pijlers > li > a:hover .menu-naam{color:var(--pillar-text)}
-.menu-meer a:hover{color:var(--brand)}
-
-/* De pagina waar je bent. Bij een pijler rekt het genummerde blokje uit tot het label onder de naam: het label begint op
-   de linkerpunt van het blokje en heeft dezelfde hellingen, dus het blokje valt er precies in en de rij leest als één
-   vorm, "01 Branding". Het schuift 0,065 x (32px - --tag-h) omhoog, zodat zijn linkerpunt op die van het blokje valt. De
-   omschrijving schuift iets omlaag, uit de punt van het label. De andere twee pijlers blijven zoals ze zijn. */
-.menu-naam{--tag-h:44px;--tag-x:30px}
-.menu-pijlers > li > a:is([aria-current="page"], [data-ancestor]){isolation:isolate}
-.menu-pijlers > li > a:is([aria-current="page"], [data-ancestor]) .menu-naam{position:relative;width:fit-content}
-.menu-pijlers > li > a:is([aria-current="page"], [data-ancestor]) .menu-naam::before{content:'';position:absolute;z-index:-1;
-	left:calc(-1 * (var(--blok-b) + var(--space-4)));right:calc(-1 * var(--tag-x));top:50%;height:var(--tag-h);
-	transform:translateY(calc(-50% + (32px - var(--tag-h)) * 0.065));background:var(--pillar);clip-path:var(--tag-vorm)}
-.menu-pijlers > li > a:is([aria-current="page"], [data-ancestor]) .menu-wat{margin-top:0.5rem}
-.menu-pijlers > li > a[aria-current="page"] .menu-naam,.menu-pijlers > li > a[aria-current="page"]:hover .menu-naam{color:var(--dark)}
-.menu-pijlers > li > a[data-ancestor] .menu-naam::before{clip-path:var(--tag-rand)}
-/* Portfolio · Webshop · Over krijgen hetzelfde label op hun eigen maat, de sectie erboven de omlijning */
-.menu-meer a{--tag-h:32px;--tag-x:15px}
-.menu-meer a:is([aria-current="page"], [data-ancestor]){isolation:isolate;padding-inline:var(--tag-x)}
-.menu-meer a:is([aria-current="page"], [data-ancestor])::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:50%;height:var(--tag-h);transform:translateY(-50%);
-	background:var(--pillar, var(--raspberry));clip-path:var(--tag-vorm)}
-.menu-meer a[aria-current="page"],.menu-meer a[aria-current="page"]:hover{color:var(--dark);font-weight:700}
-.menu-meer a[data-ancestor]::before{clip-path:var(--tag-rand)}
-.menu-meer a[data-ancestor]{padding-left:calc(var(--tag-x) + 3px)}
-
-/* Uitklappen per pijler: een ronde knop rechts van de naam klapt de extra links en het werk eronder uit (src/js/ui.js);
-   de pijler waar je bent staat al open. De lijst begint onder de naam, niet onder het blokje. */
-.menu-pijlers > li > a{padding-right:3.25rem}
-.menu-uit{position:absolute;top:calc(var(--blok-midden) - 22px);right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;
-	border:1px solid var(--border-strong);border-radius:50%;background:transparent;color:var(--fg);cursor:pointer;
-	transition:background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease)}
-.menu-uit[aria-expanded="true"]{border-color:var(--pillar);background:var(--dark-secondary)}
-.menu-uit-pijl{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--duration-fast) var(--ease)}
-.menu-uit[aria-expanded="true"] .menu-uit-pijl{transform:translateY(2px) rotate(225deg)}
-@media (hover:hover){
-	.menu-uit:hover{border-color:var(--pillar)}
+/* De regel waar deze pagina onder valt, zoals Portfolio bij een case en Lampen bij een lamp: alleen een streep, want daar
+   kun je nog naartoe. Past de lijst met soorten niet op het scherm, dan staat de streep onder Webshop. */
+.menu-lijst a[data-ancestor] .menu-naam,.menu-soorten a:is([aria-current="page"], [data-ancestor]),.menu-winkel-link[data-ancestor=""] .menu-naam{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--raspberry);text-underline-offset:0.3em}
+@media not all and (min-height:41em){
+	.menu-winkel-link[data-ancestor] .menu-naam{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--raspberry);text-underline-offset:0.2em}
 }
-.menu-sub{margin:0.5rem 0 0 calc(var(--blok-b) + var(--space-4))}
-.menu-sub[hidden]{display:none}
-.menu-sub-links a{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;min-height:44px;color:var(--fg);font-family:var(--font-display);font-weight:600;font-size:var(--text-md);letter-spacing:0.01em;text-decoration:none;border-radius:4px}
-.menu-sub-links a:hover{color:var(--pillar-text)}
-.menu-sub-links a[aria-current="page"]::before{content:'';flex:none;width:13px;height:8px;background:var(--pillar);clip-path:var(--js-blok)}
-.menu-sub-kop{margin:0.5rem 0 0;color:var(--fg-muted);font:500 var(--text-xs)/1 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase}
-.menu-sub-werk ul{display:flex;flex-wrap:wrap;gap:0 1.1rem}
-.menu-sub-werk a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-size:var(--text-sm);text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:0.3em;border-radius:4px}
-.menu-sub-werk a:hover{color:var(--pillar-text);text-decoration-color:currentColor}
-.menu-sub-werk a[aria-current="page"]{font-weight:700;text-decoration-color:var(--pillar);text-decoration-thickness:2px}
 
-/* Contact: breed, als extrude-knop; op de contactpagina zelf staat hij al een laag omhoog */
-.menu-cta{display:flex;align-items:center;justify-content:center;min-height:3.25rem;margin-top:var(--space-10);padding:0 var(--space-6);border:2px solid var(--brand);border-radius:var(--radius-full);
-	background:var(--brand);color:var(--dark);font-size:var(--text-md);font-weight:700;letter-spacing:0.02em;text-decoration:none;
+/* Webshop: het lichte vlak van de winkel, met de trede onder 30° waar de foto op staat. De streep eronder is raspberry,
+   zoals onder de kop van een pijlerpagina. Het hele vlak opent de webshop, en dat zegt de punthaak achter het woord;
+   Lampen, Vazen en Limburgse cadeaus hebben elk hun eigen regel. "Webshop" is met de punthaak 4,9 keer zo breed als zijn
+   letter hoog is (--naam) en de zin eronder 9,25rem: de foto krijgt wat er dan over is, hoogstens 45%. Zo blijft de tekst
+   er ook met een grotere letter vrij van. */
+.menu-winkel{--trede:1.25rem;--naam:clamp(2rem, 10.2vw, 3.25rem);--foto:min(45%, 100% - var(--rand) - max(var(--naam) * 4.9, 9.25rem) - 1rem);--fg:var(--dark);--fg-muted:rgba(8,10,13,0.72);--focus-ring:2px solid var(--dark);
+	position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:7rem;margin-bottom:5px;padding-bottom:0.5rem;color:var(--fg)}
+.menu-winkel::before,.menu-winkel::after{content:'';position:absolute;z-index:-2;inset:0;background:var(--sage);
+	--op:calc(100% - var(--trede));--x:calc(100% - var(--foto));clip-path:polygon(0 0, 100% 0, 100% var(--op), var(--x) var(--op), calc(var(--x) - var(--trede) * 1.732) 100%, 0 100%)}
+.menu-winkel::before{z-index:-3;background:var(--raspberry);transform:translateY(5px)}
+.menu-winkel-link{display:grid;gap:0.45rem;width:calc(100% - var(--foto));padding:0.6rem 0 0.6rem var(--rand)}
+.menu-winkel-link::after{content:'';position:absolute;inset:0}
+.menu-winkel-link:focus-visible{outline:none}
+.menu-winkel-link:focus-visible::after{outline:var(--focus-ring);outline-offset:-4px}
+/* Met een eigen achtergrond: vergroot iemand alleen de tekst, dan blijft het woord ook over de foto leesbaar */
+.menu-winkel .menu-naam{justify-self:start;background:var(--sage);font-size:var(--naam);font-weight:800;line-height:1;letter-spacing:-0.02em;white-space:nowrap}
+.menu-winkel-link:not([aria-current]) .menu-naam::after{content:'';display:inline-block;width:0.34em;height:0.34em;margin-left:0.24em;border:solid var(--raspberry);border-width:0.12em 0.12em 0 0;transform:translateY(-0.13em) rotate(45deg)}
+.menu-wat{max-width:11.5rem;color:var(--fg-muted);font-size:clamp(0.9375rem, 0.6rem + 1.75vw, 1.0625rem);line-height:1.35}
+.menu-winkel .menu-hier{--pillar:var(--dark);margin:0.15rem 0 0;color:var(--sage)}
+.menu-foto{position:absolute;z-index:-1;right:0;top:0;width:var(--foto);height:calc(100% - var(--trede));object-fit:cover;background:#e8590c}
+.menu-soorten{position:relative;z-index:1;width:calc(100% - var(--foto))}
+.menu-soorten a{display:flex;align-items:center;min-height:3rem;padding:0 0.5rem 0 var(--rand);font-size:1.0625rem;font-weight:600}
+.menu-soorten li{background:linear-gradient(rgba(8,10,13,0.16), rgba(8,10,13,0.16)) right top / calc(100% - var(--rand)) 1px no-repeat}
+/* De soorten staan er zodra ze zonder scrollen passen. Op een lager scherm noemt de zin onder Webshop ze. */
+@media (min-height:41em){.menu-winkel .menu-wat{display:none}}
+@media not all and (min-height:41em){.menu-soorten{display:none}}
+
+/* Contact: dezelfde knop als in de header op een breed scherm, op een vaste plek bij de duim */
+.menu-contact{flex:none;margin:0;padding:0.6rem var(--rand) calc(0.9rem + env(safe-area-inset-bottom, 0px))}
+.menu-nav .menu-cta{display:flex;align-items:center;justify-content:center;min-height:3.25rem;padding:0 var(--space-6);border:2px solid var(--brand);border-radius:var(--radius-full);
+	background:var(--brand);color:var(--dark);font-size:var(--text-md);font-weight:700;letter-spacing:0.02em;
 	box-shadow:0 0 0 0 var(--extrude-color);transition:transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease)}
-.menu-cta:hover,.menu-cta[aria-current="page"]{transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--extrude-color)}
-.menu-cta:active{transform:translate(-1px, -1px);box-shadow:2px 2px 0 0 var(--extrude-color)}
-.menu-cta:focus-visible{outline-offset:4px}
+@media (min-width:37.5em){.menu-nav .menu-cta{width:100%;max-width:26rem}}
+/* Op de contactpagina zelf valt er niets meer te kiezen: geen gevulde knop, wel hetzelfde label */
+.menu-nav .menu-cta[aria-current="page"]{justify-content:space-between;border-color:var(--border-strong);background:transparent;color:var(--fg)}
+.menu-cta .menu-hier{margin-right:-0.6rem}
+.menu-cta:not([aria-current]):hover{transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--extrude-color)}
+.menu-cta:not([aria-current]):is(:active, .is-gekozen){transform:translate(-1px, -1px);box-shadow:2px 2px 0 0 var(--extrude-color)}
+.menu-nav .menu-cta:focus-visible{outline-offset:4px}
+@media (hover:hover){
+	.menu-nav a:hover .menu-naam,.menu-soorten a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:0.18em}
+}
+/* De regel onder je vinger licht op, en blijft dat tot de nieuwe pagina er is (.is-gekozen, ui.js) */
+.menu-lijst a:is(:active, .is-gekozen){background:var(--dark-card)}
+.menu-lijst a:is(:active, .is-gekozen) .menu-naam{color:var(--brand)}
+.menu-soorten a:is(:active, .is-gekozen),.menu-winkel-link:is(:active, .is-gekozen)::after{background:rgba(8,10,13,0.1)}
 
-/* Socials onderaan het scherm */
-.menu-socials{flex:none;display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto;padding:var(--space-8) var(--gutter) var(--space-6)}
-.menu-socials a{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--fg);
-	font:500 var(--text-xs)/1 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;text-decoration:none}
-.menu-socials a:hover{border-color:var(--brand);color:var(--brand)}
+/* Net hoog genoeg voor de soorten, zoals een iPhone met de balken van Safari in beeld: iets minder ruimte, dan past ook de
+   webshoppagina, waar "Je bent hier" een regel extra kost */
+@media (min-height:41em) and (max-height:43.5em){
+	.menu-soorten a{min-height:2.75rem}
+	.menu-kop{padding-top:0.6rem}
+	.menu-contact{padding-block:0.4rem calc(0.6rem + env(safe-area-inset-bottom, 0px))}
+}
+/* Heel laag: een oude iPhone SE met de balken van de browser in beeld */
+@media (max-height:35em){
+	.menu-kop{padding-top:0.5rem;font-size:0.9375rem}
+	.menu-lijst a{min-height:2.75rem;padding-block:0.2rem}
+	.menu-winkel{min-height:6.25rem}
+	.menu-contact{padding-block:0.35rem 0.5rem}
+	.menu-nav .menu-cta{min-height:2.75rem}
+}
+/* Liggend: links de webshop met de contactknop eronder, rechts de rijen */
+@media (orientation:landscape) and (max-height:32em) and (min-width:34em){
+	.menu-nav{display:grid;grid-template:minmax(0, 1fr) auto / minmax(0, 5fr) minmax(0, 6fr)}
+	.menu-winkel{--naam:min(2.25rem, 4.5vw);grid-area:1 / 1;margin-bottom:0}
+	.menu-rijen{grid-area:1 / 2 / 3 / 3}
+	.menu-contact{grid-area:2 / 1}
+	.menu-winkel::before{content:none}
+	.menu-winkel::after{clip-path:none}
+	.menu-foto{height:100%}
+}
+/* Zo laag dat de regels alleen passen zonder het kopje (liggend) of zonder de zin onder Webshop (staand) */
+@media (orientation:landscape) and (max-height:312px) and (min-width:34em){.menu-kop{display:none}}
+@media (orientation:portrait) and (max-height:512px){
+	.menu-winkel{min-height:5rem}
+	.menu-winkel .menu-wat{display:none}
+}
+/* Grote letters: "Je bent hier" staat onder het woord, en de foto maakt plaats voor de tekst */
+@media (max-width:20em){
+	.menu-winkel{--naam:min(2.25rem, 15vw)}
+}
+@media (max-width:17.5em){
+	.menu-lijst .menu-naam{flex:0 0 100%}
+	.menu-lijst .menu-hier{margin-left:0}
+	.menu-foto{display:none}
+	.menu-winkel{--foto:30%}
+	.menu-winkel-link,.menu-soorten{width:auto}
+	.menu-nav .menu-cta{padding-inline:0.5rem}
+}
 
-/* Openen: het menu veegt onder 30° (zoals de lijnen van het teken) vanaf de menuknop over het scherm, de knop wordt een
-   kruis en de lijn groeit van blokje naar blokje. Samen 0,4 s; geen fade + slide-up. Sluiten veegt verder in dezelfde
-   richting (alleen waar de dialog in de top layer kan blijven tot het eind, @supports overlay); kies je een link, dan
-   gaat het menu direct dicht (.is-direct, ui.js). Bij "minder beweging" beweegt er niets. */
+/* Openen: het menu veegt onder 30° (zoals de lijnen van het teken) vanaf de menuknop over het scherm en de knop wordt een
+   kruis, samen 0,24 s. Sluiten veegt verder in dezelfde richting (alleen waar de dialog in de top layer kan blijven tot
+   het eind, @supports overlay). Open je de winkelwagen, dan gaat het menu direct dicht (.is-direct, ui.js). Bij "minder
+   beweging" beweegt er niets. */
 @media (prefers-reduced-motion:no-preference){
 	.menu{clip-path:polygon(0 -57.7vw, 100% 0, 100% calc(100% + 57.7vw), 0 100%)}
-	.menu[open]{animation:menu-in 0.34s var(--ease)}
-	.menu[open] .menu-icoon--kruis span{animation:menu-kruis var(--duration) var(--ease) backwards}
-	.menu[open] .menu-blok{animation:menu-blok-in 0.14s var(--ease-out) backwards}
-	.menu[open] .menu-pijlers > li::before{animation:menu-lijn-in 0.12s linear backwards}
-	.menu[open] .menu-pijlers > li:nth-child(1) .menu-blok{animation-delay:0.06s}
-	.menu[open] .menu-pijlers > li:nth-child(1)::before{animation-delay:0.12s}
-	.menu[open] .menu-pijlers > li:nth-child(2) .menu-blok{animation-delay:0.16s}
-	.menu[open] .menu-pijlers > li:nth-child(2)::before{animation-delay:0.22s}
-	.menu[open] .menu-pijlers > li:nth-child(3) .menu-blok{animation-delay:0.26s}
+	.menu[open]{animation:menu-in 0.24s var(--ease)}
+	.menu[open] .menu-icoon--kruis span{animation:menu-kruis 0.24s var(--ease) backwards}
 	@supports (overlay:auto){
-		.menu{transition:clip-path 0.24s var(--ease-in-out), overlay 0.24s allow-discrete, display 0.24s allow-discrete}
+		.menu{transition:clip-path 0.18s var(--ease-in-out), overlay 0.18s allow-discrete, display 0.18s allow-discrete}
 		.menu:not([open]){clip-path:polygon(0 100%, 100% calc(100% + 57.7vw), 100% calc(100% + 57.7vw), 0 100%)}
 		.menu.is-direct{transition:none}
 	}
 	@keyframes menu-in{from{clip-path:polygon(0 -57.7vw, 100% 0, 100% 0, 0 -57.7vw)}}
 	@keyframes menu-kruis{from{clip-path:var(--stapel);transform:translateY(var(--y))}}
-	@keyframes menu-blok-in{from{transform:scale(0)}}
-	@keyframes menu-lijn-in{from{clip-path:inset(0 0 100% 0)}}
 }
 @media (prefers-reduced-motion:reduce){
 	.menu-icoon span{transition:none}
 }
 
-/* ---------------------------------------------------------------- onder 900px
-   Het logo links, de winkelwagen en de menuknop rechts. Het gewone menu verdwijnt achter de menuknop. Naast het logo
-   staat het label van de pagina waar je bent (layout.js > hier); op een pagina eronder is het de omlijning, en een link
-   terug naar het overzicht. In de bovenbalk van het menu staat een kopie op exact dezelfde plek, zodat er niets
-   verspringt als het menu opengaat. Het omslagpunt staat in em (56,25em is 900px bij de gewone letter van 16px): kiest
-   iemand een grotere standaardletter, dan wordt de rij breder en gaat de kop eerder naar de menuknop, in plaats van de
-   winkelwagen uit beeld te duwen. src/js/ui.js gebruikt dezelfde waarde. */
-.header-hier{display:none}
+/* ---------------------------------------------------------------- de balk onder 900px
+   Links het logo, rechts Webshop, de winkelwagen en de menuknop. Webshop staat er altijd, op elke pagina als dezelfde
+   lichte knop: de winkel zat anders achter de menuknop, en wat je niet ziet, vind je minder snel. Het omslagpunt staat in
+   em (56,25em is 900px bij de gewone letter van 16px): kiest iemand een grotere standaardletter, dan wordt de rij breder
+   en gaat de kop eerder naar de menuknop, in plaats van de winkelwagen uit beeld te duwen. src/js/ui.js gebruikt dezelfde
+   waarde. */
+.header-winkel{display:none}
 @media (max-width:56.25em){
 	.header-inner{gap:0.25rem}
-	.brand{margin-right:auto}
-	.brand:has(+ .header-hier){margin-right:0}
+	/* Vergroot iemand alleen de tekst (Safari kan dat), dan krimpt het logo en blijft de menuknop in beeld */
+	.site-header .brand{flex:0 1 auto;min-width:44px;margin-right:auto}
+	.site-header .brand-logo{min-width:0}
 	.main-nav{display:none}
 	.nav-toggle{display:inline-flex;margin-right:-0.5rem}
-	/* Het label geeft als eerste ruimte prijs (flex-shrink 20); de winkelwagen blijft altijd 44px */
-	.cart-toggle{flex:none}
-	/* Het vak is 44px hoog (tikdoel), het label erin 26px. --hier-x: van het logo tot de punt van het label; --hier-gap:
-	   de ruimte tussen de onderdelen van de balk, die de marge aanvult (.header-inner 0,25rem, .menu-balk --space-4) */
-	.header-hier{--tag-h:26px;--tag-x:12px;--hier-x:0.75rem;--hier-gap:0.25rem;
-		position:relative;isolation:isolate;display:flex;align-items:center;flex:0 20 auto;min-width:0;height:44px;
-		margin-left:calc(var(--hier-x) - var(--hier-gap));margin-right:auto;padding-inline:var(--tag-x);
-		color:var(--dark);font:700 var(--text-sm)/1 var(--font-body);letter-spacing:0.025em;white-space:nowrap;text-decoration:none;border-radius:4px}
-	.menu-balk .header-hier{--hier-gap:var(--space-4)}
-	.header-hier::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:50%;height:var(--tag-h);transform:translateY(-50%);
-		background:var(--pillar, var(--raspberry));clip-path:var(--tag-vorm)}
-	.header-hier.is-sectie{color:var(--fg);font-weight:600;letter-spacing:0.035em}
-	.header-hier.is-sectie::before{clip-path:var(--tag-rand)}
-	.header-hier.is-sectie{padding-left:calc(var(--tag-x) + 3px);margin-left:calc(var(--hier-x) - var(--hier-gap) - 2px)}
-	/* Vangnet: past het woord onverwacht niet (grote tekstinstelling), dan wordt het afgekapt in plaats van de knoppen
-	   uit beeld te duwen */
-	.header-hier-naam{min-width:0;overflow:hidden;text-overflow:ellipsis}
-	a.header-hier:hover .header-hier-naam,a.header-hier:focus-visible .header-hier-naam{text-decoration:underline;text-underline-offset:0.25em}
+	.header-winkel{position:relative;isolation:isolate;display:inline-flex;align-items:center;flex:none;min-height:44px;margin-right:0.375rem;padding-inline:0.85rem;border-radius:var(--radius-full);
+		color:var(--dark);font:700 0.9375rem/1 var(--font-body);white-space:nowrap;text-decoration:none}
+	/* De knop is 36px hoog, het tikvlak 44px */
+	.header-winkel::before{content:'';position:absolute;z-index:-1;inset:4px 0;border-radius:inherit;background:var(--sage)}
+	.header-winkel:active::before{background:var(--soft)}
+	/* In de winkel zelf: dezelfde streep als in het menu */
+	.header-winkel:is([aria-current="page"], [data-ancestor]){text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--raspberry);text-underline-offset:0.35em}
 }
-/* Telefoons tot 420px: geen ruimte tussen de onderdelen (de winkelwagen en de menuknop hebben elk hun eigen binnenruimte)
-   en afstanden, label en woord die meeschalen, zodat ook het langste woord, "Webshop", bij 360px past en het woord MENU
-   blijft staan */
-@media (max-width:420px){
+@media (hover:hover){.header-winkel:hover{text-decoration:underline;text-underline-offset:0.25em}}
+/* Telefoons tot 389px: een kleiner logo en minder ruimte ertussen, zodat ook bij 360px alles past */
+@media (max-width:24.3em){
+	.header-winkel{padding-inline:0.75rem;font-size:0.875rem}
+	.menu-knop{gap:0.4rem;padding-left:0.25rem}
+}
+/* Heel smal, of een grote letter: van het logo alleen het teken. Nog krapper (letters op 200%): Webshop alleen in het
+   menu, waar het bovenaan staat */
+@media (max-width:22.4em){
+	.site-header .brand{flex:none;width:44px;overflow:hidden}
+	.site-header .brand-logo{flex:none}
+	.site-header .logo-woord{display:none}
+}
+@media (max-width:17.5em){.header-winkel{margin-right:0;padding-inline:0.55rem}}
+/* Een opgevouwen vouwtelefoon (280px), of ver ingezoomd: "Menu" en "Sluit" zonder icoon, dan past Webshop er nog naast */
+@media (max-width:302px),(max-width:17.9em){
 	.header-inner,.menu-balk{gap:0}
-	.menu-balk .header-hier{--hier-gap:0px}
-	.header-hier{--hier-gap:0px;--hier-x:clamp(0.375rem, 0.375rem + (100vw - 360px) / 10, 0.75rem);--tag-h:24px;--tag-x:11px;
-		font-size:clamp(0.8125rem, 0.8125rem + (100vw - 360px) / 60, 0.875rem)}
+	.menu-knop .menu-icoon{display:none}
 }
-/* Van 360 tot 375px nog iets krapper: een kleiner woord, minder label om het woord en minder ruimte in de menuknop */
-@media (max-width:374px){
-	.header-hier{--tag-x:10px;font-size:0.78125rem}
-	.nav-toggle{gap:0.5rem;padding-left:0.25rem}
-}
-/* Smaller dan 360px past het label niet meer naast logo, winkelwagen en menuknop; het menu zelf toont dan waar je bent */
-@media (max-width:359px){
-	.header-hier{display:none}
-	.brand:has(+ .header-hier){margin-right:auto}
+@media (max-width:252px),(max-width:15em){
+	.header-winkel{display:none}
+	.menu-knop .menu-icoon{display:block}
 }
 /* Zonder JavaScript werkt de menuknop niet: dan staat het menu als rij onder het logo, met het label op de huidige link
-   (zonder negatieve marge: de rij begint aan de rand). Het label naast het logo is dan dubbel. */
+   (zonder negatieve marge: de rij begint aan de rand). */
 @media (max-width:56.25em) and (scripting:none){
 	.site-header{position:relative;height:auto}
 	.header-inner{flex-wrap:wrap;padding-top:0.5rem;padding-bottom:0.75rem}
@@ -365,42 +384,40 @@ html:has(.menu[open]){overflow:hidden}
 	.main-nav .nav-top:is([aria-current="page"], [data-ancestor]):not(.nav-cta),.main-nav .nav-top[data-pillar]:is([aria-current="page"], [data-ancestor]){margin-inline:0}
 	.main-nav .nav-cta{margin-left:0}
 	.nav-pijl,.nav-uit,.nav-sub{display:none}
-	.header-hier{display:none}
-	.brand:has(+ .header-hier){margin-right:auto}
+	.header-winkel{display:none}
 }
 @media (max-width:600px){
 	.brand-logo{width:121px}
 }
+@media (max-width:25.5em) and (min-width:22.41em){
+	.site-header .brand-logo{width:104px}
+}
+@media (max-width:23.4em) and (min-width:22.41em){
+	.site-header .brand-logo{width:96px}
+}
 
 /* Hoog contrast (Windows): de browser maakt achtergronden doorzichtig. Het label wordt daarom Highlight met
    HighlightText, de omlijning CanvasText, en de focusring houdt de systeemkleur (forced-color-adjust:none zou hem anders
-   aqua laten). Zo ook het teken in het logo, de blokjes van de menuknop en de genummerde blokjes en lijnen in het menu;
-   het blokje van de huidige pijler versmelt met zijn label. */
+   aqua laten). Zo ook het teken in het logo en de blokjes in de menuknop en het menu. */
 @media (forced-colors:active){
-	.menu-icoon span,.menu-blok,.menu-pijlers > li::before{forced-color-adjust:none;background:CanvasText}
-	.main-nav .nav-top:is([aria-current="page"], [data-ancestor]):not(.nav-cta)::after,.header-hier::before,
-	.menu-pijlers > li > a:is([aria-current="page"], [data-ancestor]) .menu-naam::before,
-	.menu-meer a:is([aria-current="page"], [data-ancestor])::before{forced-color-adjust:none;background:Highlight}
-	.main-nav .nav-top[aria-current="page"]:not(.nav-cta),.header-hier:not(.is-sectie),
-	.menu-pijlers > li > a[aria-current="page"] .menu-naam,.menu-meer a[aria-current="page"]{forced-color-adjust:none;color:HighlightText}
-	.main-nav .nav-top[data-ancestor]:not(.nav-cta)::after,.header-hier.is-sectie::before,
-	.menu-pijlers > li > a[data-ancestor] .menu-naam::before,.menu-meer a[data-ancestor]::before{forced-color-adjust:none;background:CanvasText}
+	.menu-icoon span:nth-child(n){forced-color-adjust:none;background:CanvasText}
+	.main-nav .nav-top:is([aria-current="page"], [data-ancestor]):not(.nav-cta)::after,
+	.menu-hier::before{forced-color-adjust:none;background:Highlight}
+	.main-nav .nav-top[aria-current="page"]:not(.nav-cta),.menu-nav .menu-hier{forced-color-adjust:none;color:HighlightText}
+	.main-nav .nav-top[data-ancestor]:not(.nav-cta)::after{forced-color-adjust:none;background:CanvasText}
 	/* Achter tekst tekent de browser een vlak in Canvas, dat de omlijning anders deels afdekt */
-	.main-nav .nav-top[data-ancestor]:not(.nav-cta),.header-hier.is-sectie,.menu-pijlers > li > a[data-ancestor] .menu-naam,.menu-meer a[data-ancestor]{forced-color-adjust:none;color:LinkText}
-	.main-nav .nav-top:is([aria-current="page"], [data-ancestor]):focus-visible,.header-hier:focus-visible,.menu-meer a:is([aria-current="page"], [data-ancestor]):focus-visible{outline-color:CanvasText}
+	.main-nav .nav-top[data-ancestor]:not(.nav-cta){forced-color-adjust:none;color:LinkText}
+	.header-winkel::before{border:1px solid LinkText}
+	.main-nav .nav-top:is([aria-current="page"], [data-ancestor]):focus-visible{outline-color:CanvasText}
 	.logo-deel,body[data-pillar] .site-header .logo-deel{forced-color-adjust:none;fill:CanvasText}
-	.menu-blok{color:Canvas}
-	.menu-pijlers > li > a[aria-current="page"] .menu-blok{background:Highlight;color:HighlightText}
+	.menu-winkel::before,.menu-winkel::after{content:none}
+	.menu-winkel{border-bottom:2px solid CanvasText}
 }
 /* Afrekenen: rustige header met alleen logo, hulp en mandje (layout.js, keuze eigenaar 27-11-2026) */
 .site-header--kaal .kaal-hulp{margin:0 0 0 auto;font-size:var(--text-sm);color:var(--fg-muted)}
-.site-header--kaal .kaal-hulp a{color:var(--brand);text-underline-offset:3px}
+.site-header--kaal .kaal-hulp a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);text-underline-offset:3px}
 .site-header--kaal .cart-toggle{margin-left:0.5rem}
 @media (max-width:480px){.site-header--kaal .kaal-hulp-vraag{display:none}}
-/* Mobiel menu: de webshopcategorieën als rij omlijnde labels onder Portfolio · Webshop · Over (layout.js > menuWinkel) */
-.menu-winkel{margin-top:var(--space-4)}
-.menu-winkel-kop{margin:0 0 0.5rem;font-family:var(--font-mono);font-size:var(--text-xs);letter-spacing:0.12em;text-transform:uppercase;color:var(--fg-muted)}
-.menu-winkel-links{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0;padding:0;list-style:none}
-.menu-winkel-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--fg);font-size:var(--text-sm);text-decoration:none}
-.menu-winkel-links a:hover,.menu-winkel-links a[aria-current="page"]{border-color:var(--brand);color:var(--brand)}
-.menu-winkel-links a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (max-width:359px){.site-header--kaal .kaal-hulp{font-size:0.8125rem}}
+/* Grote browserletters op een telefoon: dan past de link niet naast het logo. Contact staat ook in de voet. */
+@media (max-width:19.5em){.site-header--kaal .kaal-hulp{display:none}}

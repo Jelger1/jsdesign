@@ -1,102 +1,172 @@
-/* afrekenen.html, bedankt.html en de aanvraagformulieren op de productpagina. */
+/* afrekenen.html, bedankt.html en de aanvraagformulieren op de productpagina. Wat je bestelt en wat het samen kost, staat
+   in het lichte vak ernaast of erboven (bon.css). */
 
-.checkout-page{max-width:1100px;padding-top:1.5rem;padding-bottom:4rem}
-.checkout-page h1{font-size:var(--kop-s);letter-spacing:-0.01em;margin:0 0 1.5rem 0;color:var(--soft)}
-.checkout-back{margin:0 0 1rem 0;font-size:0.9rem}
-.checkout-back a{color:var(--fg-muted);text-decoration:none}
+.checkout-page{max-width:1080px;padding-top:0.75rem;padding-bottom:4rem}
+.checkout-page h1{font-size:var(--kop-s);letter-spacing:-0.01em;margin:0 0 0.6rem;color:var(--soft)}
+.checkout-back{margin:0 0 0.25rem;font-size:0.9375rem}
+.checkout-back a{display:inline-block;padding:0.55rem 0;color:var(--fg-muted);text-decoration:none}
 .checkout-back a:hover{color:var(--brand)}
+.checkout-mist{margin:0 0 1rem;color:var(--warning)}
 
-/* De drie stappen als kleine trap (pijler.css > .trap, stil): maakt direct duidelijk dat je nu nog niet betaalt. De
-   schuine lijn naar een stap die nog moet komen, is ook gestippeld. Kleiner dan de werkwijze: dit is een wegwijzer. Met .trap ervoor, want pijler.css komt later. */
-.trap.checkout-trap{--trede:1rem;--nr-b:52px;--nr-h:32px;--nr-top:-0.3rem;gap:var(--space-5);margin:0 0 2.5rem 0}
-.trap.checkout-trap .trap-nr{font-size:1rem}
-.trap.checkout-trap .trap-kop{display:block;margin:0 0 0.15rem;font-size:var(--text-base);line-height:1.3;color:var(--soft)}
-.trap.checkout-trap p{font-size:0.88rem;line-height:1.5}
-.trap.checkout-trap li.is-aan:not(:has(+ .is-aan)) .trap-schuin{display:none}
-.trap.checkout-trap li.is-aan:not(:has(+ .is-aan))::after{visibility:visible}
-@media (max-width:1099px){
-	.trap.checkout-trap li:not(:last-child)::before,.trap.checkout-trap .trap-lijn{bottom:calc(4px - var(--nr-top) - var(--space-5))}
-	.trap.checkout-trap li.is-aan:not(:has(+ .is-aan)) .trap-lijn{display:none}
-	.trap.checkout-trap li.is-aan:not(:has(+ .is-aan))::before{visibility:visible}
-}
-@media (min-width:1100px){
-	.trap.checkout-trap{--nr-b:58px;--nr-h:36px;gap:0 calc(var(--trede) * 1.732)}
-	.trap.checkout-trap .trap-nr{font-size:1.125rem;margin-bottom:var(--space-3)}
-}
+/* Waar je bent, in één regel: het nummer in het blokje uit het teken, massief waar je nu bent */
+.stappen{display:flex;flex-wrap:wrap;gap:0.35rem 1.1rem;margin:0 0 1.5rem;padding:0;list-style:none;color:var(--fg-muted);font-size:var(--text-sm)}
+.stappen li{display:flex;align-items:center;gap:0.45rem}
+.stappen-nr{display:grid;place-items:center;flex:none;width:2rem;height:1.25rem;clip-path:var(--js-blok);background:var(--border);color:var(--fg);font:800 0.75rem/1 var(--font-display)}
+.stappen .is-nu{color:var(--soft);font-weight:700}
+.stappen .is-nu .stappen-nr{background:var(--brand);color:var(--dark)}
+@media (max-width:600px){.stappen{justify-content:space-between;gap:0.35rem 0.6rem}.stappen li{gap:0.35rem}}
+@media (max-width:359px){.stappen{gap:0.35rem 0.4rem;font-size:0.8125rem}.stappen li{gap:0.25rem}.stappen-nr{width:1.6rem;height:1rem}}
 
-.checkout-layout{display:grid;grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr);gap:clamp(1.5rem, 4vw, 3rem);align-items:start}
-.checkout-form fieldset{background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin:0 0 1.25rem 0;min-width:0}
-/* De legend als kop binnen het vak (float haalt hem uit de rand), niet door de rand heen */
-.checkout-form legend{float:left;width:100%;margin:0 0 1rem 0;padding:0;font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:var(--soft)}
+/* Breed: links invullen, rechts de bon die meeloopt. Smal: eerst de bon (één regel, uit te klappen), dan invullen. */
+.checkout-layout{display:grid;grid-template-columns:minmax(0, 1fr);gap:1.75rem;align-items:start}
+.checkout-form{min-width:0}
+.checkout-aside .deadline-note{margin-top:0.75rem}
+.bon-balk{display:none}
+.bon-wijzig{padding:0 0.95rem 0.5rem}
+.bon-wijzig button{min-height:44px;padding:0;border:0;background:none;color:var(--brand-on-light);font:inherit;font-size:0.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bon-wijzig button:hover{color:var(--dark)}
+@media (min-width:901px){
+	.checkout-layout{grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);gap:clamp(2rem, 5vw, 4rem)}
+	.checkout-form{grid-column:1;grid-row:1}
+	.checkout-aside{grid-column:2;grid-row:1;position:sticky;top:calc(var(--nav-height) + 1.25rem)}
+	/* Veel producten: dan schuift de lijst, zodat het bedrag altijd in beeld blijft */
+	.checkout-aside .bon-regels{max-height:max(14rem, calc(100vh - var(--nav-height) - 20rem));overflow-y:auto}
+	.checkout-samen{display:none}
+}
+@media (max-width:900px){
+	.checkout-aside .bon-kop{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+	.bon-balk{display:grid;grid-template-columns:auto minmax(0, 1fr) auto auto;align-items:center;gap:0.75rem;width:100%;min-height:62px;padding:0.5rem 0.95rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+	.bon-balk::after{content:'';width:0.5rem;height:0.5rem;margin-top:-0.25rem;border:solid var(--dark);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform 0.2s ease}
+	.bon-balk[aria-expanded="true"]::after{margin-top:0.25rem;transform:rotate(-135deg)}
+	.bon-balk-fotos{display:flex}
+	.bon-balk-fotos img{display:block;width:36px;height:45px;object-fit:cover;border:2px solid var(--sage);border-radius:7px}
+	.bon-balk-fotos img + img{margin-left:-16px}
+	.bon-balk small{text-decoration:underline;text-underline-offset:3px}
+	.bon-balk-prijs{font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+	.bon-balk + .checkout-uitklap{border-top:1px solid var(--bon-rand)}
+	.bon-balk[aria-expanded="false"] + .checkout-uitklap{display:none}
+	.checkout-samen{margin:1.25rem 0 0.75rem}
+}
+/* Grote browserletters op een telefoon: het bedrag gaat voor de kleine foto's */
+@media (max-width:19.5em){.bon-balk-fotos{display:none}.bon-balk{grid-template-columns:minmax(0, 1fr) auto auto}}
+@media (max-width:359px){.bon-balk{gap:0.55rem;padding-inline:0.8rem}.bon-balk-fotos img + img{display:none}.bon-balk-prijs{font-size:1.125rem}}
+
+/* Het formulier: geen vakken om de vakken, alleen koppen */
+.checkout-form fieldset{margin:0 0 2.25rem;padding:0;border:0;min-width:0}
+/* De legend als gewone kop (float haalt hem uit de rand) */
+.checkout-form legend{float:left;width:100%;margin:0 0 0.85rem;padding:0;font-family:var(--font-display);font-weight:700;font-size:1.25rem;line-height:1.3;color:var(--soft)}
 .checkout-form legend + *{clear:both}
+.checkout-form .form-group{margin-bottom:1rem}
 .checkout-form .form-group:last-child{margin-bottom:0}
 .form-group-narrow{flex:0 0 38% !important}
-/* Alleen levering in Nederland: een korte regel onder het adres in plaats van een landkeuze */
-.checkout-land{margin:0.25rem 0 0;color:var(--fg-muted);font-size:0.9rem}
-.optional{font-weight:400;color:var(--fg-muted);font-size:0.8rem}
-.checkout-form select,.request-form input,.request-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
-.checkout-form select:focus,.request-form input:focus,.request-form textarea:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
-.request-form input::placeholder,.request-form textarea::placeholder{color:var(--fg-muted)}
-.request-form textarea{resize:vertical}
-.request-form .form-group{margin-bottom:1rem}
-.request-form label{display:block;margin-bottom:0.35rem;font-weight:600;font-size:0.88rem;color:var(--soft)}
-.checkout-form select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%237c838f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;cursor:pointer}
+.optional{font-weight:400;color:var(--fg-muted);font-size:0.875rem}
+.veld-hint{margin:0.4rem 0 0;color:var(--fg-muted);font-size:var(--text-sm);line-height:1.5}
+
+/* Verzenden of ophalen: twee vakken naast elkaar, met de prijs erbij. Met grote browserletters komen ze onder elkaar. */
+.choice-cards{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr));gap:0.6rem}
+.checkout-form .choice-card{display:grid;grid-template-columns:auto minmax(0, 1fr);gap:0.7rem;margin:0;padding:0.85rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--dark-secondary);letter-spacing:0;cursor:pointer;transition:border-color 0.2s ease, background-color 0.2s ease}
+.choice-card input{appearance:none;-webkit-appearance:none;flex:none;width:1.35rem;height:1.35rem;margin:0.05rem 0 0;padding:0;border:2px solid var(--fg-muted);border-radius:50%;background:transparent;cursor:pointer}
+.choice-card input:checked{border-color:var(--brand);background:radial-gradient(circle closest-side, var(--brand) 58%, transparent 64%)}
+.choice-card strong{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 0.5rem;color:var(--soft);font-size:1rem;font-weight:700;line-height:1.4}
+.choice-card b{font-weight:700;font-variant-numeric:tabular-nums}
+.choice-card small{display:block;margin-top:0.1rem;color:var(--fg-muted);font-size:var(--text-sm);font-weight:400;line-height:1.4}
+@media (hover:hover){.checkout-form .choice-card:hover{border-color:var(--brand)}}
+.checkout-form .choice-card:has(input:checked){border-color:var(--brand);background:var(--brand-glow)}
+.choice-card input:focus-visible{outline:2px solid var(--brand);outline-offset:3px;box-shadow:none}
+/* Onder het minimum kan verzenden (nog) niet: er staat bij wat er nog bij moet */
+.checkout-form .choice-card:has(input:disabled){border:1px dashed var(--border-strong);background:none;cursor:default}
+.choice-card input:disabled{border-style:dashed;cursor:default}
+.choice-card input:disabled + span strong{color:var(--fg-muted)}
+@media (max-width:600px){.checkout-form .choice-card{gap:0.6rem;padding:0.75rem 0.8rem}.choice-card strong{display:block}.choice-card b{display:block}}
+/* Het vinkje voor de nieuwsbrief: hetzelfde vak als bij verzenden en ophalen, anders lijkt het op kleine lettertjes */
+.checkout-form .form-optin{margin-bottom:1rem}
+.checkout-form .form-optin .form-consent-label{padding:0.85rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--dark-secondary);transition:border-color 0.15s var(--ease), background-color 0.15s var(--ease)}
+.checkout-form .form-optin input[type="checkbox"]:not(:checked){border-color:var(--fg-muted);background-color:transparent}
+.checkout-form .form-optin .form-consent-label:has(input:checked){border-color:var(--brand);background:var(--brand-glow)}
+@media (hover:hover){.checkout-form .form-optin .form-consent-label:hover{border-color:var(--brand)}}
+/* Hoe je deze bestelling betaalt (regels.js > betaalUitleg) */
+.checkout-betalen{text-wrap:pretty;margin:0.8rem 0 0;color:var(--fg);font-size:0.9375rem;line-height:1.5}
+
+/* Kortingscode: dichtgeklapt bij het afrekenen; de voorwaarden op de bedanktpagina; de code na het bevestigen van de nieuwsbrief */
+.kortingscode summary{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-size:0.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.kortingscode summary::-webkit-details-marker{display:none}
+.kortingscode summary:hover{color:var(--soft)}
+.kortingscode-rij{display:flex;gap:0.5rem}
+.kortingscode-rij input{flex:1;min-width:0;text-transform:uppercase;font-family:var(--font-mono);letter-spacing:0.06em}
+.kortingscode-rij input::placeholder{text-transform:none;letter-spacing:0.02em}
+.kortingscode-rij .btn{flex:none;padding:0.65rem 1rem}
+.kortingscode-status{margin:0.5rem 0 0 0;font-size:0.88rem;line-height:1.45;color:var(--fg-muted)}
+.kortingscode-status.is-ok{color:var(--ok)}
+.kortingscode-status.is-fout{color:var(--danger)}
+.thanks-newsletter > .thanks-korting-voorwaarden{margin:0.9rem 0 0 0;font-size:0.82rem;line-height:1.5;color:var(--fg-muted)}
+.bevestig-code{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 1rem;margin:1.25rem 0;padding:1rem 1.1rem;border:1px dashed var(--brand);border-radius:var(--radius)}
+.bevestig-code p{margin:0;display:flex;flex-direction:column;gap:0.2rem}
+.bevestig-code strong{font-family:var(--font-mono);font-size:1.4rem;letter-spacing:0.08em;color:var(--brand)}
+.bevestig-code span{font-size:0.9rem;color:var(--fg-muted)}
+
+/* Versturen */
+.checkout-form .checkout-msg:empty,.request-form .checkout-msg:empty{display:none}
+.checkout-form .checkout-msg{padding:0.75rem 1rem;border-radius:var(--radius);background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.35)}
+#checkout-submit{margin-top:0.5rem;padding:1rem 1.5rem;font-size:1.0625rem}
+.checkout-form .checkout-disclaimer{max-width:46ch;margin:0.75rem auto 0;font-size:0.9375rem;line-height:1.5}
+.checkout-disclaimer strong{color:var(--fg)}
+.checkout-form .checkout-garantie{margin-top:0.35rem;font-size:var(--text-sm)}
+
+.checkout-empty{text-align:center;padding:4rem 1rem;border:1px dashed var(--border);border-radius:var(--radius-lg)}
+.checkout-empty p{margin-bottom:1rem}
+/* Zonder bestelling valt er ook niets aan te vragen: dan zonder de stappen */
+.checkout-page:has(#checkout-empty:not([hidden])) .stappen{display:none}
+
+/* Velden: afrekenen en de aanvraagformulieren */
 [aria-invalid="true"]{border-color:var(--danger) !important}
 .field-error,.text-page .field-error{margin:0.4rem 0 0 0;font-size:0.875rem;color:var(--danger)}
 /* Onzichtbaar veld tegen spamrobots */
 .botcheck{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.checkout-form .checkout-msg:empty,.request-form .checkout-msg:empty{display:none}
-.checkout-form .checkout-msg{padding:0.75rem 1rem;border-radius:var(--radius);background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.35)}
-#checkout-submit{font-size:1.05rem;padding:1rem 1.5rem}
 
-/* Overzicht van de bestelling */
-.checkout-aside{position:sticky;top:calc(var(--nav-height) + 1.5rem);background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem}
-.checkout-aside h2{display:block;font-size:1.2rem;margin:0 0 0.5rem 0}
-.checkout-aside h2::before{display:none}
-.checkout-line-list{margin:0 0 0.5rem 0}
-.checkout-line{display:grid;grid-template-columns:56px 1fr auto;gap:0.85rem;align-items:center;padding:0.8rem 0;border-bottom:1px solid var(--border)}
-.checkout-line img{width:56px;height:70px;object-fit:cover;border-radius:8px;display:block}
-.checkout-line div{display:flex;flex-direction:column;min-width:0}
-.checkout-line strong{font-size:0.95rem;color:var(--soft)}
-.checkout-line div span{font-size:0.82rem;color:var(--fg-muted)}
-.checkout-line-price{font-weight:700;color:var(--soft);font-size:0.95rem}
-.checkout-aside .btn-text{font-size:0.88rem;margin-top:0.5rem}
-.checkout-aside .pdp-usps{margin-top:1.25rem;padding-top:1.25rem}
-.checkout-empty{text-align:center;padding:4rem 1rem;border:1px dashed var(--border);border-radius:var(--radius-lg)}
-.checkout-empty p{margin-bottom:1rem}
-
-/* Bedanktpagina */
 /* Bedankt en bevestigen: links uitgelijnd, zoals elke kop op de site */
 .thanks-page{max-width:820px}
 .thanks-page .success-icon{margin:1rem 0 1.25rem}
 .thanks-intro{font-size:1.125rem;color:var(--fg-muted);line-height:1.7;max-width:56ch;margin:0 0 2.5rem}
 .thanks-intro strong{color:var(--soft)}
-.thanks-order{position:static;text-align:left;margin-bottom:2.75rem}
-.thanks-intro + #thanks-number{margin-top:-1.5rem}
 .thanks-actions{display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center}
+/* bedankt.html: eerst wat je hebt aangevraagd, dan wat er nu gebeurt. Breed staat de bon rechts, zoals bij het afrekenen. */
+.thanks-raster{max-width:1080px}
+.thanks-raster .thanks-intro{margin-bottom:1.75rem}
+.thanks-raster .thanks-order{margin-bottom:2.5rem}
+.thanks-raster .thanks-verder h2{margin:0 0 1.5rem;font-size:1.5rem;line-height:1.25;color:var(--soft)}
+.thanks-raster .thanks-newsletter{max-width:none;margin:2.5rem 0}
+.thanks-raster .thanks-actions{justify-content:flex-start;margin:0}
+@media (min-width:901px){
+	.thanks-raster{display:grid;grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr);column-gap:clamp(2rem, 5vw, 4rem);align-items:start}
+	.thanks-kop,.thanks-raster .thanks-actions{grid-column:1 / -1}
+	.thanks-raster .thanks-order{grid-column:2;grid-row:2 / span 2;margin-bottom:0}
+	.thanks-verder,.thanks-raster .thanks-newsletter{grid-column:1}
+}
+/* De vier stappen als kleine trap (pijler.css > .trap, stil). Gedaan en "hier ben je nu" zijn massief; wat nog komt, is een
+   stippeltekening, ook de lijn ernaartoe. Met .trap ervoor, want pijler.css komt later. */
+.trap.checkout-trap{--nr-b:52px;--nr-h:32px;--nr-top:-0.3rem;gap:var(--space-5)}
+.trap.checkout-trap .trap-nr{font-size:1rem}
+.trap.checkout-trap .trap-kop{display:block;margin:0 0 0.15rem;font-weight:700;font-size:var(--text-base);line-height:1.3;color:var(--soft)}
+.trap.checkout-trap p{max-width:52ch;font-size:0.9375rem;line-height:1.5}
+.trap.checkout-trap li:not(:last-child)::before,.trap.checkout-trap .trap-lijn{bottom:calc(4px - var(--nr-top) - var(--space-5))}
+.trap.checkout-trap li.is-aan:not(:has(+ .is-aan)) .trap-lijn{display:none}
+.trap.checkout-trap li.is-aan:not(:has(+ .is-aan))::before{visibility:visible}
 
 /* Aanvraagformulier op de productpagina */
 .request-form{margin-top:1.5rem;padding:1.5rem;background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg)}
 .request-title{display:block;font-size:1.15rem;margin:0 0 1.1rem 0}
 .request-title::before{display:none}
+.request-form input,.request-form textarea{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;box-sizing:border-box;background:var(--dark-secondary);color:var(--soft)}
+.request-form input:focus,.request-form textarea:focus{outline:none;border-color:var(--brand);background:var(--dark);box-shadow:0 0 0 4px var(--brand-glow)}
+.request-form input::placeholder,.request-form textarea::placeholder{color:var(--fg-muted)}
+.request-form textarea{resize:vertical}
+.request-form .form-group{margin-bottom:1rem}
+.request-form label{display:block;margin-bottom:0.35rem;font-weight:600;font-size:0.88rem;color:var(--soft)}
 .request-form .btn{margin-top:0.25rem;font-size:1rem;padding:0.9rem 1.5rem}
 .request-success{margin-top:1.5rem;padding:1.5rem;border-radius:var(--radius-lg);background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.35);color:var(--soft)}
 .request-success:focus{outline:none}
 .request-success strong{display:block;font-size:1.1rem;margin-bottom:0.35rem;color:var(--ok)}
 .request-success p{margin:0;color:var(--fg-muted)}
-
-@media (max-width:900px){
-	.checkout-layout{grid-template-columns:minmax(0, 1fr)}
-	/* Op mobiel eerst zien wát je bestelt, dan invullen */
-	.checkout-aside{position:static;order:-1}
-	.checkout-form fieldset{padding:1.25rem}
-	/* De regels ingeklapt tot je op "Toon je artikelen" tikt; korting, verzending en totaal blijven staan (10-12-2026) */
-	.checkout-layout .checkout-aside:not(.toont-regels) .checkout-line-list{display:none}
-	.checkout-toon-regels{display:inline-flex;align-items:center;gap:0.4rem;min-height:44px;margin:0 0 0.25rem 0;padding:0;border:0;background:none;font:inherit;font-size:0.92rem;font-weight:600;color:var(--brand);cursor:pointer}
-	.checkout-toon-regels::after{content:'';width:0.45rem;height:0.45rem;margin-top:-0.2rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform 0.2s ease}
-	.checkout-aside.toont-regels .checkout-toon-regels::after{margin-top:0.2rem;transform:rotate(-135deg)}
-}
-@media (min-width:901px){.checkout-toon-regels{display:none}}
 @media (max-width:600px){
 	.request-form .form-row{flex-direction:column;gap:0}
 	.form-group-narrow{flex:1 1 auto !important}
@@ -105,18 +175,10 @@
 	.checkout-form .form-row .form-group-narrow{flex:0 0 42% !important}
 	.checkout-form .form-row .form-group{min-width:0}
 }
-
-/* Keuze verzenden / ophalen */
-.choice-cards{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:0.75rem}
-.choice-card{position:relative;display:block;cursor:pointer}
-.choice-card input{position:absolute;opacity:0;width:1px;height:1px}
-.choice-card > span{display:block;height:100%;padding:1rem 1.1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-secondary);transition:border-color 0.2s ease, background-color 0.2s ease}
-.choice-card strong{display:block;color:var(--soft);font-size:0.98rem;margin-bottom:0.25rem}
-.choice-card small{display:block;color:var(--fg-muted);font-size:0.82rem;line-height:1.45}
-.choice-card:hover > span{border-color:var(--brand)}
-.choice-card input:checked + span{border-color:var(--brand);background:var(--brand-glow);box-shadow:0 0 0 3px var(--brand-glow)}
-.choice-card input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
-@media (max-width:600px){.choice-cards{grid-template-columns:minmax(0, 1fr)}}
+@media (forced-colors:active){
+	.choice-card input{appearance:auto;-webkit-appearance:auto}
+	.stappen-nr{forced-color-adjust:none;background:CanvasText;color:Canvas}
+}
 
 /* Seizoensmelding: klein en rustig, geen aftellers of knipperende kleuren */
 .deadline-note{margin:1rem 0 0 0;padding:0.7rem 0.95rem;border-radius:var(--radius);border:1px solid rgba(244,180,0,0.35);background:rgba(244,180,0,0.08);color:#f2d27a;font-size:0.88rem;line-height:1.45}
@@ -137,32 +199,3 @@
 .upload-size{flex:0 0 auto;color:var(--fg-muted)}
 .upload-remove{flex:0 0 auto;border:0;background:none;padding:0.2rem 0.35rem;color:var(--brand);font:inherit;font-size:0.85rem;cursor:pointer;text-decoration:underline}
 .upload-hint{margin:0.45rem 0 0 0;font-size:0.82rem;color:var(--fg-muted);line-height:1.5}
-
-/* Onder het minimum voor verzenden (src/js/checkout.js): een rustige melding onder de keuze, geen foutkleur */
-.checkout-verzend{margin:1rem 0 0;padding:0.75rem 1rem;border-left:2px solid var(--brand);background:var(--dark-secondary);border-radius:0 var(--radius) var(--radius) 0;color:var(--fg);font-size:0.95rem;line-height:1.5}
-
-/* Kortingscode: het veld bij afrekenen, de voorwaarden op de bedankpagina en de code na het bevestigen van de nieuwsbrief */
-.kortingscode-rij{display:flex;gap:0.5rem}
-.kortingscode-rij input{flex:1;min-width:0;text-transform:uppercase;font-family:var(--font-mono);letter-spacing:0.06em}
-.kortingscode-rij input::placeholder{text-transform:none;letter-spacing:0.02em}
-.kortingscode-rij .btn{flex:none;padding:0.65rem 1rem}
-.kortingscode-status{margin:0.5rem 0 0 0;font-size:0.88rem;line-height:1.45;color:var(--fg-muted)}
-.kortingscode-status.is-ok{color:var(--ok)}
-.kortingscode-status.is-fout{color:var(--danger)}
-.checkout-item-korting span:last-child{color:var(--ok);font-family:var(--font-mono)}
-/* Het bedrag blijft heel: "−€1,90" brak op een telefoon tussen het minteken en het bedrag (10-12-2026) */
-.checkout-item span:last-child{white-space:nowrap}
-.thanks-newsletter > .thanks-korting-voorwaarden{margin:0.9rem 0 0 0;font-size:0.82rem;line-height:1.5;color:var(--fg-muted)}
-.bevestig-code{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 1rem;margin:1.25rem 0;padding:1rem 1.1rem;border:1px dashed var(--brand);border-radius:var(--radius)}
-.bevestig-code p{margin:0;display:flex;flex-direction:column;gap:0.2rem}
-.bevestig-code strong{font-family:var(--font-mono);font-size:1.4rem;letter-spacing:0.08em;color:var(--brand)}
-.bevestig-code span{font-size:0.9rem;color:var(--fg-muted)}
-/* Onder het minimum voor verzenden staat de keuze Verzenden uit (src/js/checkout.js, 27-11-2026) */
-.choice-card:has(input:disabled){cursor:not-allowed}
-.choice-card input:disabled + span{opacity:0.55;border-style:dashed}
-.choice-card:has(input:disabled):hover > span{border-color:var(--border)}
-/* Hoe je deze bestelling betaalt (regels.js > betaalUitleg) */
-.checkout-betalen{margin:0.9rem 0 0;padding:0.75rem 0.9rem;border-left:2px solid var(--brand);background:var(--dark-secondary);border-radius:0 var(--radius) var(--radius) 0;color:var(--fg);font-size:0.9rem;line-height:1.5}
-.checkout-betalen strong{display:block;font-weight:700;color:var(--soft)}
-/* De verzendregel in het overzicht: het definitieve bedrag volgt in de bevestiging */
-.checkout-item-noot{margin:0.4rem 0 0;color:var(--fg-muted);font-size:0.85rem;line-height:1.45}

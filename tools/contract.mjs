@@ -33,6 +33,9 @@ const winkel = JSON.parse(readFileSync(join(DIST, 'js/winkel.json'), 'utf8'));
 const AFWIJKINGEN = {
 	'winkel.logo': 'het logo van JS Design bovenaan de mails, als plaatje (oktober 2026); de oude webshop heeft alleen het teken',
 	'winkel.herroepen': 'de pagina Bestelling herroepen (art. 6:230oa BW), gelinkt onder de bevestiging van een bestelling (oktober 2026)',
+	'*.vasteKleuren': 'de kleuren die je op de productpagina kunt aanklikken, zodat de mail een vaste kleur niet als maatwerk behandelt (december 2026)',
+	'winkel.garantie': 'de pagina met de EU-kennisgeving over de wettelijke garantie, gelinkt onder de bevestiging van een bestelling (december 2026)',
+	'winkel.verzending': 'de verzendtarieven en wat door de brievenbus past, zodat de mails hetzelfde totaal noemen als de winkelwagen (december 2026)',
 	'product mijnstreek-set': "nieuw product: Koempel-eend, D'r Joep 15 cm en Vlaai-sleutelhanger als set van €19,95 (keuzepagina webshopverkoop, november 2026)",
 	'mijnstreek-set': 'nieuw product, met de lijst van wat erin zit (set) voor de suggesties in de winkelwagen (november 2026)',
 	'g:id mijnstreek-set*': 'nieuw product, november 2026 (een feed-item per variant)',
@@ -46,6 +49,8 @@ const AFWIJKINGEN = {
 	'product wavase': 'even niet te koop (shop.json > seizoenen > even-niet; eigenaar, 25-12-2026)',
 	'g:id wavase*': 'even niet te koop (eigenaar, 25-12-2026)',
 	'bold-vase.wish': 'kleurwensveld op de vaas, zoals bij de Kami Vase (audit 27-11-2026)',
+	'mijnschacht-nulland.wish': 'kleurkeuze op de productpagina: zandkleur zoals op de foto, of een eigen kleur (eigenaar, 25-12-2026)',
+	'orbits-lamp.wish': 'kleurkeuze op de productpagina: oranje zoals op de foto, of een eigen kleur (nieuwe webshop, december 2026)',
 	'orbits-lamp/standaard': 'nieuwe prijs €34,95 (was €24,95), op verzoek van Jelger, 12-12-2026',
 	'product abdij-rolduc-3d-plattegrond': 'nieuw product: Abdij Rolduc 3D-plattegrond in lijst, €34,95, met eigen tekst €44,95 (eigenaar, 21-12-2026)',
 	'g:id abdij-rolduc-3d-plattegrond*': 'nieuw product, 21 december 2026 (een feed-item per variant)',

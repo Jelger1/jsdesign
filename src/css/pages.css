@@ -2,16 +2,12 @@
    staan in pijler.css. */
 
 /* Categoriepagina */
-.category-header{margin-top:1.5rem}
-.category-header h1{margin-bottom:1rem}
 /* Een kraam op een markt (shop.json > markt, src/templates/markt.js): tijdelijk, tussen de kop en de samensteller */
 .markt-melding{max-width:820px;margin:clamp(1rem, 2.5vw, 1.5rem) 0 0 0;padding:clamp(1rem, 2.5vw, 1.4rem) clamp(1rem, 3vw, 1.6rem);border:1px solid var(--border);border-radius:var(--radius);background:var(--dark-card)}
 .markt-melding h2{display:flex;align-items:center;gap:0.6rem;margin:0 0 0.55rem 0;font-size:var(--text-lg)}
 .markt-melding h2::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--raspberry)}
 .markt-melding p{margin:0.45rem 0 0 0;color:var(--fg-muted);line-height:1.65}
 .markt-melding strong{color:var(--soft)}
-.category-more{margin:3.5rem 0 1rem;padding-top:2rem;border-top:1px solid var(--border)}
-.category-more p{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-muted);margin:0 0 0.85rem 0}
 .chip-link{display:inline-flex;align-items:center;padding:0.5rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--dark-secondary);color:var(--soft);font-size:0.88rem;text-decoration:none}
 .chip-link:hover{border-color:var(--brand);color:var(--brand)}
 
@@ -20,20 +16,32 @@
    pagina is zo breed als de rest, de kolom blijft even smal als voorheen (760 px min de zijmarges) */
 .text-page{max-width:var(--max-width);padding-top:2.5rem;padding-bottom:4rem}
 .text-page > *{max-width:43.5rem}
+/* Een kruimel heeft zelf al ruimte om te tikken */
+@media (max-width:600px){.text-page:has(> .breadcrumbs:first-child){padding-top:1.25rem}}
 .text-page h1{font-size:var(--kop-s);letter-spacing:-0.01em;margin:0 0 1.25rem 0;color:var(--soft)}
 .text-page h2{font-size:1.3rem;margin:2.5rem 0 0.75rem 0}
+.text-page h2:has(+ .trap){margin-bottom:var(--space-8)}
 .text-page p,.text-page li{color:var(--fg-muted);line-height:1.75}
 .text-page p{margin:0 0 1rem 0}
 .text-page-intro{font-size:1.125rem}
-.text-page ul:not(.chips):not(.upload-list):not(.check-list){margin:0 0 1rem 0;padding-left:1.25rem;list-style:disc}
+.text-page > .faq{margin-inline:0}
+.text-page ul:not(.chips):not(.upload-list):not(.check-list):where(:not(.foto-tegels)){margin:0 0 1rem 0;padding-left:1.25rem;list-style:disc}
 .text-page li:not(.upload-item){margin-bottom:0.5rem}
+/* Kleine foto's met een bijschrift (components.js > fotoTegels) */
+.text-page .foto-tegels{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:1.25rem 0.75rem;max-width:43.5rem;margin:1.25rem 0 1.5rem;padding:0;list-style:none}
+.text-page .foto-tegels--drie{grid-template-columns:repeat(3, minmax(0, 1fr))}
+@media (min-width:600px){.text-page .foto-tegels{gap:1.25rem 1rem}.text-page .foto-tegels:not(.foto-tegels--drie){grid-template-columns:repeat(4, minmax(0, 1fr))}}
+.text-page .foto-tegels li{margin:0;font-size:var(--text-sm);line-height:1.45}
+.foto-tegel-beeld{position:relative;display:block;margin-bottom:0.6rem;aspect-ratio:4 / 5;border-radius:var(--radius);overflow:hidden;background:var(--dark-secondary)}
+.foto-tegel-beeld img{display:block;width:100%;height:100%;object-fit:cover}
+.foto-tegels strong{display:block;margin-bottom:0.15rem;font-size:0.9375rem;line-height:1.3}
 .text-page strong{color:var(--soft)}
 .text-page a:not(.btn):not(.chip-link){color:var(--brand)}
 /* 404: een pagina voor de hele studio, links uitgelijnd zoals de andere tekstpagina's; de pijlers met hun blokje */
 .not-found{padding-top:clamp(3rem, 8vw, 6rem)}
 .not-found .text-page-intro{max-width:52ch}
 .not-found .cta-row .btn{text-align:center}
-.not-found .chips{margin-top:2.5rem}
+.not-found .chips{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:2.5rem}
 .chip-link--pijler{gap:0.5rem}
 .chip-link--pijler::before{content:'';flex:none;width:16px;height:10px;clip-path:var(--js-blok);background:var(--pillar)}
 /* Sitemap (sitemap.html): lange lijsten in twee kolommen zodra daar ruimte voor is */
@@ -87,7 +95,8 @@
 .cookie-banner{position:fixed;left:1rem;bottom:1rem;z-index:950;max-width:420px;padding:1.25rem;background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);animation:fadeIn 0.35s ease}
 /* Zolang de melding staat, houdt de browser bij scrollen naar een element (ook bij focus) zoveel ruimte onderin vrij
    (consent.js zet --cookie-hoogte), zodat de melding niets afdekt wat de bezoeker met de tab-toets bereikt (WCAG 2.4.11) */
-html{scroll-padding-bottom:calc(var(--cookie-hoogte, 0px) + var(--koopbalk-hoogte, 0px))}
+/* 86px: de chatknop rechtsonder */
+html{scroll-padding-bottom:calc(var(--cookie-hoogte, 0px) + var(--koopbalk-hoogte, 0px) + var(--melding-hoogte, 0px) + 86px)}
 /* Onderaan een pagina kan de browser niet verder scrollen: dan houdt de body zelf die ruimte vrij */
 body{padding-bottom:var(--cookie-hoogte, 0px)}
 .cookie-banner p{margin:0 0 1rem 0;font-size:0.9rem;line-height:1.6;color:var(--fg-muted)}
@@ -95,15 +104,26 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .cookie-banner a{color:var(--brand)}
 .cookie-banner-actions{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
 .cookie-banner-actions .btn{padding:0.6rem 1rem;font-size:0.9rem;text-align:center}
-@media (max-width:600px){.cookie-banner{left:0.75rem;right:0.75rem;bottom:0.75rem;max-width:none}}
+/* Telefoon: laag, en op een productpagina boven de koopbalk, zodat de naam, de prijs en de knop vrij blijven */
+@media (max-width:600px){
+	.cookie-banner{left:0.75rem;right:0.75rem;bottom:0.75rem;max-width:none;padding:0.8rem 0.9rem}
+	.cookie-banner p{margin-bottom:0.6rem;font-size:0.875rem;line-height:1.45}
+	.cookie-banner-actions .btn{min-height:44px;padding:0.5rem 0.6rem}
+	body:has(.pdp-sticky:not([hidden])) .cookie-banner{bottom:calc(0.5rem + var(--koopbalk-hoogte, 0px))}
+}
+/* Breed scherm: rechts, boven de chatknop. Links lag hij over de kop, de uitleg en de belangrijkste knop. Op een productpagina
+   (rechts de bestelknop), bij het afrekenen (rechts de bon) en naast een open chat blijft hij links. */
+@media (min-width:901px) and (min-height:501px){
+	body:not([data-page="product"], [data-page="checkout"]):not(:has(.chat-venster:not([hidden]))) .cookie-banner{left:auto;right:1rem;bottom:calc(54px + 1.75rem);max-width:400px}
+	body:not([data-page="product"], [data-page="checkout"]) .wagen-balk{bottom:1rem}
+}
 /* Liggende telefoon (keuzepagina website-audit, 28-11-2026): de melding nam 55% van een scherm van 390 px hoog. Daar
    één brede, lage strook: de tekst links, de knoppen rechts. */
 @media (orientation:landscape) and (max-height:500px){
 	.cookie-banner{left:0.75rem;right:0.75rem;bottom:0.5rem;max-width:none;display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;column-gap:1rem;padding:0.55rem 0.9rem}
-	.cookie-banner p{grid-row:1 / span 2;margin:0;font-size:0.82rem;line-height:1.4}
+	.cookie-banner p{margin:0;font-size:0.82rem;line-height:1.4}
 	.cookie-banner-actions{grid-template-columns:auto auto}
 	.cookie-banner-actions .btn{padding:0.45rem 0.9rem;font-size:0.85rem}
-	.cookie-banner-prefs{margin-top:0.15rem;padding:0.25rem;font-size:0.8rem}
 }
 
 /* Juridische pagina's: bedrijfsgegevens, datum en de tabel met doelen en bewaartermijnen */
@@ -130,10 +150,24 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .table-scroll:focus-visible{outline:var(--focus-ring);outline-offset:2px}
 .text-table{width:100%;min-width:640px;border-collapse:collapse;font-size:0.88rem;line-height:1.55}
 .text-table--twee{min-width:0}
+.text-table .text-page-note{margin-top:0;font-size:inherit} /* op één lijn met de rest van de rij */
 .text-table th,.text-table td{padding:0.8rem 0.9rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--border);color:var(--fg-muted)}
 .text-table thead th{background:var(--dark-card);color:var(--soft);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:600}
 .text-table tbody th{color:var(--soft);font-weight:600;width:24%}
 .text-table tbody tr:last-child th,.text-table tbody tr:last-child td{border-bottom:0}
+/* Telefoon: kleiner, zodat ook de laatste kolom (vaak de prijs) in beeld staat zonder opzij te schuiven */
+@media (max-width:640px){.text-table{min-width:0;font-size:0.82rem}.text-table th,.text-table td{padding:0.65rem 0.5rem}.text-table thead th{letter-spacing:0.04em}}
+/* Vier kolommen met veel tekst passen niet op een telefoon: daar wordt elke rij een blokje, met de naam van de kolom
+   boven elk stuk tekst (data-kop zet pages.js > kolomnamen erin) */
+@media (max-width:640px){
+	.text-table--blokjes{display:block;font-size:0.9375rem}
+	.text-table--blokjes thead{display:none}
+	.text-table--blokjes tbody,.text-table--blokjes tr{display:block}
+	.text-table--blokjes tr{padding:1rem}
+	.text-table--blokjes tr + tr{border-top:1px solid var(--border)}
+	.text-table--blokjes tbody th,.text-table--blokjes tbody td{display:block;width:auto;padding:0;border:0}
+	.text-table--blokjes td::before{content:attr(data-kop);display:block;margin-top:0.65rem;color:var(--fg);font-size:var(--text-sm);font-weight:600}
+}
 
 /* Akkoord-checkbox in formulieren: nooit vooraf aangevinkt */
 .form-consent{margin:0.25rem 0 1rem 0}
@@ -151,8 +185,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .form-consent .field-error{margin-left:calc(20px + 0.7rem)}
 .form-privacy-note{font-size:0.85rem;color:var(--fg-muted);line-height:1.5;margin:0.25rem 0 1rem 0}
 
-/* Cookiemelding: derde knop en het voorkeurenvenster */
-.cookie-banner-prefs{display:block;width:100%;margin-top:0.6rem;padding:0.4rem;background:none;border:0;font:inherit;font-size:0.88rem;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Cookiemelding: "Uitleg of zelf kiezen", in de tekst, en het voorkeurenvenster */
+.cookie-banner-prefs{display:inline;padding:0.35rem 0;background:none;border:0;font:inherit;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cookie-banner-prefs:hover{color:var(--brand)}
 .cookie-dialog{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,0.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity 0.25s ease, visibility 0s 0.25s}
 .cookie-dialog[aria-hidden="false"]{opacity:1;visibility:visible;transition:opacity 0.25s ease}
@@ -182,7 +216,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .category-text strong{color:var(--soft)}
 .category-text .table-scroll{margin-top:0.5rem}
 .category-text a{color:var(--brand);text-decoration:none}
-.category-text a:hover,.category-text a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.category-text a:hover,.category-text a:focus-visible,.category-text :is(p, li) a{text-decoration:underline;text-underline-offset:3px}
 .category-list,.category-steps{margin:0 0 1rem 0;padding-left:1.25rem;color:var(--fg-muted);line-height:1.75}
 .category-list li,.category-steps li{margin-bottom:0.6rem}
 .category-list{list-style:disc}
@@ -192,13 +226,15 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 
 /* Nieuwsbrief: het vinkje in formulieren, en aanmelden onderaan elke pagina en op de bedanktpagina (src/js/nieuwsbrief.js) */
 .form-optin{margin-bottom:0.6rem}
+.form-optin strong{display:block;color:var(--soft);font-size:1rem;font-weight:700;line-height:1.4}
+.form-optin small{display:block;margin-top:0.1rem;font-size:var(--text-sm);line-height:1.4}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border:0}
 /* De nieuwsbrief als slanke regel bovenaan de footer, met een haarlijn eronder (geen kader) */
 .footer-newsletter{width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:1.25rem 2.5rem;align-items:center;text-align:left;padding:0 0 2rem;border-bottom:1px solid var(--border)}
 .footer-newsletter h2,.thanks-newsletter h2{font-size:1.15rem;line-height:1.3;margin:0 0 0.35rem 0;color:var(--soft)}
 .footer-newsletter-text p{margin:0;color:var(--fg-muted);font-size:0.92rem;line-height:1.6}
 .newsletter-row{display:flex;gap:0.5rem}
-.newsletter-row input{flex:1 1 auto;min-width:0;padding:0.7rem 1rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);background:var(--dark-secondary);color:var(--soft);font:inherit;font-size:0.95rem}
+.newsletter-row input{flex:1 1 auto;min-width:0;padding:0.7rem 1rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);background:var(--dark-secondary);color:var(--soft);font:inherit;font-size:max(1rem, 16px)}
 .newsletter-row input::placeholder{color:var(--fg-muted)}
 .newsletter-row input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-glow)}
 .newsletter-row .btn{flex:0 0 auto;padding:0.7rem 1.25rem}
@@ -260,7 +296,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .review-ster input:checked + span{background:var(--brand);border-color:var(--brand);color:var(--dark);font-weight:700}
 .review-ster input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
 .zakelijk-page .request-form{max-width:640px}
-.request-form select{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.95rem;font-family:inherit;background:var(--dark-secondary);color:var(--soft)}
+.request-form select{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;background:var(--dark-secondary);color:var(--soft)}
 .request-form select:focus{outline:none;border-color:var(--brand);background:var(--dark)}
 
 /* ------------------------------------------------------------------ nieuwsbriefmelding (layout.js, src/js/melding.js)
@@ -297,7 +333,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
    helft tot twee derde van het scherm). Op de telefoon vallen de uitleg en de voetregel weg: de kop zegt wat je krijgt,
    het portret zegt van wie, en het kruisje doet hetzelfde als "Nu niet". Veld en knop staan naast elkaar. */
 @media (max-width:599px){
-	.nb-melding{left:0.75rem;right:0.75rem;width:auto;bottom:calc(0.75rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)) + 78px);padding:0.8rem 0.9rem 0.7rem;border-radius:14px;box-shadow:5px 5px 0 0 var(--raspberry)}
+	body:is([data-page="shop"], [data-page="category"]){--chat-ruimte:0px} /* daar is geen zwevende chatknop (chat.css) */
+	.nb-melding{left:0.75rem;right:0.75rem;width:auto;bottom:calc(0.75rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)) + var(--chat-ruimte, 78px));padding:0.8rem 0.9rem 0.7rem;border-radius:14px;box-shadow:5px 5px 0 0 var(--raspberry)}
 	.nb-melding-sluit{top:0.3rem;right:0.3rem;width:44px;height:44px}
 	.nb-melding-van{gap:0.6rem;margin:0 2.6rem 0.5rem 0;font-size:0.85rem}
 	.nb-melding-foto{width:36px;height:36px}
@@ -316,7 +353,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .text-page.maatwerk-page .product-card .product-title a:not(.btn):not(.chip-link){color:var(--soft);text-decoration:none}
 .maatwerk-page .faq{margin:1rem 0 2rem}
 /* Contact en websitecheck (audit 28-11-2026): het kruimelpad boven de kop, zoals op de andere pagina's */
-.contact-page > .breadcrumbs ol{margin:0 0 1.25rem}
+:is(.contact-page, .prijs-pagina) > .breadcrumbs ol{margin:0 0 1.25rem}
 /* Het kruimelpad is een <ol>; de tekstpagina's nummeren lijsten, hier niet */
 .text-page .breadcrumbs ol{list-style:none;padding-left:0}
 .text-page .breadcrumbs li{margin:0}

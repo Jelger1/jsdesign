@@ -11,10 +11,11 @@
 .held h1{font-size:var(--kop-l);line-height:1.06;margin:0 0 var(--space-5);text-wrap:balance}
 .held-heel{white-space:nowrap}
 .held-lead{margin:0;max-width:34rem;color:var(--fg-muted);font-size:var(--text-md);line-height:var(--leading);text-wrap:pretty}
-.held-acties{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4) var(--space-8);margin:var(--space-8) 0 0}
-/* Het blokje in de Tastbaar-kleur ervoor; de pijl erachter is die van elke .link-arrow (home.css) */
-.held-shop{display:inline-flex;align-items:center;font-size:1rem;padding:0.6rem 0}
-.held-shop::before{content:'';flex:none;width:13px;height:8px;margin-right:0.5rem;background:var(--sage);clip-path:var(--js-blok)}
+.held-acties{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);margin:var(--space-8) 0 0}
+.held-acties .btn.outline{border-color:var(--border-strong)}
+.held-acties .btn.outline:hover{border-color:var(--brand)}
+/* Letters op 200%: "3D-printen" breekt niet af en moet dus passen */
+@media (max-width:15em){.held h1{font-size:min(var(--kop-l), 13vw)}}
 
 /* ------------------------------------------------------------------ het teken met zijn bijschrift */
 .held-beeld{grid-area:beeld;display:grid;justify-items:center;gap:var(--space-4);position:relative}
@@ -80,7 +81,7 @@
 	.held-deel :is(path, polygon){fill:CanvasText}
 	.held-3d{display:none}
 	.held.is-3d .held-svg{opacity:1}
-	.held-shop::before,.held-legenda a::before{forced-color-adjust:none;background:CanvasText}
+	.held-legenda a::before{forced-color-adjust:none;background:CanvasText}
 }
 
 /* ------------------------------------------------------------------ uitgelicht werk */
@@ -95,10 +96,10 @@
    blijft */
 .werk-tekst{position:absolute;left:0;right:0;bottom:0;padding:var(--space-8) var(--space-5) var(--space-4);
 	background:linear-gradient(to top, rgba(8,10,13,0.95) calc(100% - var(--space-8)), rgba(8,10,13,0))}
-.werk-tags{display:flex;align-items:center;gap:0.5rem;min-width:0;font:500 var(--text-xs)/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:var(--tracking-label);color:var(--fg-muted)}
-/* Eén regel: past het niet, dan eindigt hij op een beletselteken in plaats van over het beeld te groeien */
-.werk-tags > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.werk-tags::before{content:'';flex:none;width:16px;height:10px;background:var(--pillar);clip-path:var(--js-blok)}
+.werk-tags{display:flex;align-items:flex-start;gap:0.5rem;min-width:0;font:500 var(--text-xs)/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:var(--tracking-label);color:var(--fg-muted)}
+/* Past het niet op één regel, dan loopt hij door op de volgende; het blokje blijft bij de eerste */
+.werk-tags > span{min-width:0}
+.werk-tags::before{content:'';flex:none;width:16px;height:10px;margin-top:calc(0.7em - 5px);background:var(--pillar);clip-path:var(--js-blok)}
 .werk-titel{display:block;margin-top:0.2rem;font-family:var(--font-display);font-size:var(--text-lg);line-height:1.2}
 .werk-open{position:absolute;top:var(--space-4);right:var(--space-4);width:2.25rem;height:2.25rem;display:grid;place-items:center;border-radius:var(--radius-full);
 	background:rgba(8,10,13,0.7);color:var(--fg)}

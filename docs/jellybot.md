@@ -56,7 +56,7 @@ src/js/chat.js  →  Render: jellybot-backend (map server/ van deze repo)  →  
 - terugsturen (ook als iets kapot aankomt), betalen, verzendkosten (met het minimumbedrag, alleen binnen Nederland, nooit
   gratis), een model van je eigen huis en een levering voor een feestdag. De regels staan in `webshop.verzending`,
   `webshop.terugsturen`, `webshop.betalen` en `webshop.nieuwOntwerp` van de kennisbank, en de datum van vandaag staat
-  achteraan in de prompt;
+  achteraan in de prompt. Per product staan daar ook de maten, uitvoeringen, kleuren en of het terug kan bij;
 - alle links gaan naar de site of naar adressen uit de kennisbank.
 
 Draai het voor en na elke wijziging aan de prompt (`server/logica.js`), het model (`OPENAI_MODEL`) of de opbouw van de

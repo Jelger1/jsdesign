@@ -4,6 +4,7 @@
 //  - zakelijk.html: voor winkels en bedrijven (inkoop en relatiegeschenken), met het aanvraagformulier van de
 //    maatwerkproducten (src/js/request.js, soort "offerte").
 const h = require('./helpers');
+const { fotoTegels } = require('./components');
 
 function reviewPage(ctx) {
 	const site = ctx.site;
@@ -37,7 +38,7 @@ function reviewPage(ctx) {
 		+ '\t\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 		+ '\t\t' + h.privacyCheckbox(site, '', 'rv-privacy', false) + '\n'
 		+ '\t\t<p class="checkout-msg" data-review-msg role="alert"></p>\n'
-		+ '\t\t<button type="submit" class="btn btn-primary btn-block">Verstuur je review</button>\n'
+		+ '\t\t' + h.verzendKnop('Verstuur je review') + '\n'
 		+ '\t\t<p class="pdp-note">Ik lees elke review voordat hij online komt. Je e-mailadres komt nooit op de site.</p>\n'
 		+ '\t</form>\n'
 		+ '\t<div class="request-success" data-review-success hidden tabindex="-1"><strong>Bedankt voor je review!</strong><p>Ik lees hem zo snel mogelijk. Gaf je toestemming, dan zie je hem binnenkort op de site.</p></div>\n'
@@ -64,7 +65,13 @@ function zakelijkPage(ctx) {
 	const winkels = site.verkooppunten || [];
 	const product = function (id, label) { return byId[id] ? '<a href="' + h.productUrl(byId[id]) + '">' + h.esc(label || byId[id].name) + '</a>' : h.esc(label); };
 	const project = function (id, label) { return projecten[id] ? '<a href="' + h.projectUrl(projecten[id]) + '">' + h.esc(label) + '</a>' : h.esc(label); };
-	const geleverd = site.geprint && site.geprint.aanWinkels ? ' In ' + site.geprint.jaar + ' leverde ik al ' + h.aantalTekst(site.geprint.aanWinkels) + ' stuks aan winkels.' : '';
+	// Wie inkoopt, wil zien wat het is: de eerste productfoto met de naam eronder. Zonder prijs en zonder winkelwagen, want
+	// een zakelijke bestelling gaat via het formulier onderaan
+	const tegel = function (id, tekst, label) {
+		const foto = byId[id].images[0];
+		return { file: foto.file, d3: foto.weergave === '3d', kop: label ? h.esc(label) : product(id), tekst: tekst };
+	};
+	const geleverd = site.geprint && site.geprint.aanWinkels ? ' In ' + site.geprint.jaar + ' leverde ik ' + h.aantalTekst(site.geprint.aanWinkels) + ' stuks aan winkels.' : '';
 	const stap = function (i, kop, tekst) {
 		return '\t<li style="--i:' + i + '"><span class="trap-nr" aria-hidden="true">' + (i + 1) + '</span><span class="trap-lijn" aria-hidden="true"></span><span class="trap-schuin" aria-hidden="true"></span><h3>' + kop + '</h3><p>' + tekst + '</p></li>';
 	};
@@ -83,36 +90,35 @@ function zakelijkPage(ctx) {
 		+ '\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 		+ '\t' + h.privacyCheckbox(site, '', 'rq-privacy', false) + '\n'
 		+ '\t<p class="checkout-msg" data-request-msg role="alert"></p>\n'
-		+ '\t<button type="submit" class="btn btn-primary btn-block">Vraag een voorstel aan</button>\n'
-		+ '\t<p class="pdp-note">Vrijblijvend. Je krijgt eerst een voorstel met prijs en levertijd.</p>\n'
+		+ '\t' + h.verzendKnop('Vraag een voorstel aan') + '\n'
+		+ '\t<p class="pdp-note">Vrijblijvend. Je hoort meestal binnen 3 tot 4 werkdagen van me, met een voorstel met prijs en levertijd.</p>\n'
 		+ '</form>\n'
-		+ '<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Ik stuur je zo snel mogelijk een voorstel.</p></div>';
+		+ '<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Je hoort meestal binnen 3 tot 4 werkdagen van me, met een voorstel.</p></div>';
 
 	const main = '<div class="container text-page zakelijk-page">\n'
-		+ '\t<h1>Relatiegeschenken en <span class="highlight">winkels</span></h1>\n'
+		+ '\t<h1>Relatie&shy;geschenken en <span class="highlight">winkels</span></h1>\n'
 		+ '\t<p class="text-page-intro">Een relatiegeschenk met je logo of in je eigen kleuren, 3D-geprint in ' + h.esc(site.pickupLocation) + '. Of mijn Limburgse ontwerpen in je winkel: ' + h.esc(h.verkooppuntenZin(winkels)) + ' verkopen ze al. Vanaf 10 stuks maak ik een zakelijke prijs.</p>\n'
 		+ '\t<p class="cta-row"><a class="btn primary" href="#aanvragen">Vraag een voorstel aan</a></p>\n'
+		+ '\t<h2>Relatiegeschenken en eigen ontwerpen</h2>\n'
+		+ '\t<p>Een geschenk voor je klanten, je team of een jubileum: een bestaand ontwerp in je eigen kleuren, met je logo, of iets wat ik speciaal voor je ontwerp. Een nieuw 3D-ontwerp begint bij €50 (excl. btw), de prints komen daar nog bij.</p>\n'
+		+ fotoTegels(ctx, [
+			Object.assign(tegel('blonde-non', 'Een eigen beeld voor Brouwerij Rolduc, bij hun bier.'), { kop: project('blonde-non', 'Blonde Non') }),
+			tegel('custom-lightbox', 'Je logo als lichtobject, vanaf ' + h.euro(byId['custom-lightbox'].priceFrom) + ' per stuk (incl. btw). Bij een grotere oplage krijg je korting.')
+		])
+		+ '\t<p>Voor ' + project('wmc', 'WMC Kerkrade') + ' maakte ik een beeld in 3D als relatiegeschenk, voor mensen die veel voor het concours betekenen.</p>\n'
 		+ '\t<h2>Verkopen in je winkel</h2>\n'
 		+ '\t<p>Deze ontwerpen liggen al in museum- en cadeauwinkels in Zuid-Limburg.' + geleverd + '</p>\n'
-		+ '\t<ul>\n'
-		+ '\t\t<li><strong>' + product('koempel-eend') + '</strong> – de badeend met mijnwerkershelm en lamp.</li>\n'
-		+ '\t\t<li><strong>' + product('dr-joep') + '</strong> – in 15 en 25 cm, ook in andere kleuren.</li>\n'
-		+ '\t\t<li><strong>' + product('mijnschacht-nulland') + '</strong> – 15 of 25 cm breed.</li>\n'
-		+ '\t\t<li><strong>Sleutelhangers</strong> – ' + product('vlaai-sleutelhanger', 'vlaai') + ', ' + product('poefel-sleutelhanger', 'poefel') + ' en ' + product('kirchroa-sleutelhanger', 'Kirchroa') + '.</li>\n'
-		+ '\t\t<li><strong>Magneten</strong> – Kirchroa en vlaai, alleen voor winkels.</li>\n'
-		+ '\t</ul>\n'
+		+ fotoTegels(ctx, [
+			tegel('koempel-eend', 'De badeend met mijnwerkershelm en lamp.'),
+			tegel('dr-joep', '15 of 25 cm hoog, ook in andere kleuren.'),
+			tegel('mijnschacht-nulland', '15 of 25 cm breed.'),
+			tegel('vlaai-sleutelhanger', product('vlaai-sleutelhanger', 'Vlaai') + ', ' + product('poefel-sleutelhanger', 'poefel') + ' en ' + product('kirchroa-sleutelhanger', 'Kirchroa') + '. Voor winkels zijn vlaai en Kirchroa er ook als magneet.', 'Sleutelhangers')
+		])
 		+ '\t<p>Ik print op bestelling, dus je kiest zelf de aantallen en kleuren. Je krijgt een factuur met btw.</p>\n'
-		+ '\t<h2>Relatiegeschenken en eigen ontwerpen</h2>\n'
-		+ '\t<p>Een geschenk voor je klanten, je team of een jubileum: een bestaand ontwerp in je eigen kleuren, met je logo, of iets wat ik speciaal voor je ontwerp.</p>\n'
-		+ '\t<ul>\n'
-		+ '\t\t<li><strong>' + project('blonde-non', 'Blonde Non') + '</strong> – een eigen beeld voor Brouwerij Rolduc, als beeld bij hun bier.</li>\n'
-		+ '\t\t<li><strong>' + project('wmc', 'WMC Kerkrade') + '</strong> – een beeld in 3D als relatiegeschenk voor mensen die veel voor het concours betekenen.</li>\n'
-		+ '\t\t<li><strong>' + product('custom-lightbox') + '</strong> – je logo als lichtobject, met korting bij een grotere oplage.</li>\n'
-		+ '\t</ul>\n'
 		+ '\t<h2>Zo werkt het</h2>\n'
 		+ '\t<ol class="trap trap--staand" data-pillar="tastbaar" style="--treden:4">\n'
 		+ stap(0, 'Aanvraag', 'Je vertelt wat je zoekt, hoeveel en wanneer je het nodig hebt.') + '\n'
-		+ stap(1, 'Voorstel', 'Je krijgt een voorstel met prijs en levertijd.') + '\n'
+		+ stap(1, 'Voorstel', 'Je krijgt een voorstel met prijs, levertijd en hoe je betaalt.') + '\n'
 		+ stap(2, 'Printen', 'Na je akkoord print ik alles in ' + h.esc(site.pickupLocation) + '.') + '\n'
 		+ stap(3, 'Levering', 'Ophalen of laten bezorgen, dat spreken we af. De factuur krijg je erbij.') + '\n'
 		+ '\t</ol>\n'
@@ -124,6 +130,7 @@ function zakelijkPage(ctx) {
 		path: 'zakelijk.html',
 		root: '',
 		name: 'text',
+		section: 'webshop',
 		// 'Relatiegeschenk met logo' in de titel: bij die vraag noemde Google's AI alleen landelijke webshops (search-check 15-11-2026)
 		title: 'Relatiegeschenken met logo laten maken | ' + site.name,
 		ogTitle: 'Limburgse ontwerpen voor je winkel of als relatiegeschenk',

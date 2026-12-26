@@ -49,7 +49,7 @@ initRails(); // productrails: op de home en de pijlerpagina Tastbaar; doet elder
 initKaartLicht(); // lampkaarten: licht aan/uit op een aanraakscherm; doet niets zonder lampkaart
 initForms(); // contactformulier: op de contactpagina; doet elders niets
 initHerroep(); // bestelling herroepen: op herroepen.html; doet elders niets
-if (page === 'shop') initShop();
+initShop(); // de productlijst: sorteren, en op de webshop filteren; doet niets op pagina's zonder lijst
 if (page === 'product') initProduct();
 initRequest(); // aanvraagformulier: op productpagina's met maatwerk, de printservicepagina en zakelijk.html
 initReview(); // review.html; doet elders niets

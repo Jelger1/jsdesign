@@ -1,37 +1,45 @@
 <div id="cart-overlay" class="cart-overlay" aria-hidden="true"></div>
-<aside id="cart-sidebar" class="cart-sidebar" data-verzend-minimum="{{shippingMinimum}}" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true" inert>
+<aside id="cart-sidebar" class="cart-sidebar" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true" inert>
+	<div class="cart-boven">
 	<div class="cart-header">
 		<h2 id="cart-title">Winkelwagen</h2>
-		<button id="cart-close" class="cart-close" type="button" aria-label="Winkelwagen sluiten">✕</button>
+		<button id="cart-close" class="cart-close" type="button"><span>{{sluiten}}</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m1.5 1.5 11 11m0-11-11 11"/></svg></button>
 	</div>
 	<p id="cart-added" class="cart-added" role="status" hidden></p>
+	</div>
+	<p id="cart-aantal" class="sr-only" role="status"></p>
 	<div class="cart-scroll">
 		<div id="cart-items" class="cart-items"></div>
+		<div id="cart-leeg" class="cart-leeg" hidden>
+			<p><strong>Je winkelwagen is nog leeg.</strong></p>
+			<ul>{{links}}</ul>
+		</div>
+		<div id="cart-tip" class="cart-tip-vak" hidden></div>
 		<section id="cart-suggest" class="cart-suggest" aria-labelledby="cart-suggest-title" hidden>
 			<h3 id="cart-suggest-title">Kleine extra's die erbij passen</h3>
 			<ul id="cart-suggest-list" class="cart-suggest-list"></ul>
 		</section>
-	</div>
-	<div class="cart-footer">
-		<div class="cart-total">
-			<strong>Totaal</strong>
-			<strong id="cart-total-price">€0,00</strong>
-		</div>
-		<p class="cart-verzend" id="cart-verzend" role="status" hidden></p>
 		<p class="deadline-note cart-deadline" data-deadlines="{{deadlines}}" hidden></p>
-		<p class="cart-shipping-note">{{shippingNote}} · je betaalt pas na bevestiging</p>
-		<a id="cart-checkout" class="btn btn-primary btn-block" href="{{root}}afrekenen.html">Aanvraag afronden</a>
-		<button id="cart-continue" class="btn outline btn-block" type="button">Verder winkelen</button>
+	</div>
+	<div class="cart-footer" id="cart-footer" hidden>
+		<fieldset class="bon bon--keuze">
+			<legend class="sr-only">Verzenden of ophalen</legend>
+			<label class="bon-rij"><input type="radio" name="wagen-levering" value="Verzenden" autocomplete="off"><span class="bon-wat"><strong>Verzenden</strong><small id="cart-verzend"></small></span><strong class="bon-bedrag" id="cart-verzend-prijs"></strong></label>
+			<label class="bon-rij"><input type="radio" name="wagen-levering" value="Ophalen" autocomplete="off"><span class="bon-wat"><strong>Ophalen in {{ophaalplaats}}</strong><small>Op afspraak</small></span><strong class="bon-bedrag">gratis</strong></label>
+			<p class="bon-samen" role="status"><span>Samen <small>incl. btw</small></span> <strong id="cart-total-price"></strong></p>
+		</fieldset>
+		<div class="cart-knopbalk"><a id="cart-checkout" class="btn btn-primary btn-block" href="{{root}}afrekenen.html">{{verder}}<span class="knop-samen" id="cart-knop-samen"></span></a></div>
+		<p class="cart-noot"><strong>Je betaalt nu niets.</strong> Ik neem eerst contact met je op.</p>
 	</div>
 </aside>
 
-<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true" inert>
-	<div class="modal-content">
-		<button id="modal-close" class="modal-close" type="button" aria-label="Sluiten">✕</button>
-		<button id="modal-prev" class="modal-nav modal-prev" type="button" aria-label="Vorige foto">‹</button>
+<div id="modal" class="foto-venster" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true" inert>
+	<div class="foto-kop">
 		<h2 id="modal-title"></h2>
-		<img id="modal-image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
-		<span id="modal-counter" class="modal-counter"></span>
-		<button id="modal-next" class="modal-nav modal-next" type="button" aria-label="Volgende foto">›</button>
+		<button id="modal-close" class="foto-knop" type="button" aria-label="Sluiten"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m1.5 1.5 11 11m0-11-11 11"/></svg></button>
 	</div>
+	<ul id="modal-baan" class="foto-baan"></ul>
+	<button id="modal-prev" class="foto-knop foto-knop--vorige" type="button" aria-label="Vorige foto"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 2-8 8 8 8"/></svg></button>
+	<p id="modal-counter" class="foto-teller" role="status"></p>
+	<button id="modal-next" class="foto-knop foto-knop--volgende" type="button" aria-label="Volgende foto"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m2 2 8 8-8 8"/></svg></button>
 </div>

@@ -1,14 +1,13 @@
 // Het HTML-skelet van elke pagina: <head> met SEO-tags, header, footer, winkelwagen.
 const h = require('./helpers');
 const seo = require('./seo');
+const winkelLinks = require('./lijst').winkelLinks;
 
 // Menu-onderdelen en de pagina waar ze naartoe gaan
 const NAV = {
 	branding: 'design-branding.html', digitaal: 'websites-interactie.html', tastbaar: '3d-printen.html',
 	portfolio: 'portfolio/index.html', webshop: 'webshop.html', over: 'over.html', contact: 'contact.html'
 };
-// De naam van elk menu-onderdeel, zoals in het menu
-const NAV_LABEL = { branding: 'Branding', digitaal: 'Digitaal', tastbaar: 'Tastbaar', portfolio: 'Portfolio', webshop: 'Webshop', over: 'Over', contact: 'Contact' };
 // Bij welk menu-onderdeel een pagina hoort als ze er zelf niet in staat (voor de markering in het menu)
 const SECTION_BY_NAME = { shop: 'webshop', category: 'webshop', product: 'webshop', checkout: 'webshop', thanks: 'webshop' };
 const PILLARS = ['branding', 'digitaal', 'tastbaar'];
@@ -16,9 +15,9 @@ const PILLARS = ['branding', 'digitaal', 'tastbaar'];
 // Uitklapmenu's (site.json > menu). Op de desktop krijgen Branding, Digitaal, Tastbaar en Webshop een paneel dat opengaat
 // bij aanwijzen of met het pijltje naast de naam (een knop, voor toetsenbord en touchscreen; src/js/ui.js). Bovenaan
 // staat het overzicht van dat onderdeel, dan de extra links (zoals de websitecheck), bij de webshop de categorieën en bij
-// een pijler een rij met werk (case-pagina's). In het mobiele menu klapt elke pijler uit tot dezelfde extra links en het
-// werk; de pijler zelf is daar het overzicht. Geeft de waarden voor header.html: pijl:<k>, sub:<k> en msub:<k>.
-function uitklapmenus(page, ctx, pijlerHier) {
+// een pijler een rij met werk (case-pagina's). Het telefoonmenu heeft geen uitklapmenu's (menuRegels hieronder); de extra
+// links staan daarom ook op de pagina van de pijler zelf (pillar.js). Geeft de waarden voor header.html: pijl:<k> en sub:<k>.
+function uitklapmenus(page, ctx) {
 	const site = ctx.site, root = page.root || '', menu = site.menu || {};
 	const uit = {};
 	const href = function (pad) { return root + pad.replace(/index\.html$/, ''); };
@@ -28,7 +27,7 @@ function uitklapmenus(page, ctx, pijlerHier) {
 		return '<li><a class="nav-sub-link" href="' + href(l.path) + '"' + hier(l.path) + '><span class="nav-sub-naam">' + h.esc(l.label) + badge(l) + '</span>'
 			+ (l.tekst ? '<span class="nav-sub-wat">' + h.esc(l.tekst) + '</span>' : '') + '</a></li>';
 	};
-	const werk = function (k, klasse, lijst) {
+	const werk = function (k, lijst) {
 		if (!lijst || !lijst.length) return '';
 		const items = lijst.map(function (w) {
 			const p = ctx.projects.find(function (x) { return x.id === w.id && x.case; });
@@ -36,20 +35,13 @@ function uitklapmenus(page, ctx, pijlerHier) {
 			const pad = 'portfolio/' + p.id + '.html';
 			return '<li><a href="' + href(pad) + '"' + hier(pad) + '>' + h.esc(w.label || p.title) + '</a></li>';
 		});
-		if (klasse === 'nav-sub') items.push('<li><a class="nav-sub-alles" href="' + href('portfolio/index.html') + '">Al het werk</a></li>');
-		return '<div class="' + klasse + '-werk"><p class="' + klasse + '-kop" id="' + klasse + '-werk-' + k + '">Werk</p>'
-			+ '<ul aria-labelledby="' + klasse + '-werk-' + k + '">' + items.join('') + '</ul></div>';
+		items.push('<li><a class="nav-sub-alles" href="' + href('portfolio/index.html') + '">Al het werk</a></li>');
+		return '<div class="nav-sub-werk"><p class="nav-sub-kop" id="nav-sub-werk-' + k + '">Werk</p>'
+			+ '<ul aria-labelledby="nav-sub-werk-' + k + '">' + items.join('') + '</ul></div>';
 	};
-	// Mobiel menu: de categorieën van de webshop als korte rij onder Portfolio · Webshop · Over (keuze eigenaar,
-	// 27-11-2026; het desktoppaneel had ze al, het mobiele menu niet)
-	uit.menuWinkel = (site.categoryPages || []).length
-		? '<div class="menu-winkel"><p class="menu-winkel-kop" id="menu-winkel-kop">In de webshop</p><ul class="menu-winkel-links" aria-labelledby="menu-winkel-kop">'
-			+ site.categoryPages.map(function (c) { const pad = c.slug + '.html'; return '<li><a href="' + href(pad) + '"' + hier(pad) + '>' + h.esc(c.label) + '</a></li>'; }).join('')
-			+ '</ul></div>'
-		: '';
 	['branding', 'digitaal', 'tastbaar', 'webshop'].forEach(function (k) {
 		const m = menu[k];
-		if (!m) { uit['pijl:' + k] = uit['sub:' + k] = uit['msub:' + k] = ''; return; }
+		if (!m) { uit['pijl:' + k] = uit['sub:' + k] = ''; return; }
 		const pijler = ctx.pillars.find(function (p) { return p.id === k; });
 		const naam = pijler ? pijler.label : 'Webshop';
 		const overzicht = pijler
@@ -66,22 +58,42 @@ function uitklapmenus(page, ctx, pijlerHier) {
 			+ '<div class="nav-sub" id="nav-sub-' + k + '"><div class="nav-sub-kaart">'
 			+ (cats ? '<ul class="nav-sub-links">' + link(overzicht) + '</ul>' + cats + (extra ? '<ul class="nav-sub-links nav-sub-links--na">' + extra + '</ul>' : '')
 				: '<ul class="nav-sub-links">' + link(overzicht) + extra + '</ul>')
-			+ werk(k, 'nav-sub', m.werk)
+			+ werk(k, m.werk)
 			+ '</div></div>';
-		// Mobiel: alleen de pijlers (de webshop staat daar in de rij Portfolio · Webshop · Over). De pijler waar je bent
-		// staat al open.
-		if (!pijler) { uit['msub:' + k] = ''; return; }
-		const open = pijlerHier === k;
-		const mLinks = (m.links || []).map(function (l) {
-			return '<li><a href="' + href(l.path) + '"' + hier(l.path) + '>' + h.esc(l.label) + badge(l) + '</a></li>';
-		}).join('');
-		uit['msub:' + k] = '<button class="menu-uit" type="button" aria-expanded="' + open + '" aria-controls="menu-sub-' + k + '"><span class="sr-only">Meer onder ' + h.esc(naam) + '</span><span class="menu-uit-pijl" aria-hidden="true"></span></button>'
-			+ '<div class="menu-sub" id="menu-sub-' + k + '"' + (open ? '' : ' hidden') + '>'
-			+ (mLinks ? '<ul class="menu-sub-links">' + mLinks + '</ul>' : '')
-			+ werk(k, 'menu-sub', m.werk)
-			+ '</div>';
 	});
 	return uit;
+}
+
+// Het telefoonmenu (site.json > menu > telefoon). Per regel één gewoon woord voor wat je er vindt; de namen Branding,
+// Digitaal en Tastbaar staan er niet bij, want dan leest iemand twee woorden voor één ding (test 25-12-2026). Ben je op die
+// pagina, dan staat erachter "Je bent hier". Op een pagina eronder (een product, een case) krijgt de regel alleen een streep
+// (data-ancestor): daar is de link juist de weg terug naar het geheel. Bij een product staat die streep onder zijn soort, of
+// onder Webshop als die soort niet in het menu staat (of niet past: data-ancestor="soort", header.css). De foto bij Webshop
+// laadt pas als het menu opengaat, of eerder als de pagina klaar is (ui.js).
+function menuRegels(page, ctx, section) {
+	const telefoon = ctx.site.menu.telefoon, root = page.root || '';
+	const HIER = '<span class="menu-hier" aria-hidden="true">Je bent hier</span>'; // aria-current zegt het al
+	const href = function (pad) { return root + pad.replace(/index\.html$/, ''); };
+	const hier = function (pad) { return page.path === pad ? ' aria-current="page"' : ''; };
+	const staat = function (pad, eronder) { return hier(pad) || (eronder ? ' data-ancestor' : ''); };
+	const soort = telefoon.soorten.find(function (slug) { return page.soort === slug || page.path === slug + '.html'; });
+	const regel = function (k) {
+		return '<li' + (PILLARS.includes(k) ? ' data-pillar="' + k + '"' : '') + '><a href="' + href(NAV[k]) + '"' + staat(NAV[k], section === k) + '><span class="menu-naam">' + h.esc(telefoon.naam[k]) + '</span>'
+			+ (hier(NAV[k]) ? ' ' + HIER : '') + '</a></li>';
+	};
+	return {
+		menuWinkelStaat: section === 'webshop' && soort ? ' data-ancestor="soort"' : staat(NAV.webshop, section === 'webshop'),
+		menuWinkel: (hier(NAV.webshop) ? HIER : '<span class="menu-wat">' + h.esc(telefoon.winkel) + '</span>')
+			+ h.img(ctx.images, telefoon.foto, { crop: true, root: root, alt: '', sizes: '(max-width: 430px) 200px, 45vw', className: 'menu-foto' }),
+		menuSoorten: '<ul class="menu-soorten">' + telefoon.soorten.map(function (slug) {
+			const c = ctx.site.categoryPages.find(function (x) { return x.slug === slug; });
+			if (!c) throw new Error('site.json > menu > telefoon > soorten: "' + slug + '" is geen categorie in shop.json');
+			return '<li><a href="' + href(slug + '.html') + '"' + staat(slug + '.html', soort === slug) + '>' + h.esc(c.label) + '</a></li>';
+		}).join('') + '</ul>',
+		menuDiensten: PILLARS.map(regel).join('\n\t\t\t\t\t'),
+		menuRest: ['portfolio', 'over'].map(regel).join('\n\t\t\t\t\t'),
+		menuContact: hier(NAV.contact) ? 'Contact ' + HIER : 'Neem contact op'
+	};
 }
 
 // De aankomst van een View Transition (zie src/js/transition.js en brand.css): de nieuwe pagina zet de namen in
@@ -148,28 +160,11 @@ function layout(page, ctx) {
 	// tweede adres van dezelfde pagina
 	const home = root || './';
 	const socials = site.socials || {};
-	// Het mobiele menu (een dialog in de header) toont per pijler de korte omschrijving (pillars.json > omschrijving)
-	// en de socials
-	const headerValues = {
-		root: root, home: home, logo: ctx.partials.logo,
-		instagram: h.esc(socials.instagram || site.instagram), linkedin: h.esc(socials.linkedin || ''), github: h.esc(socials.github || '')
-	};
+	const headerValues = { root: root, home: home, logo: ctx.partials.logo };
 	Object.keys(NAV).forEach(function (key) {
 		headerValues['nav:' + key] = page.path === NAV[key] ? ' aria-current="page"' : (section === key ? ' data-ancestor' : '');
 	});
-	// Onder 900px staat naast het logo waar je bent (header.css > .header-hier). Op een pagina eronder (een case, een
-	// product, de printservice) is het een link terug naar het overzicht van die sectie. In de bovenbalk van het menu
-	// staat dezelfde naam als kopie op dezelfde plek (aria-hidden: in het menu draagt de link zelf aria-current).
-	const hier = Object.keys(NAV).find(function (k) { return page.path === NAV[k]; }) || (NAV[section] ? section : '');
-	const sectie = Boolean(hier) && page.path !== NAV[hier];
-	const hierNaam = '<span class="header-hier-naam">' + h.esc(NAV_LABEL[hier] || '') + '</span>';
-	const hierKlasse = 'header-hier' + (sectie ? ' is-sectie' : '');
-	headerValues.hier = !hier ? ''
-		: sectie ? '<a class="' + hierKlasse + '" href="' + root + NAV[hier].replace(/index\.html$/, '') + '"><span class="sr-only">Terug naar </span>' + hierNaam + '</a>'
-		: '<span class="' + hierKlasse + '"><span class="sr-only">Je bent hier: </span>' + hierNaam + '</span>';
-	headerValues.hierMenu = hier ? '<span class="' + hierKlasse + '" aria-hidden="true">' + hierNaam + '</span>' : '';
-	ctx.pillars.forEach(function (p) { headerValues['kort:' + p.id] = h.esc(p.omschrijving); });
-	Object.assign(headerValues, uitklapmenus(page, ctx, pillar));
+	Object.assign(headerValues, uitklapmenus(page, ctx), menuRegels(page, ctx, section));
 	let header = h.fill(ctx.partials.header, headerValues);
 	if (page.name === 'home') header = header.replace(/href="\.\/#/g, 'href="#');
 	// Afrekenen: een rustige header zonder menu (keuze eigenaar, 27-11-2026). Logo, hulp en het mandje blijven; "Verder
@@ -209,7 +204,7 @@ function layout(page, ctx) {
 			+ h.nieuwsbriefForm('footer', root)
 			+ '</section>',
 		pillarLinks: ctx.pillars.map(function (p) {
-			return '<li><a href="' + root + p.path + '" data-pillar="' + p.id + '">' + h.esc(p.label) + '</a></li>';
+			return '<li><a href="' + root + p.path + '" data-pillar="' + p.id + '">' + h.tweeNamen(p.label, site.menu.telefoon.naam[p.id]) + '</a></li>';
 		}).join('\n\t\t\t\t\t'),
 		categoryLinks: (site.categoryPages || []).map(function (cat) {
 			return '<li><a href="' + root + cat.slug + '.html">' + h.esc(cat.label) + '</a></li>';
@@ -218,10 +213,14 @@ function layout(page, ctx) {
 
 	const melding = nieuwsbriefMelding(page, ctx, root);
 
+	// De winkelwagen (src/js/cart-ui.js). Bij het afrekenen sluit hij gewoon: daar ben je al aan het afronden.
+	const afrekenen = page.name === 'checkout';
 	const cart = h.fill(ctx.partials.cart, {
 		root: root,
-		shippingNote: h.esc(site.shipping.note),
-		shippingMinimum: String(site.shipping.minimum || 0),
+		sluiten: afrekenen ? 'Sluiten' : 'Verder winkelen',
+		verder: afrekenen ? 'Verder met je aanvraag' : 'Aanvraag afronden',
+		ophaalplaats: h.esc(site.pickupLocation),
+		links: winkelLinks(ctx).map(function (l) { return '<li><a href="' + root + h.esc(l.href) + '">' + h.esc(l.label) + '</a></li>'; }).join(''),
 		deadlines: h.esc(JSON.stringify(site.deadlines || []))
 	});
 

@@ -1,7 +1,7 @@
 // Aanvraagformulieren: maatwerk op een productpagina (Custom Lightbox), de 3D-printservice, of een seintje
 // zodra een product weer beschikbaar is. Welke het is staat in data-request: offerte, printservice of
 // beschikbaarheid. Alles gaat naar de Supabase-functie "formulier" (zie verstuur() in util.js).
-import { verstuur, track } from './util.js';
+import { verstuur, track, toonInBeeld } from './util.js';
 import { validateForm, watchForm } from './validate.js';
 import { initUpload } from './upload.js';
 
@@ -25,7 +25,11 @@ export function initRequest() {
 	const submitBtn = form.querySelector('button[type="submit"]');
 	const SUBMIT_LABEL = submitBtn.textContent;
 	const upload = initUpload(form); // printservice en maatwerk: bestanden meesturen
+	const bezigEl = form.querySelector('[data-bezig]');
+	let bezig = false;
 
+	// Zonder dit script doet de knop niets nuttigs (de velden kwamen dan in het adres te staan): hij staat in de HTML uit
+	submitBtn.disabled = false;
 	watchForm(form);
 
 	function fout(tekst) {
@@ -33,17 +37,24 @@ export function initRequest() {
 		message.className = 'checkout-msg checkout-msg-error';
 	}
 
+	// aria-disabled en niet disabled: dan houdt de knop de focus, en hoort een schermlezer wat er gebeurt
+	function zetBezig(aan) {
+		bezig = aan;
+		if (aan) submitBtn.setAttribute('aria-disabled', 'true'); else submitBtn.removeAttribute('aria-disabled');
+		submitBtn.textContent = aan ? 'Verzenden...' : SUBMIT_LABEL;
+		bezigEl.textContent = aan ? 'Je aanvraag wordt verstuurd.' : '';
+	}
+
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
-		if (!validateForm(form)) return;
+		if (bezig || !validateForm(form)) return;
 		const bestandFout = upload ? upload.fout() : '';
 		if (bestandFout) { fout(bestandFout); return; }
 
 		const values = {};
 		new FormData(form).forEach(function (value, key) { values[key] = String(value).trim(); });
 
-		submitBtn.disabled = true;
-		submitBtn.textContent = 'Verzenden...';
+		zetBezig(true);
 		message.textContent = '';
 
 		// Eerst de bestanden (met de voortgang op de knop), dan het formulier met hun id's
@@ -74,10 +85,10 @@ export function initRequest() {
 			}
 			form.hidden = true;
 			success.hidden = false;
-			success.focus();
+			success.focus({ preventScroll: true });
+			toonInBeeld(success);
 		}).catch(function (error) {
-			submitBtn.disabled = false;
-			submitBtn.textContent = SUBMIT_LABEL;
+			zetBezig(false);
 			fout(error.message);
 			submitBtn.focus();
 		});

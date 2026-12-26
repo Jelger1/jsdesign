@@ -64,6 +64,11 @@
 			"max": 10
 		},
 		{
+			"id": "tot-15",
+			"label": "Tot €15",
+			"max": 15
+		},
+		{
 			"id": "10-25",
 			"label": "€10 tot €25",
 			"min": 10,
@@ -77,11 +82,11 @@
 	],
 	"collections": {
 		"design": {
-			"label": "Design Collectie",
+			"label": "Lampen en vazen",
 			"intro": "Sfeermakers voor je interieur, elk stuk uniek en helemaal van jou"
 		},
 		"limburg": {
-			"label": "Limburgse Trots",
+			"label": "Limburgse cadeaus",
 			"intro": "Moderne iconen met een Limburgs hart, perfect als cadeau of eyecatcher"
 		},
 		"maatwerk": {
@@ -89,25 +94,16 @@
 			"intro": "Jouw idee, logo of naam, exclusief voor jou gemaakt"
 		}
 	},
-	"usps": [
-		"Persoonlijk advies bij elk ontwerp",
-		"Speciaal voor jou geprint in Limburg",
-		"Verzenden bij een bestelling vanaf {minimum} of ophalen in Kerkrade"
-	],
-	"productUsps": [
-		"Speciaal voor jou geprint, binnen ongeveer 1 week klaar",
-		"Je betaalt pas na bevestiging"
-	],
 	"delivery": {
 		"leadTime": "Binnen ongeveer 1 week klaar",
-		"leadTimeLong": "Ik print elk product pas als je het bestelt. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade.",
-		"shipping": "Ik verzend binnen Nederland, bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Je hoort het bedrag van mij voordat je betaalt.",
+		"leadTimeLong": "Ik print elk product pas na je akkoord (en je betaling, als je vooraf betaalt). Daarna is het meestal binnen een week klaar om te verzenden of op te halen in Kerkrade. Reken met ons contact en het bezorgen erbij op ongeveer twee weken.",
+		"shipping": "Ik verzend binnen Nederland, bij een bestelling vanaf {minimum}. Een brievenbuspakje, zoals voor sleutelhangers, kost {brievenbus}; een pakket kost {pakket}. Het bedrag zie je meteen in je winkelwagen.",
 		"pickup": "Zelf ophalen in Kerkrade kan ook, dan betaal je geen verzendkosten.",
 		"payment": "Haal je het op, dan betaal je contant bij het ophalen. Laat je het verzenden, dan krijg je na jouw akkoord een betaalverzoek.",
 		"paymentCustom": "betaal je vooraf met een betaalverzoek, ook als je het ophaalt."
 	},
 	"seizoenen": {
-		"_uitleg": "Producten die er maar een deel van het jaar zijn. In products.json noemt \"seizoen\" een van deze namen; hier staan de datums, van en tot en met (van mag weg). De nachtelijke build zet ze op de site en haalt ze eraf. Volgend jaar weer: pas hier de datums aan. Let op: bij de Kerst-eend staat de laatste dag ook in woorden, in products.json en in het label van de etalage. even-niet is voor een ontwerp dat er tijdelijk niet is; \"tekst\" staat dan op zijn oude adres. Weer te koop? Haal \"seizoen\" weg bij het product in products.json en noem het ontwerp weer in de teksten van zijn categorie (categoryPages).",
+		"_uitleg": "Producten die er maar een deel van het jaar zijn. In products.json noemt \"seizoen\" een van deze namen; hier staan de datums, van en tot en met (van mag weg). De nachtelijke build zet ze op de site en haalt ze eraf. Volgend jaar weer: pas hier de datums aan. Let op: bij de Kerst-eend staat de laatste dag ook in woorden, in products.json (beschrijving en label). even-niet is voor een ontwerp dat er tijdelijk niet is; \"tekst\" staat dan op zijn oude adres. Weer te koop? Haal \"seizoen\" weg bij het product in products.json en noem het ontwerp weer in de teksten van zijn categorie (categoryPages, hieronder).",
 		"kerstornamenten": { "naam": "kerst", "van": "2026-12-09", "tot": "2026-12-25" },
 		"kerst-eend": { "naam": "kerst", "van": "2026-11-12", "tot": "2026-12-26" },
 		"even-niet": { "naam": "even niet te koop", "tekst": "Dit ontwerp kun je op dit moment niet bestellen.", "tot": "2026-12-24" }
@@ -123,7 +119,7 @@
 		"kop": "Ook op Kerstwereld Kerkrade",
 		"tekst": [
 			"Vrijdag t/m zondag 11–13 en 18–20 december sta ik met mijn kraam op Kerstwereld Kerkrade, op Abdij Rolduc. Elke dag van 14:00 tot 21:00. Daar kun je de kerstornamenten meteen bekijken en kopen.",
-			"Liever vooraf bestellen? Kies bij het afrekenen **Zelf ophalen** en zet **Kerstwereld** bij Opmerkingen. Dan neem ik contact met je op en leg ik je bestelling klaar op de kraam."
+			"Liever vooraf bestellen? Kies bij het afrekenen **Ophalen** en zet **Kerstwereld** bij Opmerkingen. Dan neem ik contact met je op en leg ik je bestelling klaar op de kraam."
 		],
 		"kort": "Op 11–13 en 18–20 december liggen ze ook op mijn kraam op Kerstwereld Kerkrade, op Abdij Rolduc."
 	},
@@ -141,23 +137,25 @@
 		{ "naam": "Visit Zuid-Limburg", "plaats": "Valkenburg", "producten": ["koempel-eend", "dr-joep"] }
 	],
 	"winkel": {
-		"_uitleg": "De webshop (src/templates/shop.js). etalage: de producten in de kaart bovenaan. Hij toont de eerste drie die er nu zijn; de eerste is de grote. Is een seizoensproduct er niet (seizoenen), dan schuift de volgende op. foto moet een foto van dat product zijn (dan groeit hij bij een klik door naar de productpagina); label is de reden waarom hij er staat (leeg: het badge van het product, of de introductieprijs). ingangen: snelle links onder de kop, elk een filter. uitgelicht: blokken tussen de producten, alleen zonder filters; na = na hoeveel producten.",
-		"etalage": [
-			{ "id": "kerstornamenten-3-naar-keuze", "foto": "kerstornamenten-3-naar-keuze.jpg", "label": "Nieuw voor kerst" },
-			{ "id": "helio-lamp", "foto": "Helio-Lamp-Knop.jpg", "label": "Eigen ontwerp" },
-			{ "id": "koempel-eend-kerst", "foto": "koempel-eend-kerst-01.jpg", "label": "T/m 26 december" },
-			{ "id": "abdij-rolduc-3d-plattegrond", "foto": "abdij-rolduc-ingelijst-3d-01-staand.jpg", "label": "Nieuw" },
-			{ "id": "kami-vase", "foto": "Kami-Vase-3kleuren2.jpg", "label": "Jouw kleur" }
+		"_uitleg": "De webshop en de categoriepagina's (src/templates/lijst.js). volgorde: in welke volgorde de producten staan, overal in de webshop; wat hier niet staat komt erachter. rij: de knoppen boven de producten, elk een eigen pagina (slug uit categoryPages) of een prijsgrens (id uit priceBuckets). uitgelicht: blokken van twee vakken breed tussen de producten, alleen op de webshop zonder filter; na = na hoeveel producten.",
+		"volgorde": [
+			"kerstornamenten-3-naar-keuze", "koempel-eend-kerst",
+			"helio-lamp", "koempel-eend", "kami-vase", "dr-joep", "mijnstreek-set", "mijnwerkerslamp", "abdij-rolduc-3d-plattegrond", "wavase", "vlaai-sleutelhanger",
+			"swirl-lamp", "mijnschacht-nulland", "orbits-lamp", "dr-joep-kirchroa", "straatnaam-sleutelhanger", "schachtgebouw-oranje-nassau-1", "bold-vase", "raadhuis-kerkrade",
+			"poefel-sleutelhanger", "paddenstoel-lamp", "meander-lamp", "kirchroa-sleutelhanger", "kolk-lamp", "trekzak-lamp", "custom-lightbox", "blonde-non"
 		],
-		"ingangen": [
-			{ "label": "Cadeaus tot €10", "filter": { "prijs": "tot-10" } },
-			{ "label": "Voor je interieur", "filter": { "collectie": "design" } },
-			{ "label": "Limburgse trots", "filter": { "collectie": "limburg" } },
-			{ "label": "Op maat", "filter": { "collectie": "maatwerk" } }
+		"rij": [
+			{ "pagina": "kerstornamenten" },
+			{ "pagina": "limburgse-cadeaus" },
+			{ "pagina": "lampen" },
+			{ "pagina": "vazen" },
+			{ "prijs": "tot-15" },
+			{ "pagina": "beelden-en-modellen" },
+			{ "pagina": "sleutelhangers" }
 		],
 		"uitgelicht": [
-			{ "soort": "set", "id": "mijnstreek-set", "na": 4, "kop": "Drie Limburgse iconen in *één cadeau*" },
-			{ "soort": "ontwerp", "id": "straatnaam-sleutelhanger", "na": 12 }
+			{ "soort": "set", "id": "mijnstreek-set", "na": 4, "kop": "Drie Limburgse cadeaus in één set" },
+			{ "soort": "ontwerp", "id": "straatnaam-sleutelhanger", "na": 11, "kop": "Jouw straat aan je sleutelbos" }
 		]
 	},
 	"homeUsps": [
@@ -167,7 +165,7 @@
 		},
 		{
 			"title": "Voor jou geprint",
-			"text": "Op bestelling, binnen ongeveer 1 week klaar"
+			"text": "Na je akkoord binnen ongeveer 1 week klaar"
 		},
 		{
 			"title": "Verzenden of ophalen",
@@ -192,8 +190,8 @@
 			"image": "Helio-Lamp-Oranje-2.jpg"
 		},
 		{
-			"label": "Limburgse Trots",
-			"text": "Cadeaus met een Limburgs hart",
+			"label": "Limburgse cadeaus",
+			"text": "Van D'r Joep tot de Koempel-eend",
 			"href": "limburgse-cadeaus.html",
 			"image": "Koempel-Eend.jpg"
 		},
@@ -215,19 +213,19 @@
 		},
 		{
 			"q": "Wanneer heb ik mijn bestelling?",
-			"a": "Ik print elk product pas als je het bestelt. Ik streef ernaar dat het binnen een week klaar is om te verzenden of op te halen in Kerkrade. Bij grotere of bijzondere opdrachten hoor je vooraf hoe lang het duurt."
+			"a": "Eerst neem ik contact met je op, meestal binnen 3 tot 4 werkdagen. Na je akkoord (en je betaling, als je vooraf betaalt) is het meestal binnen een week klaar. Reken met het bezorgen erbij op ongeveer twee weken. Heb je het voor een bepaalde dag nodig? Zet die dag bij je aanvraag, dan zeg ik eerlijk of het lukt. Bij grotere of bijzondere opdrachten hoor je vooraf hoe lang het duurt."
 		},
 		{
 			"q": "Wat kost verzenden?",
-			"a": "Ik verzend binnen Nederland, vanaf {minimum} aan producten. Past je bestelling door de brievenbus, zoals sleutelhangers, dan kost verzenden {brievenbus}. Gaat het als pakket, zoals een vaas of lamp, dan kost het {pakket}. Je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan bij elk bedrag, en dan betaal je geen verzendkosten."
+			"a": "Ik verzend binnen Nederland, vanaf {minimum} aan producten. Past je bestelling door de brievenbus, zoals sleutelhangers, dan kost verzenden {brievenbus}. Gaat het als pakket, zoals een vaas of lamp, dan kost het {pakket}. Het bedrag zie je meteen in je winkelwagen. Zelf ophalen in Kerkrade kan bij elk bedrag, en dan betaal je geen verzendkosten."
 		},
 		{
 			"q": "Waar kan ik mijn bestelling ophalen?",
-			"a": "In Kerkrade. Kies bij het afrekenen voor \"Zelf ophalen\"; je hoeft dan geen adres in te vullen en betaalt geen verzendkosten. Het precieze adres en een moment spreken we samen af zodra je bestelling klaar is."
+			"a": "In Kerkrade. Kies in je winkelwagen of bij het afrekenen voor \"Ophalen\"; je hoeft dan geen adres in te vullen en betaalt geen verzendkosten. Het adres en een moment spreken we af als ik contact met je opneem."
 		},
 		{
 			"q": "Kan ik zelf een kleur kiezen?",
-			"a": "Ja. Bij de meeste ontwerpen kies je zelf de kleur of kleurcombinatie. Dat doe je op de productpagina. Staat daar geen kleurveld, zet je wens dan in het opmerkingenveld bij je bestelling, dan stemmen we het samen af."
+			"a": "Ja. Bij de vazen, de lampen, Schacht Nulland, Oranje-Nassau I en het raadhuis kies je zelf de kleur op de productpagina. Kun je daar geen kleur kiezen, zet je wens dan in het opmerkingenveld bij je bestelling, dan stemmen we het samen af."
 		},
 		{
 			"q": "Kan ik iets terugsturen?",
@@ -255,6 +253,8 @@
 				"type": "kerstornament"
 			},
 			"heading": "Limburgse *kerstornamenten*",
+			"kort": "Platte kersthangers, ontworpen en geprint in Kerkrade.",
+			"introKop": "Over deze kersthangers",
 			"intro": "Zeven platte kersthangers met een Limburgs verhaal, ontworpen en geprint in Kerkrade. Elke hanger is aan beide kanten mooi en komt met een metalen haakje.",
 			"seoTitle": "Limburgse kerstornamenten vanaf {prijs:kerstornament-dr-joep}",
 			"seoDescription": "Zeven platte kersthangers met een Limburgs verhaal: D'r Joep, mijnlamp, raadhuis, poefel, Koempel-eend, Nulland en vlaai. 3 naar keuze {prijs:kerstornamenten-3-naar-keuze}.",
@@ -301,7 +301,7 @@
 					"steps": [
 						"Tik je kerstornamenten aan en kies Bestellen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
-						"Ik neem persoonlijk contact op over levering en de verzendkosten.",
+						"Ik neem persoonlijk contact met je op over de levering.",
 						"Na jouw akkoord print ik ze voor je, meestal binnen een week klaar. Laat je ze verzenden, dan betaal je eerst met een betaalverzoek.",
 						"Je laat ze bezorgen of haalt ze op in Kerkrade."
 					]
@@ -337,6 +337,8 @@
 				"type": "vaas"
 			},
 			"heading": "3D-geprinte *designvazen*",
+			"kort": "Eigen ontwerpen, geprint in de kleur die jij kiest.",
+			"introKop": "Over deze vazen",
 			"intro": "Een 3D-geprinte vaas van JelgersDesign is een vaas van eigen ontwerp die pas na je bestelling wordt geprint, in de kleur die jij kiest. Je kiest uit twee modellen van elk €34,95: de Kami Vase en de Bold Vase.",
 			"seoTitle": "3D-geprinte vaas kopen, in jouw kleur",
 			"seoDescription": "Een 3D-geprinte vaas kopen van eigen ontwerp: Kami Vase en Bold Vase. In jouw kleur geprint in Limburg, elk €34,95.",
@@ -355,13 +357,13 @@
 				{
 					"heading": "Verse bloemen of droogbloemen?",
 					"text": [
-						"Bij de Bold Vase staat \"waterdicht\" in de specificaties: daar kun je water en verse bloemen in doen. Bij de Kami Vase staat dat niet vermeld; gebruik daar een glas of reageerbuis in als je verse bloemen wilt, of zet er droogbloemen in."
+						"De Bold Vase is waterdicht: daar kun je water en verse bloemen in doen. De Kami Vase is dat niet. Zet er voor verse bloemen een glas of reageerbuis in, of kies droogbloemen."
 					]
 				},
 				{
 					"heading": "Zelf je kleur kiezen",
 					"text": [
-						"Elke vaas wordt pas geprint nadat je hebt besteld. Daarom kun je zelf de kleur bepalen: zet je wens in het kleurveld op de productpagina, dan stem ik het met je af voordat ik begin. Bij de Kami Vase kies je tussen één kleur en drie kleurvlakken."
+						"Elke vaas wordt pas geprint nadat je hebt besteld. Daarom kun je zelf de kleur bepalen: kies op de productpagina \"Eigen kleur\" en typ welke je wilt. Ik laat je weten of het kan voordat ik begin. Meestal wel. De Kami Vase kan in één kleur of in drie kleurvlakken."
 					]
 				},
 				{
@@ -369,7 +371,7 @@
 					"steps": [
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
-						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
+						"Ik neem persoonlijk contact met je op over kleur en levering.",
 						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
@@ -385,15 +387,15 @@
 				},
 				{
 					"q": "Is een 3D-geprinte vaas waterdicht?",
-					"a": "Dat verschilt per vaas en staat bij de specificaties. De Bold Vase is waterdicht, dus daar kunnen water en verse bloemen in. Bij de Kami Vase zet je er een glas of reageerbuis in."
+					"a": "Dat verschilt per vaas en staat bij de specificaties. De Bold Vase is waterdicht, dus daar kunnen water en verse bloemen in. De Kami Vase is dat niet: zet er voor verse bloemen een glas of reageerbuis in."
 				},
 				{
 					"q": "Hoe lang duurt het voordat ik mijn vaas heb?",
-					"a": "Elke vaas wordt na je bestelling geprint. Ik streef ernaar dat hij binnen ongeveer een week klaar is om te verzenden of op te halen in Kerkrade."
+					"a": "Eerst neem ik contact met je op, meestal binnen 3 tot 4 werkdagen. Na je akkoord (en je betaling, als je vooraf betaalt) print ik je vaas. Die is dan meestal binnen een week klaar om te verzenden of op te halen in Kerkrade."
 				},
 				{
 					"q": "Kan ik een eigen kleur doorgeven?",
-					"a": "Ja. Zet je kleurwens bij je bestelling; ik laat je weten wat mogelijk is voordat ik ga printen."
+					"a": "Ja. Kies bij de vaas \"Eigen kleur\" en typ welke je wilt. Ik laat je weten of het kan voordat ik ga printen. Meestal wel."
 				}
 			]
 		},
@@ -404,22 +406,28 @@
 				"type": "lamp"
 			},
 			"heading": "3D-geprinte *designlampen*",
+			"kort": "Tafellampen, geprint in de kleur die jij kiest. Het licht zit erbij.",
+			"introKop": "Over deze lampen",
+			"familie": true,
 			"intro": "Een 3D-geprinte lamp van JelgersDesign is een tafellamp van eigen ontwerp die na je bestelling wordt geprint, in de kleuren die jij kiest. Je kiest uit acht modellen vanaf €34,95. Zes daarvan horen bij één familie, met dezelfde fitting en hetzelfde snoer.",
 			"seoTitle": "3D-geprinte lamp kopen uit Limburg",
 			"seoDescription": "3D-geprinte lampen van eigen ontwerp uit Kerkrade: Helio, Swirl, Kolk, Meander, Trekzak, Paddenstoel, Mijnwerkerslamp en Orbits. Vanaf €34,95.",
-			"compare": true,
+			"compare": false,
 			"sections": [
 				{
 					"heading": "Welke lamp past bij jou?",
 					"list": [
-						"**Helio Lamp** – 22 cm hoog, een bol met gedraaide ribbels op een gedraaid voetje.",
-						"**Swirl Lamp** – 25 cm hoog, vijf gedraaide bladen met fijne ribbels. De hoogste van de familie.",
+						"**Helio Lamp** – 22 cm hoog en 19 cm breed, een bol met gedraaide ribbels op een gedraaid voetje.",
+						"**Swirl Lamp** – 25 cm hoog en 18 cm breed, vijf gedraaide bladen met fijne ribbels. De hoogste van de familie.",
 						"**Kolk Lamp** – 23 cm hoog en 22,5 cm breed, een grote bol op een sokkel die meedraait.",
-						"**Meander Lamp** – 21,5 cm hoog, met 34 groeven die heen en weer slingeren.",
-						"**Trekzak Lamp** – 23,5 cm hoog en maar 12 cm diep, met een geplooide kap. Past op een smalle vensterbank.",
-						"**Paddenstoel Lamp** – 22 cm hoog, een brede hoed op een geschulpte voet.",
-						"**Mijnwerkerslamp** – 30 cm hoog, in de vorm van een mijnlamp. Met wifi-lamp (E14) die je met je telefoon in elke kleur zet, en een snoer van 4 meter.",
+						"**Meander Lamp** – 21,5 cm hoog en breed, met 34 groeven die heen en weer slingeren.",
+						"**Trekzak Lamp** – 23,5 cm hoog, 16,5 cm breed en maar 12 cm diep, met een geplooide kap. Past op een smalle vensterbank.",
+						"**Paddenstoel Lamp** – 22 cm hoog en 18,5 cm breed, een brede hoed op een geschulpte voet.",
+						"**Mijnwerkerslamp** – 30 cm hoog en 11 cm breed, in de vorm van een mijnlamp. Met wifi-lamp (E14) die je met je telefoon in elke kleur zet, en een snoer van 4 meter.",
 						"**Orbits Lamp** – 30 cm hoog, vier gestapelde schotels op een driepoot. Retro space age, met warm licht op usb."
+					],
+					"after": [
+						"Liever je eigen logo of naam als lamp? Dat kan met de [Custom Lightbox](producten/custom-lightbox.html)."
 					]
 				},
 				{
@@ -439,7 +447,7 @@
 					"steps": [
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
-						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
+						"Ik neem persoonlijk contact met je op over kleur en levering.",
 						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
@@ -463,7 +471,7 @@
 				},
 				{
 					"q": "Kan ik zelf de kleur kiezen?",
-					"a": "Ja. Elke lamp wordt na je bestelling geprint; geef je kleurwens door, dan stem ik het met je af."
+					"a": "Ja. De meeste lampen hebben kleuren om uit te kiezen. Wil je iets anders? Typ dan je eigen kleuren, dan stem ik ze met je af voordat ik ga printen."
 				}
 			]
 		},
@@ -474,9 +482,11 @@
 				"type": "beeld"
 			},
 			"heading": "Beelden & modellen met een *Limburgs hart*",
-			"intro": "In deze categorie staan 3D-geprinte modellen van Limburgs erfgoed: twee mijngebouwen, het raadhuis van Kerkrade en figuren uit de mijnstreek, vanaf €6,95. De gebouwen zijn nagebouwd aan de hand van foto's en openbare kaartgegevens; de figuren zijn eigen ontwerpen.",
+			"kort": "Gebouwen en figuren uit de mijnstreek, voor op je kast of bureau.",
+			"introKop": "Over deze modellen",
+			"intro": "In deze categorie staan 3D-geprinte modellen van Limburgs erfgoed: twee mijngebouwen, het raadhuis van Kerkrade, de plattegrond van Abdij Rolduc en figuren uit de mijnstreek, vanaf €6,95. De gebouwen zijn nagebouwd aan de hand van foto's en openbare kaartgegevens; de figuren zijn eigen ontwerpen.",
 			"seoTitle": "3D-geprinte beelden en modellen uit Limburg",
-			"seoDescription": "3D-geprinte modellen van Limburgs erfgoed: Schacht Nulland, Oranje-Nassau I, het Raadhuis Kerkrade, D'r Joep en de Koempel-eend. Vanaf €6,95.",
+			"seoDescription": "3D-geprinte modellen van Limburgs erfgoed: Schacht Nulland, Oranje-Nassau I, Raadhuis Kerkrade, Abdij Rolduc, D'r Joep en de Koempel-eend. Vanaf €6,95.",
 			"compare": true,
 			"sections": [
 				{
@@ -484,7 +494,8 @@
 					"list": [
 						"**Mijnschacht Nulland** – het schachtgebouw van de Domaniale Mijn in Kerkrade, 15 of 25 cm breed.",
 						"**Schachtgebouw Oranje-Nassau I** – het schachtgebouw in Heerlen met de letters ON, 15 of 25 cm hoog.",
-						"**Raadhuis Kerkrade** – het raadhuis aan de Markt, gebouwd in 1912-1913 en sinds 2001 rijksmonument. 10 of 15 cm hoog."
+						"**Raadhuis Kerkrade** – het raadhuis aan de Markt, gebouwd in 1912-1913 en sinds 2001 rijksmonument. 10 of 15 cm hoog.",
+						"**Abdij Rolduc 3D-plattegrond** – de hele abdij in reliëf op schaal 1:1400, in een zwarte lijst van 23 × 24 cm. Met jouw eigen tekst als je wilt."
 					]
 				},
 				{
@@ -500,7 +511,7 @@
 				{
 					"heading": "Formaten en kleuren",
 					"text": [
-						"Bij de gebouwen kies je tussen twee formaten; in de tabel hierboven staat welke. Elk model wordt pas na je bestelling geprint, dus je kunt een kleur doorgeven. De gebouwen print ik standaard in mat zwart, in één kleur per model."
+						"Bij de mijngebouwen en het raadhuis kies je tussen twee formaten; de plattegrond van Rolduc is er in één maat. In de tabel hierboven staat welke. Elk model wordt pas na je bestelling geprint, dus je kunt een kleur doorgeven. Oranje-Nassau I en het raadhuis print ik standaard in mat zwart, Schacht Nulland in zandkleur, altijd in één kleur per model."
 					]
 				},
 				{
@@ -508,7 +519,7 @@
 					"steps": [
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
-						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
+						"Ik neem persoonlijk contact met je op over kleur en levering.",
 						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
@@ -520,7 +531,7 @@
 			"faq": [
 				{
 					"q": "Welke maten zijn er?",
-					"a": "Dat verschilt per model: de gebouwen zijn er in twee formaten, van 10 tot 25 cm. In de tabel op deze pagina staat welke maat bij welk model hoort."
+					"a": "Dat verschilt per model: de mijngebouwen en het raadhuis zijn er in twee formaten, van 10 tot 25 cm; de plattegrond van Rolduc is er in één maat. In de tabel op deze pagina staat welke maat bij welk model hoort."
 				},
 				{
 					"q": "Zijn de gebouwen op schaal nagebouwd?",
@@ -543,6 +554,8 @@
 				"type": "sleutelhanger"
 			},
 			"heading": "Limburgse *sleutelhangers*",
+			"kort": "Een stukje Limburg aan je sleutelbos, of je eigen straat.",
+			"introKop": "Over deze sleutelhangers",
 			"intro": "Deze sleutelhangers zijn 3D-geprint in Limburg en kosten €3,95 tot €4,95. Je kiest uit een punt pruimenvlaai, een poefel, het plaatsnaambord van Kirchroa of een bord met je eigen straatnaam.",
 			"seoTitle": "Sleutelhanger met naam of Limburgs icoon",
 			"seoDescription": "Een sleutelhanger met je naam of straatnaam, of een Limburgse: pruimenvlaai, poefel of het plaatsnaambord van Kirchroa. 3D-geprint, vanaf €3,95.",
@@ -553,8 +566,8 @@
 					"list": [
 						"**Vlaai** – een punt pruimenvlaai met deegraster.",
 						"**Poefel** – met poedersuiker en jamvulling, tot in detail nagemaakt.",
-						"**Kirchroa** – in de stijl van een plaatsnaambord. Een andere plaatsnaam kan ook.",
-						"**Straatnaam** – een blauw straatnaambord met jouw eigen tekst, tot 32 tekens: je straatnaam, je naam of de naam van je vereniging."
+						"**Kirchroa** – in de stijl van het blauwe plaatsnaambord, met witte letters.",
+						"**Straatnaam** – een blauw bord met jouw eigen tekst, tot 32 tekens: je straat, je plaats, je naam of de naam van je vereniging."
 					]
 				},
 				{
@@ -581,7 +594,7 @@
 					"steps": [
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
-						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
+						"Ik neem persoonlijk contact met je op over kleur en levering.",
 						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					]
@@ -590,7 +603,7 @@
 			"faq": [
 				{
 					"q": "Kan ik mijn eigen plaatsnaam of straatnaam erop zetten?",
-					"a": "Ja. Bij de Straatnaam Sleutelhanger typ je je eigen tekst en zie je direct het ontwerp. Bij de Kirchroa Sleutelhanger geef je de gewenste plaatsnaam door bij je bestelling."
+					"a": "Ja. Bij de Straatnaam Sleutelhanger typ je je eigen tekst en zie je direct het ontwerp. Dat mag een straat zijn, maar ook een plaats, een naam of een bijnaam."
 				},
 				{
 					"q": "Kan ik een gepersonaliseerde sleutelhanger retourneren?",
@@ -614,6 +627,8 @@
 				"collection": "limburg"
 			},
 			"heading": "Cadeaus met een *Limburgs hart*",
+			"kort": "Klein of groot, allemaal ontworpen en geprint in Kerkrade.",
+			"introKop": "Over deze cadeaus",
 			"intro": "Een Limburgs cadeau van JelgersDesign is een eigen ontwerp dat pas na je bestelling wordt geprint in Kerkrade. In deze categorie staan cadeaus vanaf €3,95: van sleutelhangers met vlaai of poefel tot modellen van mijngebouwen, het raadhuis en een 3D-plattegrond van Abdij Rolduc.",
 			"seoTitle": "Typisch Limburgs cadeau, 3D-geprint",
 			"seoDescription": "Een typisch Limburgs cadeau van eigen ontwerp, 3D-geprint in Kerkrade: mijnmodellen, Abdij Rolduc, de Koempel-eend, sleutelhangers en de mijnlamp. Vanaf €3,95.",
@@ -622,9 +637,12 @@
 				{
 					"heading": "Een cadeau per prijsklasse",
 					"list": [
-						"**Tot €10** – de sleutelhangers (vlaai, poefel, Kirchroa of je eigen straatnaam) en de Koempel-eend.",
-						"**€10 tot €25** – D'r Joep, de Blonde Non, de Mijnstreek-set en de kleinste maat van de modellen van Schacht Nulland, Oranje-Nassau I en het Raadhuis Kerkrade.",
+						"**Tot €10** – de sleutelhangers (vlaai, poefel, Kirchroa of [je eigen straatnaam](producten/straatnaam-sleutelhanger.html)) en de Koempel-eend.",
+						"**€10 tot €25** – D'r Joep, de Blonde Non (bij Brouwerij Rolduc), de Mijnstreek-set en de kleinste maat van de modellen van Schacht Nulland, Oranje-Nassau I en het Raadhuis Kerkrade.",
 						"**Vanaf €25** – de grootste maat van die modellen, D'r Joep Kirchroa-editie in rood-wit, de 3D-plattegrond van Abdij Rolduc in een lijst en de Mijnwerkerslamp met wifi-lamp."
+					],
+					"after": [
+						"Een cadeau met een eigen logo of naam? Kijk bij de [Custom Lightbox](producten/custom-lightbox.html)."
 					]
 				},
 				{
@@ -648,7 +666,7 @@
 					"steps": [
 						"Kies je model en leg het in je winkelwagen.",
 						"Verstuur je aanvraag. Je betaalt op dat moment nog niets.",
-						"Ik neem persoonlijk contact op over kleur, levering en de verzendkosten.",
+						"Ik neem persoonlijk contact met je op over kleur en levering.",
 						"Na jouw akkoord print ik het voor je, meestal binnen een week klaar. Bij verzenden en maatwerk betaal je eerst, met een betaalverzoek.",
 						"Je laat het bezorgen of haalt het op in Kerkrade."
 					],
@@ -664,19 +682,19 @@
 				},
 				{
 					"q": "Heb je ook souvenirs uit Kerkrade?",
-					"a": "Ja. D'r Joep, de Kirchroa-sleutelhanger, de Koempel-eend en Mijnschacht Nulland zijn souvenirs met een verhaal uit Kerkrade en de Mijnstreek, ontworpen en geprint in Kerkrade. Je vindt ze hier, en in Kerkrade ook bij het Discovery Museum, Boekhandel Deurenberg en Brouwerij Rolduc."
+					"a": "Ja. D'r Joep, de Kirchroa-sleutelhanger, de Koempel-eend en Mijnschacht Nulland zijn souvenirs met een verhaal uit Kerkrade en de Mijnstreek, ontworpen en geprint in Kerkrade. Je vindt ze hier. In Kerkrade liggen ze ook bij het Discovery Museum en Boekhandel Deurenberg, en de meeste ook bij Brouwerij Rolduc."
 				},
 				{
 					"q": "Hoe snel heb ik het in huis?",
-					"a": "Alles wordt na je bestelling geprint. Ik streef ernaar dat het binnen ongeveer een week klaar is om te verzenden of op te halen in Kerkrade."
+					"a": "Eerst neem ik contact met je op, meestal binnen 3 tot 4 werkdagen. Na je akkoord (en je betaling, als je vooraf betaalt) print ik het voor je. Het is dan meestal binnen een week klaar om te verzenden of op te halen in Kerkrade. Heb je het voor een bepaalde dag nodig? Zet die dag bij je aanvraag."
 				},
 				{
 					"q": "Kan ik het laten verzenden?",
-					"a": "Ja, binnen Nederland, bij een bestelling vanaf {minimum}. Een brievenbuspakje kost {brievenbus}, een pakket {pakket}; je hoort het bedrag van mij voordat je betaalt. Zelf ophalen in Kerkrade kan ook."
+					"a": "Ja, binnen Nederland, bij een bestelling vanaf {minimum}. Een brievenbuspakje kost {brievenbus}, een pakket {pakket}; het bedrag zie je meteen in je winkelwagen. Zelf ophalen in Kerkrade kan ook."
 				},
 				{
 					"q": "Kan ik zelf een kleur of tekst kiezen?",
-					"a": "Bij de meeste producten wel. Zet je wens bij je bestelling, dan stem ik het met je af voordat ik ga printen."
+					"a": "Ja. Bij de Mijnwerkerslamp, Oranje-Nassau I, Schacht Nulland en het raadhuis kies je de kleur op de productpagina, en op de plattegrond van Rolduc en de straatnaam-sleutelhanger kan je eigen tekst. Wil je iets anders in een eigen kleur? Zet het dan bij Opmerkingen, dan stem ik het met je af voordat ik ga printen."
 				}
 			]
 		}
@@ -721,11 +739,11 @@
 		}
 	},
 	"lampfamilie": {
-		"kop": "Naast elkaar, op ware grootte",
+		"kop": "Naast elkaar, in de juiste verhouding",
 		"beeld": {
 			"file": "lampen-familie.jpg",
 			"weergave": "3d",
-			"alt": "3D-weergave van de zes lampen naast elkaar, aan, op ware grootte: Helio, Swirl, Kolk, Meander, Trekzak en Paddenstoel"
+			"alt": "3D-weergave van de zes lampen naast elkaar, aan, in de juiste verhouding: Helio, Swirl, Kolk, Meander, Trekzak en Paddenstoel"
 		},
 		"leden": [
 			"helio-lamp",

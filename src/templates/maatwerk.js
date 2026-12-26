@@ -23,12 +23,11 @@ function dienstLd(site, naam, beschrijving) {
 	};
 }
 
-const CRUMBS_TASTBAAR = [{ label: 'Home', path: '', url: './' }, { label: 'Tastbaar', path: '3d-printen.html', url: '3d-printen.html' }];
 
 function prototypePage(ctx) {
 	const site = ctx.site;
 	const ps = site.printService;
-	const crumbs = CRUMBS_TASTBAAR.concat([{ label: 'Prototype of kleine serie', path: 'prototype-kleine-serie.html' }]);
+	const crumbs = c.pijlerKruimels(ctx, 'tastbaar', { label: 'Prototype of kleine serie', path: 'prototype-kleine-serie.html' });
 	const vragen = [
 		{ q: 'Kan ik bij jou een prototype laten maken?', a: 'Ja, als je het vraagt voor een bedrijf of vereniging. Ik maak van je idee of schets een 3D-model, print een proefversie en stel die bij tot het klopt. Heb je zelf al een 3D-bestand, dan kun je ook als particulier terecht bij de 3D-printservice.' },
 		{ q: 'Wat kost een prototype of kleine serie?', a: 'Een 3D-model begint bij €50 per model (excl. btw). Heb je al een 3D-bestand (' + ps.formats.replace(' en ', ' of ') + '), dan geldt de 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht. Gaat het om een serie, dan krijg je eerst een voorstel met prijs en levertijd. Vanaf 10 stuks maak ik een zakelijke prijs.' },
@@ -81,7 +80,7 @@ function prototypePage(ctx) {
 
 function gebouwPage(ctx) {
 	const site = ctx.site;
-	const crumbs = CRUMBS_TASTBAAR.concat([{ label: 'Gebouw op schaal', path: 'gebouw-op-schaal.html' }]);
+	const crumbs = c.pijlerKruimels(ctx, 'tastbaar', { label: 'Gebouw op schaal', path: 'gebouw-op-schaal.html' });
 	// De gebouwen uit de webshop als voorbeeld (alleen wat er echt is)
 	const voorbeelden = ['raadhuis-kerkrade', 'schachtgebouw-oranje-nassau-1', 'mijnschacht-nulland'].map(function (id) { return ctx.byId[id]; }).filter(Boolean);
 	const kaarten = voorbeelden.map(function (p) {
@@ -118,7 +117,7 @@ function gebouwPage(ctx) {
 		title: 'Gebouw op schaal laten 3D-printen | ' + site.name,
 		label: 'Gebouw op schaal', // in sitemap.html
 		description: 'Een schaalmodel of maquette van een bestaand gebouw laten 3D-printen in Kerkrade, op de echte maten. Voor bedrijven en verenigingen.',
-		ogImage: voorbeelden.length ? ctx.images[voorbeelden[0].images[0].file].og : ctx.images[site.defaultOgImage].og,
+		ogImage: voorbeelden.length ? ctx.images[h.deelbeeld(voorbeelden[0])].og : ctx.images[site.defaultOgImage].og,
 		jsonLd: [c.breadcrumbsLd(crumbs, site), dienstLd(site, 'Gebouw op schaal laten 3D-printen', 'Een bestaand gebouw als 3D-geprint schaalmodel, zelf ontworpen op de echte maten van het gebouw, voor bedrijven en verenigingen.'), {
 			'@context': 'https://schema.org',
 			'@type': 'FAQPage',

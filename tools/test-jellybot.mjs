@@ -127,6 +127,23 @@ test('kennisbank: verzenden, terugsturen en nieuwe ontwerpen staan erin', { skip
 	assert.equal(regel('custom-lightbox'), undefined);
 });
 
+// Uit "elk product wordt pas na de bestelling geprint" maakte de bot dat een gewone Koempel-eend niet terug kan
+// (proef op de live site, 25-12-2026). Daarom staat het per product in de kennisbank, met de maten en kleuren erbij.
+test('kennisbank: per product of het terug kan, de maten en de kleuren', { skip: !existsSync(PAD) && 'geen dist/' }, function () {
+	const van = function (id) { return KENNIS.webshop.producten.find(function (p) { return p.id === id; }); };
+	assert.match(van('koempel-eend').terugsturen, /^Ja, .*14 dagen/);
+	assert.doesNotMatch(van('koempel-eend').terugsturen, /Alleen niet/);
+	assert.match(van('helio-lamp').terugsturen, /^Ja, .*Alleen niet met eigen kleuren\.$/);
+	assert.match(van('orbits-lamp').terugsturen, /^Ja, .*Alleen niet met (een )?eigen kleur/);
+	assert.match(van('straatnaam-sleutelhanger').terugsturen, /^Nee/);
+	assert.match(van('custom-lightbox').terugsturen, /^Nee/);
+	assert.equal(van('blonde-non').terugsturen, undefined, 'te koop bij de brouwerij: daar gelden hun regels');
+	assert.equal(van('helio-lamp').specificaties.Hoogte, '22 cm');
+	assert.ok(van('helio-lamp').kleuren.length > 3, 'de vaste kleuren en "eigen kleuren"');
+	assert.equal(van('dr-joep').uitvoeringen.length, 2);
+	assert.match(van('custom-lightbox').prijs, /^vanaf €/);
+});
+
 test('sitemap: adressen uit <loc>', function () {
 	assert.deepEqual(L.locs('<urlset><url><loc> https://a.nl/x.html </loc></url><url><loc>https://a.nl/</loc></url></urlset>'), ['https://a.nl/x.html', 'https://a.nl/']);
 	assert.deepEqual(L.locs(''), []);

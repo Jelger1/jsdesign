@@ -11,6 +11,7 @@
 .case-hero{padding:clamp(1.25rem, 3vw, 2rem) 0 calc(clamp(2.5rem, 6vw, 4rem) + var(--slant));
 	clip-path:polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%)}
 .case-hero-in{max-width:var(--max-width);margin:0 auto;padding:0 var(--gutter)}
+@media (max-width:600px){.case-hero-in{padding-inline:1.25rem}} /* gelijk met de tekst eronder (.container) */
 .case-hero .breadcrumbs ol{margin:0 0 clamp(1.5rem, 4vw, 2.5rem);padding:0;list-style:none;font-size:var(--text-sm);color:var(--fg)}
 .case-hero .breadcrumbs li + li::before{color:var(--fg)}
 /* Op raspberry zijn kleine letters minstens halfvet (HUISSTIJL) */

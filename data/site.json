@@ -38,7 +38,7 @@
 		"_uitleg": "De melding linksonder die na een tijdje op de site uitnodigt voor de nieuwsbrief (src/js/melding.js). naSeconden: hoe lang iemand actief op de site is (opgeteld over pagina's, alleen met het tabblad in beeld). pauzeDagen: na 'Nu niet' zo lang niet meer. nietOp: pagina's waar hij nooit komt (afrekenen, bevestigen en de nieuwsbriefpagina staan er altijd buiten).",
 		"naSeconden": 45,
 		"pauzeDagen": 30,
-		"nietOp": ["winactie.html", "herroepen.html", "garantie.html", "privacy.html", "voorwaarden.html", "review.html", "404.html"]
+		"nietOp": ["contact.html", "websitecheck.html", "3d-printservice.html", "zakelijk.html", "winactie.html", "herroepen.html", "garantie.html", "privacy.html", "voorwaarden.html", "review.html", "404.html"]
 	},
 	"analytics": {
 		"gtm": "GTM-5RSJNWH6",
@@ -50,7 +50,7 @@
 		"bing": "D35D2AD0D0CF78BC9104F4B3768F2B6E"
 	},
 	"legal": {
-		"updated": "2026-12-07",
+		"updated": "2026-12-26",
 		"termsUpdated": "2026-12-25"
 	},
 	"forms": {
@@ -87,8 +87,20 @@
 		"Jelgersdesign",
 		"Jelgers Design"
 	],
-	"_menu": "Uitklapmenu's in de header (layout.js): per onderdeel extra links (label, path, tekst, eventueel badge) en 'werk' = case-id's uit projects.json met een korte naam. Het overzicht van de pijler zelf en de webshopcategorieën (shop.json) komen er vanzelf bij.",
+	"_menu": "Uitklapmenu's in de header (layout.js): per onderdeel extra links (label, path, tekst, eventueel badge) en 'werk' = case-id's uit projects.json met een korte naam. Het overzicht van de pijler zelf en de webshopcategorieën (shop.json) komen er vanzelf bij. 'telefoon' is het menu op een smal scherm: 'naam' is per onderdeel een gewoon woord voor wat je er vindt (hooguit 18 tekens, dan past het op elke telefoon op één regel); op een smal scherm staat datzelfde woord in de kruimels boven de pagina. 'soorten' zijn de categorieën (shop.json) die je vanuit het menu meteen kunt openen; op een laag scherm staat daar de zin 'winkel'.",
 	"menu": {
+		"telefoon": {
+			"foto": "Helio-Lamp-Oranje-2.jpg",
+			"winkel": "Lampen, vazen en Limburgse cadeaus",
+			"soorten": ["lampen", "vazen", "limburgse-cadeaus"],
+			"naam": {
+				"branding": "Logo en huisstijl",
+				"digitaal": "Websites",
+				"tastbaar": "3D-printen",
+				"portfolio": "Portfolio",
+				"over": "Over Jelger"
+			}
+		},
 		"branding": {
 			"links": [
 				{ "label": "Wat kost een logo of huisstijl?", "path": "design-branding.html#prijzen", "tekst": "Vier pakketten, van €450 tot €5.000" }

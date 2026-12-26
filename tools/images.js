@@ -79,7 +79,9 @@ function computeCrop(W, H, ratio, opt) {
 // only:  bestandsnamen die de site echt gebruikt; andere foto's in assets/ worden overgeslagen.
 // crops: { bestandsnaam: { subject, background, fill } } voor foto's die een productuitsnede krijgen.
 // frame: { ratio: [4, 5], fill: 0.62 }
-async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, crops = {}, frame = { ratio: [4, 5], fill: 0.62 } }) {
+// oudeMaten: { bestandsnaam: { heel: [1000], uitsnede: [565] } } breedtes die niet meer in de srcset staan, maar waarvan
+//        het adres blijft bestaan omdat er nog links naar zijn.
+async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, crops = {}, frame = { ratio: [4, 5], fill: 0.62 }, oudeMaten = {} }) {
 	let sharp;
 	try {
 		sharp = require('sharp');
@@ -119,10 +121,11 @@ async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, c
 		const stat = fs.statSync(srcPath);
 		const cropOpt = crops[file] || null;
 		const needsOg = wantsOg.has(file);
-		const stamp = [PIPELINE_VERSION, stat.size, Math.round(stat.mtimeMs), JSON.stringify(cropOpt), cropOpt ? JSON.stringify(frame) : ''].join(':');
+		const oud = oudeMaten[file] || null;
+		const stamp = [PIPELINE_VERSION, stat.size, Math.round(stat.mtimeMs), JSON.stringify(cropOpt), cropOpt ? JSON.stringify(frame) : ''].join(':') + (oud ? ':' + JSON.stringify(oud) : '');
 		const prev = previous[file];
 
-		const outputs = prev ? prev.variants.concat(prev.crop ? prev.crop.variants : []) : [];
+		const outputs = prev ? prev.variants.concat(prev.crop ? prev.crop.variants : [], prev.oud || []) : [];
 		const upToDate = prev && prev.stamp === stamp
 			&& outputs.every(function (v) { return fs.existsSync(path.join(outDir, v.file)); })
 			&& (!needsOg || (prev.og && fs.existsSync(path.join(ogDir, prev.og))));
@@ -133,17 +136,19 @@ async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, c
 		const meta = await sharp(srcPath).rotate().toBuffer({ resolveWithObject: true });
 		const W = meta.info.width, H = meta.info.height;
 
-		const variants = [];
-		for (const w of pickWidths(WIDTHS, W)) {
+		const variants = [], oudeBestanden = [];
+		const oudHeel = ((oud && oud.heel) || []).filter(function (w) { return WIDTHS.indexOf(w) === -1; });
+		for (const w of pickWidths(WIDTHS, W).concat(oudHeel)) {
 			const outFile = slug + '-' + w + '.webp';
 			const info = await sharp(meta.data)
 				.resize({ width: w, withoutEnlargement: true })
 				.webp({ quality: w >= 1600 ? 76 : 80, effort: 5 })
 				.toFile(path.join(outDir, outFile));
-			variants.push({ w: info.width, h: info.height, file: outFile });
+			(oudHeel.indexOf(w) === -1 ? variants : oudeBestanden).push({ w: info.width, h: info.height, file: outFile });
 		}
 
 		const entry = { stamp: stamp, slug: slug, width: W, height: H, variants: variants };
+		if (oud) entry.oud = oudeBestanden;
 		let cropBuffer = null;
 
 		if (cropOpt) {
@@ -169,14 +174,15 @@ async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, c
 			const cropMeta = await sharp(cropBuffer).metadata();
 
 			entry.crop = { variants: [] };
-			for (const w of pickWidths(CROP_WIDTHS, cropMeta.width)) {
+			const oudSnee = ((oud && oud.uitsnede) || []).filter(function (w) { return CROP_WIDTHS.indexOf(w) === -1; });
+			for (const w of pickWidths(CROP_WIDTHS, cropMeta.width).concat(oudSnee)) {
 				const outFile = slug + '-c-' + w + '.webp';
 				// Exacte kaderverhouding, zodat de browser niets meer hoeft bij te snijden
 				const info = await sharp(cropBuffer)
 					.resize({ width: w, height: Math.round(w / ratio), fit: 'cover' })
 					.webp({ quality: 80, effort: 5 })
 					.toFile(path.join(outDir, outFile));
-				entry.crop.variants.push({ w: info.width, h: info.height, file: outFile });
+				(oudSnee.indexOf(w) === -1 ? entry.crop.variants : oudeBestanden).push({ w: info.width, h: info.height, file: outFile });
 			}
 		}
 
@@ -209,6 +215,7 @@ async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, c
 	Object.keys(manifest).forEach(function (f) {
 		manifest[f].variants.forEach(function (v) { keepImg.add(v.file); });
 		if (manifest[f].crop) manifest[f].crop.variants.forEach(function (v) { keepImg.add(v.file); });
+		(manifest[f].oud || []).forEach(function (v) { keepImg.add(v.file); });
 		if (manifest[f].og) keepOg.add(manifest[f].og);
 	});
 	fs.readdirSync(outDir).forEach(function (f) { if (!keepImg.has(f)) fs.rmSync(path.join(outDir, f)); });

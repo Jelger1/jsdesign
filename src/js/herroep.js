@@ -1,7 +1,7 @@
 // Bestelling herroepen (herroepen.html): het formulier achter de link "Bestelling herroepen" in de footer
 // (art. 6:230oa BW). Na "Herroeping bevestigen" mailt de functie "formulier" de klant meteen een ontvangstbevestiging
 // met de inhoud en het tijdstip. De pagina toont zelf ook het tijdstip, voor als die mail niet aankomt.
-import { verstuur } from './util.js';
+import { verstuur, toonInBeeld } from './util.js';
 import { validateForm, watchForm } from './validate.js';
 
 export function initHerroep() {
@@ -12,6 +12,7 @@ export function initHerroep() {
 	const LABEL = knop.textContent;
 	const klaar = document.querySelector('[data-herroep-klaar]');
 
+	knop.disabled = false; // staat in de HTML uit: zonder dit script kwam wat je typte in het adres
 	watchForm(form);
 
 	form.addEventListener('submit', function (event) {
@@ -41,7 +42,8 @@ export function initHerroep() {
 					: 'De ontvangstbevestiging per mail lukte niet: bewaar deze pagina of maak een schermafbeelding. Je herroeping is wel binnen.';
 			form.hidden = true;
 			klaar.hidden = false;
-			klaar.focus();
+			klaar.focus({ preventScroll: true });
+			toonInBeeld(klaar);
 		}).catch(function (error) {
 			message.textContent = error.message;
 			message.className = 'form-msg form-msg-error';

@@ -1,208 +1,137 @@
-/* Webshop: de etalage bovenaan, filters, sorteren, actieve filters, de uitgelichte blokken tussen de producten en de
-   suggesties in de winkelwagen. */
+/* De webshop en de categoriepagina's (src/templates/lijst.js): de smalle kop, de rij knoppen, de producten met de blokken
+   ertussen en de winkels. Daaronder de samensteller van de kerstornamenten. */
 
-/* ------------------------------------------------------------------ de etalage (bovenaan webshop.html)
-   Het vlak van Tastbaar, net als de pijlerpagina: links in één regel wat je hier koopt, rechts een donkere tegel met
-   het isometrische raster en drie producten. Onderaan het vlak drie feiten en de trede met de raspberry streep. */
-.winkel-hero{padding-bottom:calc(var(--trede) + clamp(1.75rem, 4vw, 3rem))}
-.winkel-hero-in.container{padding-top:0;padding-bottom:0;display:grid;gap:var(--space-10);align-items:center}
-/* Eigen maat (pijler.css laadt later en geeft .pijler-titel de grote maat): "Limburgse cadeaus" past op één regel */
-.winkel-hero .winkel-titel{font-size:clamp(2.3rem, 1.1rem + 2.9vw, 3.6rem);line-height:1}
-.winkel-hero .pijler-lead{max-width:30rem}
-.winkel-hero .pijler-knoppen{margin-top:var(--space-6)}
+/* ------------------------------------------------------------------ de kop
+   Het vlak van Tastbaar met de trede en de raspberry streep, net als op de pijlerpagina, maar laag: op een telefoon
+   staan de eerste producten meteen in beeld (25-12-2026; ze begonnen pas na anderhalf scherm). pijler.css laadt later,
+   daarom steeds twee klassen. */
+.pijler.winkel{--trede:clamp(1.25rem, 2.2vw, 1.75rem)}
+.winkel .winkel-kop{padding:clamp(0.9rem, 2.2vw, 1.75rem) 0 calc(var(--trede) + clamp(0.8rem, 1.5vw, 1.25rem))}
+.winkel-kop-in.container{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-8);padding-top:0;padding-bottom:0}
+.winkel .winkel-titel{margin:0;font-size:clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance;hyphens:manual}
+.winkel-lead{margin:0.4rem 0 0;font-size:clamp(1rem, 0.95rem + 0.2vw, 1.125rem);line-height:1.45}
+/* Vanaf 1280px past de kop op één regel naast de feiten; op een laptop (1366x657) staan de prijzen dan meteen in beeld */
+@media (min-width:80em){.winkel .winkel-titel{font-size:2.375rem}}
+@media (min-width:80em) and (max-height:44em){.winkel .winkel-kop{padding-top:1rem}}
 /* Seizoensmelding (ui.js): op het vlak een slate label met het raspberry blokje, in plaats van het gele kader */
-.winkel-hero .winkel-deadline{display:inline-flex;align-items:center;gap:0.6rem;margin:var(--space-6) 0 0;padding:0.55rem 1rem;border:0;border-radius:var(--radius-full);background:var(--dark);color:var(--sage);font-weight:600;font-size:var(--text-sm);line-height:1.3}
-.winkel-hero .winkel-deadline::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--raspberry)}
-
-/* Snel naar: omlijnde labels die bij aanwijzen een laag omhoog komen, zoals de knoppen */
-.winkel-ingangen{display:flex;flex-wrap:wrap;gap:0.6rem;margin:var(--space-6) 0 0;padding:0;list-style:none}
-.winkel-ingangen .chip-link{gap:0.45rem;padding:0.5rem 0.95rem;border:2px solid var(--dark);background:transparent;color:var(--dark);font-weight:600;font-size:0.92rem;
-	transition:transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background-color 0.2s ease}
-.winkel-ingangen .chip-link:hover{color:var(--dark);border-color:var(--dark);transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--raspberry)}
-.winkel-ingangen .chip-link:active{transform:translate(-1px, -1px);box-shadow:2px 2px 0 0 var(--raspberry)}
-.winkel-ingangen small{font:700 var(--text-xs)/1 var(--font-mono);opacity:0.65}
-
-/* De tegel met de drie producten. Groot links, twee rechts boven elkaar; alle drie staand 4:5 (de kolommen 2,07 : 1
-   houden de grote even hoog als de twee kleine plus de ruimte ertussen) */
-.winkel-etalage{--gat:clamp(0.6rem, 1.3vw, 0.9rem);--brand:var(--pillar-digitaal);--pillar:var(--pillar-digitaal);position:relative;padding:clamp(0.75rem, 1.6vw, 1.25rem);border-radius:28px;color:var(--sage);
-	background:repeating-linear-gradient(30deg, rgba(243,255,253,0.06) 0 1px, transparent 1px 32px),
-		repeating-linear-gradient(150deg, rgba(243,255,253,0.06) 0 1px, transparent 1px 32px),
-		var(--dark);
-	box-shadow:10px 10px 0 0 rgba(8,10,13,0.22)}
-.etalage-lijst{display:grid;grid-template-columns:minmax(0, 2.07fr) minmax(0, 1fr);gap:var(--gat);margin:0;padding:0;list-style:none}
-.etalage-stuk--groot{grid-row:span 2}
-.etalage-stuk{min-width:0}
-[data-surface] .winkel-etalage a:not(.btn):not(.chip-link){color:var(--sage);text-decoration:none}
-/* Aanwijzen: de tekenrand van de productkaarten (rand.js, data-rand), in aqua, en het naambalkje wordt aqua */
-.etalage-stuk a{position:relative;display:block;height:100%;border-radius:16px;overflow:hidden;background:var(--dark-secondary)}
-.etalage-stuk img{display:block;width:100%;height:100%;aspect-ratio:4 / 5;object-fit:cover}
-.etalage-stuk--groot img{position:absolute;inset:0;aspect-ratio:auto}
-.etalage-stuk--groot a{min-height:100%;aspect-ratio:4 / 5}
-[data-surface] .winkel-etalage .etalage-stuk a:not(.btn):not(.chip-link):hover{color:var(--sage)}
-.etalage-stuk .rand path{stroke-width:3}
-/* Waarom het er staat: het label in de vorm van het blokje (zoals "je bent hier" in de header) */
-.etalage-label{--tag-h:24px;--tl:calc(var(--tag-h) * 0.808);--bl:calc(var(--tag-h) * 0.818);
-	position:absolute;top:0.7rem;left:0.7rem;z-index:1;display:inline-flex;align-items:center;height:var(--tag-h);padding:0 calc(var(--tag-h) * 0.95);
-	background:var(--raspberry);color:var(--dark);font:700 0.66rem/1 var(--font-mono);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;
-	clip-path:polygon(0 56.5%, var(--tl) 0, calc(100% - var(--bl)) 0, 100% 43.5%, calc(100% - var(--tl)) 100%, var(--bl) 100%)}
-.etalage-naam{position:absolute;left:0.5rem;right:0.5rem;bottom:0.5rem;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.15rem 0.6rem;
-	padding:0.55rem 0.75rem;border-radius:10px;background:var(--sage);color:var(--dark);font-size:0.85rem;line-height:1.25;transition:background-color 0.15s var(--ease) calc(var(--aan, 0) * 0.16s)}
-.etalage-stuk [data-rand]:is(:hover, :focus-visible) .etalage-naam{background:var(--brand)}
-.etalage-naam strong{font-weight:700}
-.etalage-prijs{font:700 0.85rem/1.25 var(--font-mono);white-space:nowrap}
-/* Op de kleine tegels een smal balkje, zodat het product zichtbaar blijft */
-.etalage-stuk:not(.etalage-stuk--groot) .etalage-naam{left:0.4rem;right:0.4rem;bottom:0.4rem;padding:0.4rem 0.6rem;font-size:0.78rem;border-radius:8px}
-.etalage-stuk:not(.etalage-stuk--groot) .etalage-prijs{font-size:0.78rem}
-.etalage-stuk:not(.etalage-stuk--groot) .etalage-label{--tag-h:22px;top:0.5rem;left:0.5rem;font-size:var(--text-xs)}
-.etalage-stuk--groot .etalage-naam{left:0.75rem;right:0.75rem;bottom:0.75rem;padding:0.75rem 1rem;font-size:1rem}
-.etalage-stuk--groot .etalage-prijs{font-size:1rem}
-/* Jouw idee: gestippeld is in de huisstijl "nog niet"; bij aanwijzen wordt de rand vol ("hier") */
-[data-surface] .winkel-etalage a.etalage-maatwerk{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.25rem 1rem;margin-top:var(--gat);padding:0.85rem 1.1rem;
-	border:1.5px dashed rgba(243,255,253,0.45);border-radius:16px;font-size:0.95rem;color:var(--sage);transition:border-color 0.15s ease}
-.etalage-maatwerk strong{color:var(--brand);font-weight:700}
-/* Eén klasse specifieker dan de linkregel van het vlak (brand.css), die de tekst anders donker maakt op deze donkere tegel */
-[data-surface] .winkel-etalage a.etalage-maatwerk:not(.btn):hover{color:var(--sage);text-decoration:none;border-style:solid;border-color:var(--brand)}
-
-/* Drie feiten onderaan het vlak */
-.winkel-feiten{display:flex;flex-wrap:wrap;gap:0.6rem 2rem;margin-top:clamp(2rem, 4vw, 3rem);margin-bottom:0;padding-top:0;padding-bottom:0;list-style:none;font-weight:600;font-size:var(--text-sm)}
+.winkel .winkel-deadline{display:inline-flex;align-items:center;gap:0.6rem;margin:0.75rem 0 0;padding:0.5rem 1rem;border:0;border-radius:var(--radius-full);background:var(--dark);color:var(--sage);font-weight:600;font-size:var(--text-sm);line-height:1.3}
+.winkel .winkel-deadline::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--raspberry)}
+/* Drie feiten rechts in het vlak; op een smal scherm staan ze bij de producten zelf en bij het bestellen */
+.winkel-feiten{display:none;flex:none;margin:0.3rem 0 0;padding:0;list-style:none;font-weight:600;font-size:var(--text-sm);line-height:1.4}
 .winkel-feiten li{display:flex;align-items:center;gap:0.6rem}
+.winkel-feiten li + li{margin-top:0.35rem}
 .winkel-feiten li::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--dark)}
+@media (min-width:1000px){.winkel-feiten{display:block}}
 
+/* ------------------------------------------------------------------ de rij knoppen en het sorteren
+   Blijft onder de header staan. De rij schuift opzij als hij niet past; de achtergrond loopt over de hele breedte. */
+/* -1rem: de pagina houdt boven een anker al de kop en 1rem vrij (styles.css > scroll-padding-top) */
+.winkel-lijst.container{padding-top:0;padding-bottom:0;scroll-margin-top:-1rem;outline:none}
+.winkel-balk{position:sticky;top:var(--nav-height);z-index:var(--z-sticky);display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;background:var(--dark);box-shadow:0 0 0 100vmax var(--dark);clip-path:inset(0 -100vmax)}
+.winkel-balk--los{position:static;background:none;box-shadow:none;clip-path:none}
+/* Met de tab-toets: een kaart stopt onder de vaste rij, niet erachter */
+.winkel-raster :is(a, button, input, canvas){scroll-margin-top:4.5rem}
+.winkel-rij{flex:1 1 auto;min-width:0;margin:-4px 0 -4px -4px;padding:4px 1.5rem 4px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+	-webkit-mask-image:linear-gradient(to left, transparent, #000 1.5rem);mask-image:linear-gradient(to left, transparent, #000 1.5rem)}
+.winkel-rij::-webkit-scrollbar{display:none}
+.winkel-rij ul{display:flex;gap:0.5rem;width:max-content;margin:0;padding:0;list-style:none}
+.winkel-knop{display:inline-flex;align-items:center;gap:0.4rem;min-height:44px;padding:0 0.9rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--fg);font-weight:600;font-size:0.9375rem;line-height:1;white-space:nowrap;text-decoration:none}
+.winkel-knop small{color:var(--fg-muted);font-weight:500;font-size:0.8125rem;font-variant-numeric:tabular-nums}
+.winkel-knop:hover{border-color:var(--brand);color:var(--brand)}
+.winkel-knop[aria-current]{background:var(--sage);border-color:var(--sage);color:var(--dark)}
+.winkel-knop[aria-current] small{color:var(--dark)}
+/* Hoog contrast (Windows) haalt de achtergrond weg; dan zou je niet zien welke knop gekozen is */
+@media (forced-colors:active){
+	.winkel-knop[aria-current]{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}
+	.winkel-knop[aria-current] small{color:inherit}
+}
+.winkel-sorteer{position:relative;flex:none;display:flex;align-items:center;color:var(--fg)}
+.winkel-sorteer label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0, 0, 0, 0)}
+.winkel-sorteer svg{position:absolute;left:0.9rem;pointer-events:none}
+.winkel-sorteer select{appearance:none;-webkit-appearance:none;width:11.75rem;min-height:44px;padding:0 2.2rem 0 2.6rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--fg);font-weight:600;font-size:0.9375rem;text-overflow:ellipsis;cursor:pointer;
+	background:var(--dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2398a4a3' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center}
+.winkel-sorteer select:hover{border-color:var(--brand)}
+.winkel-sorteer select:focus-visible{outline:var(--focus-ring);outline-offset:2px}
+.winkel-sorteer option{background:var(--dark-card);color:var(--fg)}
+/* Smaller dan een gewone laptop passen de knoppen en het sorteren niet naast elkaar. Bij het scrollen blijft dan alleen de rij
+   knoppen staan. Hij loopt door tot de rand van het scherm: een half afgesneden knop zegt dat er meer is. Sorteren staat
+   eronder, met het woord erbij. Naast de rij lag het als knop met alleen pijltjes over "Lampen", en geen van de vier
+   testbezoekers wist wat die deed (25-12-2026). */
+@media (max-width:1279px){
+	.winkel-balk{display:contents}
+	.winkel-rij{margin:0 calc(50% - 50vw);padding:0.6rem calc(50vw - 50%);-webkit-mask-image:none;mask-image:none}
+	.winkel-balk:not(.winkel-balk--los) .winkel-rij{position:sticky;top:var(--nav-height);z-index:var(--z-sticky);background:var(--dark)}
+	.winkel-sorteer{gap:0.45rem;width:max-content;max-width:100%;margin-top:-0.35rem}
+	.winkel-sorteer label{position:static;width:auto;height:auto;clip:auto;order:1;color:var(--fg-muted);font-size:0.9375rem}
+	.winkel-sorteer svg{position:static;flex:none;color:var(--fg-muted)}
+	.winkel-sorteer select{order:2;width:auto;min-width:0;padding:0 1.5rem 0 0.15rem;border:0;border-radius:4px;background-position:right 0.25rem center;font-size:1rem;field-sizing:content}
+	.winkel-balk:has(.winkel-sorteer) ~ .winkel-raster{margin-top:0}
+}
+.winkel-actief{margin:0.5rem 0 0;color:var(--fg-muted)}
+.winkel-actief a{display:inline-block;padding:0.5rem 0.25rem;color:var(--brand);font-weight:600;text-underline-offset:3px}
+
+/* ------------------------------------------------------------------ de producten
+   Twee naast elkaar op een telefoon, tot vijf op een groot scherm. "dense": een vak dat naast een breed blok
+   overblijft, vult zich met het volgende product. */
+.winkel-raster{grid-template-columns:repeat(2, minmax(0, 1fr));grid-auto-flow:row dense;gap:1.6rem 0.75rem;margin-top:0.5rem}
+@media (min-width:600px){.winkel-raster{grid-template-columns:repeat(3, minmax(0, 1fr));gap:2.25rem 1.25rem;margin-top:0.75rem}}
+@media (min-width:900px){.winkel-raster{grid-template-columns:repeat(4, minmax(0, 1fr))}}
+@media (min-width:1200px){.winkel-raster:not(.winkel-raster--ruim){grid-template-columns:repeat(5, minmax(0, 1fr))}}
+.shop-empty{padding:4rem 1rem;border:1px dashed var(--border-strong);border-radius:var(--radius);text-align:center;color:var(--fg-muted)}
+.shop-empty p{margin:0 0 0.9rem}
+.shop-empty strong{color:var(--fg);font-size:1.1rem}
+
+/* Een blok van twee vakken breed (shop.json > winkel > uitgelicht): de set, en de sleutelhanger die je ter plekke typt */
+.winkel-vak{grid-column:span 2;display:grid;min-width:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--dark-card)}
+.winkel-vak--set{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)}
+@media (max-width:409px){.winkel-vak--set{grid-template-columns:minmax(0, 2fr) minmax(0, 3fr)}}
+.winkel-vak-beeld{position:relative;display:block;min-height:13rem;background:var(--dark-secondary)}
+.winkel-vak-beeld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.winkel-vak-tekst{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:clamp(0.9rem, 1.6vw, 1.4rem)}
+.winkel-vak-kop{margin:0;font-size:clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);line-height:1.12}
+.winkel-vak-kop a{color:var(--fg);text-decoration:none}
+.winkel-vak-kop a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.winkel-vak-wat{margin:0.4rem 0 0;color:var(--fg-muted);font-size:0.9375rem;line-height:1.4}
+.winkel-vak-prijs{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 0.6rem;margin:0.6rem 0 0.9rem;color:var(--fg-muted);font-size:var(--text-sm)}
+.winkel-vak .product-price{color:var(--fg);font:700 1.0625rem/1.25 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+.winkel-vak-prijs .product-price{font-size:1.375rem}
+.winkel-vak .btn{max-width:100%;padding:0.75rem 0.95rem;font-size:1rem;line-height:1.2}
+.winkel-vak--ontwerp{grid-template-rows:minmax(0, 1fr) auto}
+.winkel-vak--ontwerp .keychain-stage{display:flex;align-items:center;border:0;border-radius:0}
+.winkel-vak--ontwerp .winkel-vak-tekst{align-items:stretch}
+.winkel-vak--ontwerp .product-feit .product-price{margin-left:0.25rem}
+.winkel-vak-ontwerp{display:flex;gap:0.5rem;margin-top:0.75rem}
+.winkel-vak-ontwerp .keychain-input{flex:1 1 auto;width:auto;min-width:0;padding:0.7rem 0.9rem;font-size:1rem}
+.winkel-vak-ontwerp .btn{flex:none}
+
+/* Jouw idee: gestippeld is in de huisstijl "nog niet"; bij aanwijzen wordt de rand vol */
+.winkel-eigen{align-self:start;display:flex;flex-direction:column;justify-content:center;gap:0.4rem;aspect-ratio:4 / 5;padding:1rem;border:1.5px dashed var(--border-strong);border-radius:var(--radius);color:var(--fg-muted);line-height:1.35;text-align:center;text-decoration:none}
+.winkel-eigen strong{color:var(--brand);font-weight:700;font-size:1.0625rem}
+.winkel-eigen:hover{border-style:solid;border-color:var(--brand)}
+.winkel-eigen:focus-visible{outline:var(--focus-ring);outline-offset:3px}
+
+/* ------------------------------------------------------------------ onder de producten */
+.winkel-vraag{margin:1.75rem 0 0;padding:0.9rem 1rem;border:1px solid var(--border);border-radius:var(--radius);color:var(--fg-muted);line-height:1.5}
+@media (min-width:601px){.winkel-vraag{display:none}}
+.winkel-winkels.container{display:grid;gap:1.25rem 3rem;margin-top:clamp(2.5rem, 5vw, 4rem);padding-top:0;padding-bottom:clamp(1rem, 3vw, 2rem)}
+.winkel-winkels h2{margin:0 0 0.6rem;font-size:1.5rem}
+.winkel-winkels p{max-width:36em;margin:0 0 0.6rem;color:var(--fg-muted)}
+.winkel-winkels p a{color:var(--brand);text-underline-offset:3px}
+.winkel-winkels-lijst{margin:0;padding:0;list-style:none;border-top:1px solid var(--border)}
+.winkel-winkels-lijst li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;padding:0.6rem 0;border-bottom:1px solid var(--border);line-height:1.45}
+.winkel-winkels-lijst span{color:var(--fg-muted)}
+@media (min-width:900px){.winkel-winkels.container{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);align-items:start}}
+/* De tekst van een categorie: de kop links, de tekst ernaast */
+.winkel-uitleg.container{padding-top:0;padding-bottom:clamp(1rem, 3vw, 2rem)}
+/* Het laatste blok van de pagina houdt afstand tot de footer */
+main > :is(.winkel-uitleg, .winkel-winkels).container:last-child{padding-bottom:clamp(3rem, 6vw, 4rem)}
+.winkel-uitleg .category-text{max-width:none;margin:clamp(2rem, 4vw, 3rem) 0 0;padding-top:clamp(1.25rem, 2.5vw, 2rem);border-top:1px solid var(--border)}
 @media (min-width:900px){
-	.winkel-hero-in.container{grid-template-columns:minmax(0, 5fr) minmax(0, 7fr);gap:var(--space-12)}
+	.winkel-uitleg .category-text{display:grid;grid-template-columns:minmax(0, 4fr) minmax(0, 8fr);column-gap:3rem}
+	.winkel-uitleg .category-text > *{grid-column:2;min-width:0}
+	.winkel-uitleg .category-text > h2{grid-column:1;grid-row:1 / span 30}
 }
-/* Telefoon: de drie producten in een rij om doorheen te vegen, de tweede piept erachter vandaan */
-@media (max-width:899px){
-	.winkel-etalage{border-radius:22px}
-	.etalage-lijst{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-	.etalage-lijst::-webkit-scrollbar{display:none}
-	.etalage-stuk{flex:0 0 72%;scroll-snap-align:start}
-	.etalage-stuk--groot a{aspect-ratio:4 / 5}
-	.etalage-stuk--groot .etalage-naam{left:0.5rem;right:0.5rem;bottom:0.5rem;padding:0.55rem 0.75rem;font-size:0.9rem}
-}
-
-/* "Alle ontwerpen": de producten met filters, onder het vlak */
-.winkel-alles{scroll-margin-top:72px;outline:none}
-.winkel-alles .section-head{margin-bottom:1.25rem}
-
-/* ------------------------------------------------------------------ uitgelicht, tussen de producten
-   Over de hele breedte van het raster; shop.js zet ze op hun plek en verbergt ze zodra je filtert of sorteert. */
-.winkel-spot{grid-column:1 / -1}
-.winkel-alles .grid-products{grid-auto-flow:row dense}
-.winkel-spot--set{display:grid;grid-template-columns:minmax(0, 4fr) minmax(0, 7fr);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--dark-card)}
-/* De foto volgt de hoogte van de tekst (absoluut), anders maakt een staande foto het blok heel hoog */
-.winkel-spot-beeld{position:relative;display:block;min-height:18rem;background:var(--dark-secondary)}
-.winkel-spot-beeld img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-.winkel-spot-tekst{display:flex;flex-direction:column;justify-content:center;padding:clamp(1.5rem, 3.5vw, 3rem)}
-.winkel-spot-label{position:relative;height:24px;margin:0 0 1.1rem}
-.winkel-spot-label .etalage-label{top:0;left:0}
-.winkel-spot-kop{font-size:var(--kop-s);line-height:1.05;margin:0 0 0.75rem}
-.winkel-spot-kop a{color:var(--soft);text-decoration:none}
-.winkel-spot-kop .highlight{white-space:nowrap}
-.winkel-spot-kop a:hover{color:var(--soft);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.winkel-spot-intro{max-width:44ch;margin:0 0 1.5rem;color:var(--fg-muted);font-size:1.05rem;line-height:1.6}
-/* De som: eend + Joep + vlaai */
-.winkel-som{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.5rem;margin:0 0 1.75rem;padding:0;list-style:none}
-.winkel-som li{display:flex;align-items:center;gap:0.5rem}
-.winkel-som li + li::before{content:'+';content:'+' / '';align-self:center;margin-bottom:1.6rem;font:800 1.5rem/1 var(--font-display);color:var(--brand)}
-.winkel-som a{display:flex;flex-direction:column;align-items:center;gap:0.45rem;width:92px;color:var(--soft);font-size:var(--text-xs);line-height:1.3;text-align:center;text-decoration:none}
-.winkel-som a:hover{color:var(--brand)}
-.winkel-som img{width:76px;height:95px;object-fit:cover;border-radius:10px;background:var(--dark-secondary);transition:transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out)}
-.winkel-som a:hover img{transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--brand)}
-.winkel-spot-voet{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem}
-.winkel-spot-prijs{margin:0;font:700 1.85rem/1 var(--font-display);color:var(--soft)}
-.winkel-spot-prijs small{display:block;margin-top:0.35rem;font:500 var(--text-xs)/1.3 var(--font-body);color:var(--fg-muted)}
-.winkel-spot--ontwerp{margin:0}
-@media (max-width:899px){
-	.winkel-spot--set{grid-template-columns:minmax(0, 1fr)}
-	.winkel-spot-beeld{min-height:0;aspect-ratio:4 / 3}
-	/* De som op één regel: eend + Joep + vlaai */
-	.winkel-som{flex-wrap:nowrap;gap:0.3rem}
-	.winkel-som li{gap:0.3rem}
-	.winkel-som a{width:70px}
-	.winkel-som img{width:58px;height:72px}
-}
-
-/* Filterbalk (desktop): chips per groep. Het zijn echte checkboxes, dus toetsenbord en screenreader werken vanzelf. */
-.shop-filters{margin:0 0 1.25rem 0;padding:1.25rem 1.5rem;background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg)}
-.shop-filters-head,.shop-filters-foot,.shop-filters-backdrop,.shop-filter-toggle{display:none}
-.shop-filters-body{display:flex;flex-wrap:wrap;gap:1.25rem 2.5rem}
-.filter-group{min-width:0}
-.filter-group legend{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-muted);margin-bottom:0.6rem;padding:0}
-.chips{display:flex;flex-wrap:wrap;gap:0.5rem}
-.chip{position:relative;display:inline-flex}
-.chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.chip span{display:inline-flex;align-items:center;gap:0.45rem;padding:0.5rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--dark-secondary);color:var(--soft);font-size:0.88rem;cursor:pointer;transition:background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;user-select:none}
-.chip small{font-size:0.72rem;color:var(--fg-muted);font-variant-numeric:tabular-nums}
-.chip:hover span{border-color:var(--brand)}
-.chip input:checked + span{background:var(--brand);border-color:var(--brand);color:var(--dark);font-weight:600}
-.chip input:checked + span small{color:rgba(8,10,13,0.7)}
-.chip input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
-.chip.is-empty span{opacity:0.35;cursor:not-allowed}
-.chip.is-empty:hover span{border-color:var(--border)}
-
-.shop-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
-.shop-count{margin:0;color:var(--fg-muted);font-size:0.95rem}
-.shop-count strong{color:var(--soft)}
-.shop-sort{display:inline-flex;align-items:center;gap:0.6rem;font-size:0.88rem;color:var(--fg-muted);margin-left:auto}
-.shop-sort select{appearance:none;-webkit-appearance:none;background:var(--dark-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%237c838f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.9rem center;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--soft);font:inherit;padding:0.5rem 2.4rem 0.5rem 1rem;cursor:pointer}
-.shop-sort select:hover{border-color:var(--brand)}
-/* Focus: dezelfde ring als de rest van de site, zodat focus niet hetzelfde oogt als aanwijzen (28-11-2026) */
-.shop-sort select:focus-visible{border-color:var(--brand);outline:var(--focus-ring);outline-offset:2px}
-
-.shop-active{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin-bottom:1.25rem}
-.active-chip{display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 0.75rem;border-radius:var(--radius-full);border:1px solid rgba(3,188,202,0.4);background:var(--brand-glow);color:var(--soft);font:inherit;font-size:0.82rem;cursor:pointer}
-.active-chip:hover{border-color:var(--brand);color:var(--brand)}
-.active-chip span{font-size:0.7rem;opacity:0.8}
-.shop-active .btn-text{font-size:0.82rem;padding:0 0.25rem}
-
-.shop-empty{text-align:center;padding:4rem 1rem;border:1px dashed var(--border);border-radius:var(--radius-lg);color:var(--fg-muted)}
-.shop-empty p{margin-bottom:0.75rem}
-.shop-empty strong{color:var(--soft);font-size:1.1rem}
-
-/* Kaarten die na een filterkeuze verschijnen */
-.product-card.is-entering{animation:cardIn 0.35s cubic-bezier(0.4, 0, 0.2, 1)}
-@keyframes cardIn{from{opacity:0}to{opacity:1}}
-
-/* Mobiel: de filters worden een paneel dat van onderen inschuift */
-@media (max-width:900px){
-	.shop-filter-toggle{display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.1rem;font-size:0.9rem}
-	.shop-filter-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:var(--radius-full);background:var(--brand);color:var(--dark);font-size:0.7rem;font-weight:700}
-	.shop-count{order:3;width:100%}
-	.shop-filters{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;padding:0;max-height:85vh;max-height:85dvh;border-radius:var(--radius-lg) var(--radius-lg) 0 0;border-bottom:0;display:flex;flex-direction:column;transform:translateY(100%);visibility:hidden;transition:transform 0.3s ease, visibility 0s 0.3s;box-shadow:0 -16px 48px rgba(0,0,0,0.5)}
-	.shop-filters[aria-hidden="false"]{transform:none;visibility:visible;transition:transform 0.3s ease}
-	.shop-filters-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border);flex-shrink:0}
-	.shop-filters-head h2{margin:0;font-size:1.15rem;display:block}
-	.shop-filters-head h2::before{display:none}
-	.shop-filters-body{flex-direction:column;flex-wrap:nowrap;gap:1.5rem;padding:1.25rem;overflow-y:auto;-webkit-overflow-scrolling:touch}
-	.chip span{padding:0.65rem 1.05rem;font-size:0.95rem}
-	.shop-filters-foot{display:flex;gap:0.75rem;padding:1rem 1.25rem;padding-bottom:calc(1rem + env(safe-area-inset-bottom));border-top:1px solid var(--border);flex-shrink:0}
-	.shop-filters-foot .btn{flex:1;text-align:center;padding:0.8rem 1rem}
-	.shop-filters-backdrop{display:block;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity 0.3s}
-	.shop-filters-backdrop.is-open{opacity:1;pointer-events:auto}
-}
-
-/* Winkelwagen: artikelen en suggesties scrollen samen */
-.cart-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.cart-scroll .cart-items{flex:none;overflow:visible}
-.cart-suggest{padding:0.5rem 1rem 1.5rem}
-.cart-suggest h3{font-family:var(--font-body);font-size:0.7rem;font-weight:500;text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-muted);margin:0 0 0.75rem 0}
-.cart-suggest-list{display:flex;flex-direction:column;gap:0.5rem}
-.cart-suggest-item{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:0.85rem;padding:0.6rem;border:1px dashed var(--border);border-radius:var(--radius)}
-.cart-suggest-item img{width:48px;height:60px;object-fit:cover;border-radius:6px;display:block}
-.cart-suggest-item div{display:flex;flex-direction:column;min-width:0}
-.cart-suggest-item a{color:var(--soft);text-decoration:none;font-size:0.9rem;font-weight:600}
-.cart-suggest-item a:hover{color:var(--brand)}
-.cart-suggest-item span{font-size:0.85rem;color:var(--fg-muted)}
-.cart-suggest-add{width:36px;height:36px;border-radius:50%;border:1px solid var(--brand);background:transparent;color:var(--brand);font-size:1.25rem;line-height:1;cursor:pointer}
-.cart-suggest-add:hover{background:var(--brand);color:var(--dark)}
-/* In de etalage staat het label 3D-weergave rechtsboven, want onderaan staan naam en prijs (audit 27-11-2026) */
-.etalage-weergave{left:auto;right:0.5rem;top:0.5rem;bottom:auto}
-/* Op een smalle tegel passen de twee labels niet naast elkaar (3D-weergave lag over "Tot 26 december"): dan staat het eronder (25-12-2026) */
-.etalage-stuk:not(.etalage-stuk--groot) .etalage-label + .etalage-weergave{left:0.5rem;right:auto;top:calc(0.5rem + 22px + 0.35rem)}
-@media (max-width:899px){.etalage-stuk--groot .etalage-label + .etalage-weergave{left:0.7rem;right:auto;top:calc(0.7rem + 24px + 0.35rem)}}
-/* Op de smalste telefoons (320 px) werd "In winkelwagen" in twee kolommen afgekapt: daar één kaart per rij */
-@media (max-width:359px){.grid-products{grid-template-columns:minmax(0, 1fr)}}
+.winkel-samenstellen.container{padding-top:0}
 
 /* Samensteller (src/templates/samensteller.js): kerstornamenten aantikken met de setprijs erbij (9-12-2026).
    Gekozen tegels krijgen de blokschaduw van de huisstijl; de prijstrap kleurt mee met wat je kiest.
@@ -322,6 +251,5 @@
 /* Breed sfeerbeeld op een categoriepagina (shop.json > categoryPages > beeld) */
 .category-beeld{margin:clamp(2.5rem, 5vw, 3.5rem) 0 0 0;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
 .category-beeld img{display:block;width:100%;height:auto}
-/* Het setvoordeel in de winkelwagen (cart-ui.js) */
-.cart-voordeel{display:flex;justify-content:space-between;gap:1rem;margin:0.5rem 0 0 0;padding:0.6rem 0.75rem;border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:0.875rem;color:var(--fg)}
-.cart-voordeel span:last-child{flex:none;color:var(--ok);font-family:var(--font-mono)}
+/* De vragen recht onder hun kop */
+.shop-vragen .faq{margin:0}

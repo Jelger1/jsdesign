@@ -147,6 +147,7 @@ body[data-page="home"]{--section-space:var(--section-space-compact)}
 	.category-tile-text{padding:1rem}
 	.category-tile-text strong{font-size:1.1rem}
 	.category-tile-text span{font-size:0.8rem}
+	@media (max-width:22.4em){.category-tile-text span, .category-tile-text strong::after{display:none}} /* de tekst kwam hier over het product heen, en het pijltje viel alleen op een regel */
 	.usp-list strong{font-size:0.88rem}
 	.hero-assurance{flex-direction:column;gap:0.4rem}
 }

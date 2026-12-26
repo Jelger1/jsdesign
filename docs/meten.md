@@ -11,12 +11,13 @@ Nooit persoonsgegevens of wat iemand typt. Ook `item_variant` in de ecommerce-it
 | Gebeurtenis | Wanneer | Velden |
 |---|---|---|
 | `view_item` | een productpagina | ecommerce (product, prijs) |
-| `add_to_cart` | in de winkelwagen | ecommerce, `source` (waar de knop stond) |
+| `add_to_cart` | in de winkelwagen | ecommerce, `source` (waar de knop stond, ook `setblok`: het blok met de set in de webshop) |
 | `begin_checkout` | naar afrekenen | ecommerce |
+| `wagen_voorstel` | een voorstel in de winkelwagen overgenomen: de hele set in plaats van losse delen, of een lamp met wifi | `soort` (`set` of `wifi`) |
 | `generate_lead` | bestelling, contactformulier, maatwerk- of printaanvraag | `lead_type`, `item_id` (product), ecommerce bij een bestelling |
 | `sign_up` | aanmelding nieuwsbrief | `method`, `bron` (waar het formulier stond) |
 | `keychain_download`, `keychain_mail` | sleutelhangerontwerp gedownload of gemaild | `text_length` |
-| `chat_open` | de bezoeker opent Jelly-bot | geen |
+| `chat_open` | de bezoeker opent Jelly-bot | `via` (`pagina`) als dat met een link op de pagina gebeurt, zoals op een productpagina; anders geen |
 | `chat_vraag` | een vraag aan Jelly-bot | `via` (`tip` of `typen`); nooit de vraag zelf |
 | `chat_naar_jelger` | "Stuur je vraag naar Jelger" | geen |
 | `contact_klik` | een klik naar het contactformulier | `link_tekst`, `onderdeel` (header, footer of sectie), `onderwerp` |
@@ -30,15 +31,17 @@ Nooit persoonsgegevens of wat iemand typt. Ook `item_variant` in de ecommerce-it
 - één GA4-gebeurtenistag ("GA4 - gebeurtenissen van de site") met gebeurtenisnaam `{{Event}}` en de velden hierboven
   als parameters (`item_id` heet in GA4 `product_id`);
 - één trigger ("Gebeurtenissen van de site"): een aangepaste gebeurtenis met de lijst hierboven als regex;
-- dertien gegevenslaagvariabelen ("DLV - …").
+- veertien gegevenslaagvariabelen ("DLV - …").
 
 Importeren: Tag Manager > Beheer > Container importeren > kies het bestand > werkruimte "Bestaande" (Default
-Workspace) > **Samenvoegen** > "Conflicterende tags, triggers en variabelen hernoemen" > Bevestigen. Daarna
-**Voorbeeld** (testen) en **Verzenden** (publiceren).
+Workspace) > **Samenvoegen** > "Conflicterende tags, triggers en variabelen overschrijven" > Bevestigen. Daarna
+**Voorbeeld** (testen) en **Verzenden** (publiceren). Overschrijven, omdat dit bestand al eens is geïmporteerd: met
+"hernoemen" krijg je alles dubbel en telt elke gebeurtenis twee keer.
 
 Stand 30-11-2026: dit bestand is geïmporteerd en gepubliceerd (versie 2 van GTM-5RSJNWH6; gecontroleerd in de publieke
-gtm.js). Testen in **Voorbeeld**: klik op de site eerst "Alles accepteren" in de cookiemelding, anders laadt Tag
-Manager niet en vuurt er niets. **Tagdekking** blijft laag: hij telt alleen bezoeken mét toestemming.
+gtm.js). Daarna kwam `wagen_voorstel` met het veld `soort` erbij (nieuwe webshop, 25-12-2026): dat komt pas in GA4 als
+het bestand opnieuw is geïmporteerd. Testen in **Voorbeeld**: klik op de site eerst "Accepteren" in de cookiemelding,
+anders laadt Tag Manager niet en vuurt er niets. **Tagdekking** blijft laag: hij telt alleen bezoeken mét toestemming.
 
 Plak **nooit** de installatiecode van Tag Manager in de head, ook niet de variant voor de **Google-taggateway**
 (`j.src='/4tmm'+dl`). De gewone code laadt Tag Manager vóór de toestemming (AVG) en wordt door de CSP geblokkeerd.
@@ -82,7 +85,9 @@ niet in: zonder JavaScript kan niemand toestemming geven.
 - Standaardgebeurtenissen (sinds 7-12-2026, `src/js/meta.js`): `track()` in `util.js` zet `view_item` om naar
   `ViewContent`, `add_to_cart` naar `AddToCart`, `begin_checkout` naar `InitiateCheckout` en `generate_lead` naar
   `Lead` (met `content_category` = `lead_type`, of `bestelling` bij een bestelling). Ze bevatten `content_ids`,
-  `contents`, `value` en `currency`, net als GA4, en nooit getypte tekst. Gebeurtenissen van vóór de toestemming wachten
+  `contents`, `value` en `currency`, net als GA4, en nooit getypte tekst. Het productnummer is dat uit de productfeed
+  (`feed_id`, bij meer uitvoeringen met de uitvoering erachter: `helio-lamp-led`), zodat Meta het product herkent; GA4
+  houdt `item_id`. Gebeurtenissen van vóór de toestemming wachten
   in het geheugen van de pagina en gaan weg zodra de bezoeker marketing accepteert. Een bestelling is een aanvraag
   (betalen gebeurt later), dus `Lead` en geen `Purchase`.
 - De pixel stuurt uit zichzelf ook klikken op knoppen (`SubscribedButtonClick`) en paginagegevens (titel, JSON-LD).
@@ -97,7 +102,7 @@ niet in: zonder JavaScript kan niemand toestemming geven.
 - **Beheer > Gegevensweergave > Belangrijke gebeurtenissen:** `generate_lead` en `sign_up` (verschijnen pas nadat ze
   een keer zijn binnengekomen; je kunt ze ook vooraf aanmaken met precies die naam).
 - **Beheer > Aangepaste definities > Aangepaste dimensie maken** (bereik: gebeurtenis): `lead_type`, `via`,
-  `onderdeel`, `link_tekst`, `onderwerp`, `bron`, `source`, `product_id`.
+  `onderdeel`, `link_tekst`, `onderwerp`, `bron`, `source`, `soort`, `product_id`.
 - **Beheer > Gegevensverzameling en -aanpassing > Gegevensbewaring:** 14 maanden.
 - **Beheer > Gegevensstreams > de stream > Gegevens verbergen:** naast E-mailadres ook **URL-queryparametersleutels**
   aan, met de sleutel `tekst`. De sleutelhangerteaser stuurt de getypte tekst als `?tekst=` naar de productpagina;
