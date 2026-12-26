@@ -120,7 +120,7 @@ test('kennisbank: verzenden, terugsturen en nieuwe ontwerpen staan erin', { skip
 	assert.match(w.terugsturen.kapot, /herstel, vervanging of geld terug.*ook bij eigen kleuren/);
 	assert.match(w.nieuwOntwerp, /alleen voor bedrijven en verenigingen/);
 	const regel = function (id) { return w.producten.find(function (p) { return p.id === id; }).verzending; };
-	const teWeinig = '; één stuk is te weinig om te verzenden (minimum ' + minimum + ')';
+	const teWeinig = ', maar pas als de producten samen ' + minimum + ' of meer kosten: één stuk is daarvoor te weinig';
 	assert.equal(regel('koempel-eend'), 'pakket ' + pakket + teWeinig);
 	assert.equal(regel('vlaai-sleutelhanger'), 'brievenbuspakje ' + brievenbus + teWeinig);
 	assert.equal(regel('helio-lamp'), 'pakket ' + pakket);

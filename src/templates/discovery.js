@@ -108,9 +108,11 @@ function verzendRegel(site, p) {
 	const tarief = (s.tarieven || {})[h.verzendTarief(site, p)];
 	if (p.sale !== 'cart' || !tarief) return undefined;
 	const prijzen = p.variants.map(function (v) { return v.price; });
-	const teLaag = Math.min.apply(null, prijzen) < s.minimum;
-	return tarief.label.toLowerCase() + ' ' + h.euro(tarief.prijs)
-		+ (teLaag ? (Math.max.apply(null, prijzen) < s.minimum ? '; één stuk is' : '; de goedkoopste uitvoering is') + ' te weinig om te verzenden (minimum ' + h.euro(s.minimum) + ')' : '');
+	const kosten = tarief.label.toLowerCase() + ' ' + h.euro(tarief.prijs);
+	if (Math.min.apply(null, prijzen) >= s.minimum) return kosten;
+	// Het minimum staat in de zin zelf: tussen haakjes liet Jelly-bot het bedrag vaak weg (proef van 26-12-2026)
+	return kosten + ', maar pas als de producten samen ' + h.euro(s.minimum) + ' of meer kosten: '
+		+ (Math.max.apply(null, prijzen) < s.minimum ? 'één stuk' : 'de goedkoopste uitvoering') + ' is daarvoor te weinig';
 }
 
 // Kan dit product terug? Per product, want uit de algemene regel haalde hij dat een gewone Koempel-eend niet terug kan, omdat
