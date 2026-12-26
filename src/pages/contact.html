@@ -37,12 +37,13 @@
 			</div>
 			<div class="form-group">
 				<label for="cf-message">Bericht</label>
-				<textarea id="cf-message" name="message" rows="4" required placeholder="Wat heb je nodig, voor wie, en wanneer moet het klaar zijn?"></textarea>
+				<textarea id="cf-message" name="message" rows="4" required maxlength="5000" placeholder="Wat heb je nodig, voor wie, en wanneer moet het klaar zijn?"></textarea>
 			</div>
 			{{nieuwsbriefCheckbox}}
 			{{privacyCheckbox}}
 			<noscript><p class="form-msg form-msg-error">Zet JavaScript aan om dit formulier te versturen.</p></noscript>
 			<button type="submit" class="btn primary btn-block" disabled>Verstuur bericht</button>
+			{{knopHulp}}
 			<p id="form-msg" class="form-msg" aria-live="polite"></p>
 		</div>
 	</form>

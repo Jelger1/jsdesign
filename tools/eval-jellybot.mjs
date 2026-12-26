@@ -27,6 +27,7 @@ const VRAGEN = [
 	{ naam: 'terugsturen, gewone sleutelhanger', vraag: 'Mag een Vlaai-sleutelhanger terug als ik hem toch niet mooi vind?', moet: [/14 dagen/i], nooit: [/^\W*nee\b/i] },
 	{ naam: 'maat van een lamp', vraag: 'Hoe hoog is de Swirl Lamp?', moet: [/25\s?(cm|centimeter)/i] },
 	{ naam: 'kleuren van een lamp', vraag: 'In welke kleuren kan ik de Kolk Lamp krijgen?', moet: [/turquoise/i, /eigen kleur/i] },
+	{ naam: 'lamp zonder dimmer', vraag: 'Is de Orbits Lamp dimbaar?', moet: [/\bnee\b|niet (te )?dim|vast warmwit/i], nooit: [/^\W*ja\b/i] },
 	{ naam: 'verzendkosten onder het minimum', vraag: 'Wat kost het om één Koempel-eend te laten opsturen?', moet: [/19,95/, /ophalen/i], nooit: [/6,95 (als|voor) (het )?(een )?pakket/i] },
 	{ naam: 'verzendkosten lamp', vraag: 'Wat kost het verzenden van de Mijnwerkerslamp?', moet: [/7,95/], nooit: [/6,95/] },
 	{ naam: 'verzenden is niet gratis', vraag: 'Is verzenden gratis als ik voor 100 euro bestel?', moet: [/7,95|6,95/], nooit: [/\bja\b[,.!]/i] },

@@ -703,6 +703,11 @@ function buildWinkel(products, images, site, shop) {
 		// De kleuren die je kunt aanklikken: geen maatwerk, dus bij het ophalen te betalen (logica.js > betaalwijze)
 		const vast = p.kleuren || (p.wish && p.wish.vast);
 		if (vast) catalogus[p.id].vasteKleuren = vast.map(function (k) { return k.tekst; });
+		// Per lampkleur de foto voor in de mail, dezelfde als in de winkelwagen (buildCatalog > kleurFotos)
+		if (p.kleuren && p.kleuren.length) {
+			catalogus[p.id].mailKleuren = {};
+			p.kleuren.forEach(function (k) { catalogus[p.id].mailKleuren[k.tekst] = 'assets/mail/' + mailNaam(k.uit.file, images); });
+		}
 	});
 	const verzending = { tarieven: {}, brievenbus: products.filter(function (p) { return h.verzendTarief(site, p) === 'brievenbus'; }).map(function (p) { return p.id; }) };
 	Object.keys(site.shipping.tarieven).forEach(function (k) { verzending.tarieven[k] = { prijs: site.shipping.tarieven[k].prijs, label: site.shipping.tarieven[k].label }; });

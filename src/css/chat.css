@@ -44,6 +44,7 @@
 .chat-bot{align-self:flex-start;background:var(--dark-secondary);border:1px solid var(--border);border-bottom-left-radius:0.3rem;color:var(--fg)}
 .chat-jij{align-self:flex-end;background:var(--brand);color:var(--dark);font-weight:500;border-bottom-right-radius:0.3rem;white-space:pre-wrap}
 .chat-fout{align-self:flex-start;background:transparent;border:1px solid var(--danger);border-bottom-left-radius:0.3rem;color:var(--fg)}
+.chat-herstel{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 0.9rem}
 .chat-typt{display:flex;gap:5px;padding:0.85rem 1rem}
 .chat-typt span{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:chat-typt 1.2s infinite ease-in-out}
 .chat-typt span:nth-child(1){background:var(--raspberry)}
@@ -125,7 +126,7 @@
 }
 /* Ruimte onderaan de footer (normaal 2rem), zodat de knop de laatste regels niet afdekt. Daarom staat dit bestand
    na footer.css in build.js */
-@media (max-width:900px){.site-footer{padding-bottom:6.5rem}}
+@media (max-width:1000px){.site-footer{padding-bottom:6.5rem}}
 
 @media (prefers-reduced-motion:reduce){
 	.chat-venster{animation:none}

@@ -43,7 +43,7 @@ function llms(ctx, full) {
 		'',
 		'- Studio: ' + site.name + ' (voorheen JelgerS3D), eenmanszaak van ' + site.owner + ', ' + [site.address && site.address.city, site.region].filter(Boolean).join(', ') + '. KvK ' + site.kvk + '.',
 		'- Bestellen in de webshop gaat via een aanvraag: je krijgt eerst persoonlijk contact en betaalt pas na bevestiging. Ophalen in ' + site.pickupLocation + ' kan.',
-		'- 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht; aanleveren als ' + ps.formats + '.',
+		'- 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht (incl. btw); aanleveren als ' + ps.formats + '.',
 		'',
 		'## Diensten',
 		''
@@ -155,6 +155,7 @@ function kennis(ctx) {
 		webshop: {
 			url: site.url + '/webshop.html',
 			bestellen: 'Een bestelling is een aanvraag: eerst persoonlijk contact, betalen pas na bevestiging.',
+			prijzen: 'De prijzen in de webshop en van de 3D-printservice zijn inclusief btw, zonder verzendkosten. De prijs van een nieuw 3D-model is exclusief btw.',
 			// Keuze eigenaar, 25-12-2026 (voorwaarden, art. 4)
 			betalen: {
 				standaard: 'Een product in een standaarduitvoering, ook in een kleur die op de productpagina te kiezen is: ophalen in ' + site.pickupLocation + ' is contant betalen bij het ophalen. Laten verzenden is vooraf betalen, met een betaalverzoek dat de klant na zijn akkoord krijgt.',
@@ -171,7 +172,7 @@ function kennis(ctx) {
 				hoe: site.url + '/herroepen.html',
 				garantie: site.url + '/garantie.html'
 			},
-			nieuwOntwerp: 'Een nieuw 3D-model ontwerpt Jelger alleen voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). Dat geldt ook voor een model van een gebouw. Voor particulieren maakt hij geen nieuw ontwerp, dus ook geen model van hun eigen huis. Een particulier kan wel een eigen 3D-bestand laten printen via de 3D-printservice, en de Custom Lightbox en de sleutelhanger met eigen tekst bestellen.',
+			nieuwOntwerp: 'Een nieuw 3D-model ontwerpt Jelger alleen voor bedrijven en verenigingen, vanaf €50 per 3D-model (excl. btw). De prints komen daar nog bij. Het 3D-bestand blijft van Jelger, tenzij ze iets anders afspreken. Dat geldt ook voor een model van een gebouw. Voor particulieren maakt hij geen nieuw ontwerp, dus ook geen model van hun eigen huis. Een particulier kan wel een eigen 3D-bestand laten printen via de 3D-printservice, en de Custom Lightbox en de sleutelhanger met eigen tekst bestellen.',
 			categorieen: (site.categoryPages || []).map(function (cat) { return { naam: cat.label, url: site.url + '/' + cat.slug + '.html' }; }),
 			producten: ctx.products.map(function (p) {
 				return Object.assign({ id: p.id, naam: p.name, prijs: prijs(p), url: site.url + '/' + h.productUrl(p), type: site.types[p.type].label, collectie: site.collections[p.collection].label, verkoop: p.sale },

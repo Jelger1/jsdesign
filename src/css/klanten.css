@@ -24,6 +24,9 @@
 .klanten-rij li:hover img{opacity:1}
 .klanten-band.is-slepen .klanten-rij li:hover img{opacity:0.65}
 
+/* Een licht contrastthema: de logo's zijn wit, dus daar donker */
+@media (forced-colors:active) and (prefers-color-scheme:light){.klanten-rij img,.klanten-rij li:hover img{filter:invert(1);opacity:1}}
+
 @media (max-width:900px){.klanten{--klanten-schaal:0.88}}
 @media (max-width:600px){.klanten{--klanten-schaal:0.76}}
 

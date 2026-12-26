@@ -87,7 +87,7 @@ function keychainBuyBox(product, ctx, root) {
 	return '<form class="keychain-form" data-keychain-form data-product="' + h.esc(product.id) + '" data-variant="' + h.esc(variant.id) + '" novalidate>\n'
 		+ '\t\t\t<div class="keychain-field">\n'
 		+ '\t\t\t\t<label for="kc-text">' + h.esc(product.personalize.label) + ' <small data-keychain-count aria-hidden="true"></small></label>\n'
-		+ '\t\t\t\t<input type="text" id="kc-text" class="keychain-input" data-keychain-input placeholder="' + h.esc(product.personalize.placeholder) + '" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="kc-hint">\n'
+		+ '\t\t\t\t<input type="text" id="kc-text" class="keychain-input" data-keychain-input placeholder="' + h.esc(product.personalize.placeholder) + '" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="kc-hint">\n'
 		+ '\t\t\t\t<p class="keychain-hint" id="kc-hint" data-keychain-hint data-leeg="Vul eerst je straatnaam in.">Typ je straatnaam om je ontwerp te zien.</p>\n'
 		+ '\t\t\t</div>\n'
 		+ productBon(product, ctx, root)
@@ -143,7 +143,7 @@ function buyBox(product, ctx, root) {
 			+ '\t\t\t\t<div class="form-group"><label for="rq-size">Gewenste afmeting</label><input type="text" id="rq-size" name="size" placeholder="Bijv. 20 cm breed"></div>\n'
 			+ '\t\t\t\t<div class="form-group form-group-narrow"><label for="rq-qty">Aantal</label><input type="number" id="rq-qty" name="quantity" min="1" value="1" inputmode="numeric"></div>\n'
 			+ '\t\t\t</div>\n'
-			+ '\t\t\t<div class="form-group"><label for="rq-text">Wat wil je laten maken? <span aria-hidden="true">*</span></label><textarea id="rq-text" name="text" rows="3" required placeholder="Je logo, naam of idee, en waar hij komt te staan"></textarea></div>\n'
+			+ '\t\t\t<div class="form-group"><label for="rq-text">Wat wil je laten maken? <span aria-hidden="true">*</span></label><textarea id="rq-text" name="text" rows="3" required maxlength="3000" placeholder="Je logo, naam of idee, en waar hij komt te staan"></textarea></div>\n'
 			+ '\t\t\t' + h.uploadField(ctx.site, 'offerte', { label: 'Je logo of afbeelding', hint: 'Het liefst als SVG, PDF of een scherpe PNG. Nog niet bij de hand? Dan mail je het later.' }) + '\n'
 			+ '\t\t\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 			+ '\t\t\t' + h.nieuwsbriefCheckbox('rq-nieuwsbrief') + '\n'
@@ -213,7 +213,7 @@ function wensVeld(product) {
 	const tekstBij = wens.variant || '';
 	return '\t\t\t<div class="pdp-wish"' + (kleur ? ' data-kleur-wens hidden' : (tekstBij ? ' data-tekst-bij="' + h.esc(tekstBij) + '"' + (product.variants[0].id === tekstBij ? '' : ' hidden') : '')) + '>\n'
 		+ '\t\t\t\t<label for="pdp-wish">' + h.esc(wens.label) + '</label>\n'
-		+ '\t\t\t\t<input type="text" id="pdp-wish" name="wish" maxlength="' + (kleur ? 50 : (wens.max || 60)) + '" autocomplete="off" placeholder="' + h.esc(wens.placeholder) + '" aria-describedby="pdp-wish-hint">\n'
+		+ '\t\t\t\t<input type="text" id="pdp-wish" name="wish" maxlength="' + (kleur ? 50 : (wens.max || 60)) + '" placeholder="' + h.esc(wens.placeholder) + '" aria-describedby="pdp-wish-hint">\n'
 		+ '\t\t\t\t<p class="pdp-wish-hint" id="pdp-wish-hint">' + h.esc(wens.hint) + ' Met ' + eigenKeuze(product) + ' kan het product niet retour, want dat maak ik dan alleen voor jou.</p>\n'
 		+ (tekstBij ? '\t\t\t\t<p class="field-error" id="pdp-wish-fout" data-tekst-fout data-leeg="' + h.esc(wens.leeg || 'Vul je tekst in.') + '" role="alert" hidden></p>\n' : '')
 		+ '\t\t\t</div>\n';
@@ -255,7 +255,9 @@ function kleurKeuze(product, ctx, root) {
 			return '\t\t\t\t\t<label class="staal" title="' + h.esc(k.naam) + '">' + invoer(k, i) + staal(lamp ? null : k.vlakken, k) + '<span class="sr-only">' + h.esc(k.naam) + '</span></label>';
 		}).join('\n') + '\n'
 		+ '\t\t\t\t\t<label class="staal staal--eigen">' + invoerEigen + '<span class="staal-tekst">Eigen</span><span class="sr-only"> kleuren</span></label>\n'
-		+ '\t\t\t\t</div>\n\t\t\t</fieldset>\n';
+		+ '\t\t\t\t</div>\n'
+		+ (beginUit(product) ? '\t\t\t\t<p class="pdp-wish-hint">Met de lamp aan lijkt de kap geler.</p>\n' : '')
+		+ '\t\t\t</fieldset>\n';
 }
 
 const STAAL_EIGEN = '<span class="kleur-staal kleur-staal-eigen" aria-hidden="true"></span>';
@@ -343,7 +345,7 @@ function zekerheden(product, ctx, root) {
 	if (product.sale === 'cart') {
 		const eigen = eigenKeuze(product);
 		regels.push('<strong>Je betaalt nu niets.</strong> Ik neem eerst contact met je op, meestal binnen 3 tot 4 werkdagen.');
-		regels.push('<strong>Speciaal voor jou 3D-geprint.</strong> ' + (product.personalize ? 'Na je akkoord en betaling' : 'Als alles rond is,') + ' in ongeveer 1 week klaar. Nodig voor een bepaalde dag? Zet die bij je aanvraag.');
+		regels.push((product.personalize ? '<strong>Speciaal voor jou 3D-geprint.</strong> Na je akkoord en betaling' : '<strong>Geprint na je bestelling.</strong> Als alles rond is,') + ' in ongeveer 1 week klaar. Nodig voor een bepaalde dag? Zet die bij je aanvraag.');
 		regels.push(product.personalize
 			? '<strong>Kan niet retour.</strong> Hij krijgt jouw tekst, dus controleer je spelling goed.'
 			: '<strong>14 dagen bedenktijd.</strong>' + (eigen ? ' Alleen niet met ' + eigen + ', want dat maak ik voor jou alleen.' : ' Niet tevreden? Dan mag hij terug.'));

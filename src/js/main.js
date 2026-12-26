@@ -32,6 +32,7 @@ import { initAnker } from './anker.js';
 import { initChat } from './chat.js';
 import { initMeten } from './meten.js';
 import { initSamensteller } from './samensteller.js';
+import { initFoutAdres } from './fout-adres.js';
 
 const page = document.body.dataset.page;
 
@@ -67,4 +68,6 @@ initVoorbeeld(); // het beeld naast de muis bij de bewijsregels (Wat ik kan, en 
 initKijk(); // het kijklabel bij de muis boven projectbeelden en productfoto's; na de winkel en de rails, die de kaarten neerzetten
 initChat(); // Jelly-bot rechtsonder, op elke pagina behalve afrekenen
 initMeten(); // klikken naar het contactformulier (de rest meten de onderdelen zelf, zie docs/meten.md)
+initFoutAdres(); // 404.html: een adres met een streep of hoofdletter te veel; doet elders niets
 initTransition(); // als laatste: andere klik-afhandelingen gaan voor
+document.documentElement.classList.add('js-klaar'); // alles draait: de hulpregel onder een verzendknop is niet nodig (pages.css > .knop-hulp)

@@ -17,10 +17,11 @@
 		<div class="form-group"><label for="hr-email">E-mailadres <span class="form-optioneel">(voor de bevestiging)</span></label><input type="email" id="hr-email" name="email" required autocomplete="email"></div>
 	</div>
 	<div class="form-group"><label for="hr-bestelling">Aanvraagnummer of datum van je aanvraag <span class="form-optioneel">(het nummer staat in de mail die je toen kreeg)</span></label><input type="text" id="hr-bestelling" name="bestelling" required placeholder="Bijv. JS3D-MH4K2Q7"></div>
-	<div class="form-group"><label for="hr-producten">Welke producten? <span class="form-optioneel">(niet verplicht)</span></label><textarea id="hr-producten" name="producten" rows="3" aria-describedby="hr-producten-hint"></textarea><p class="form-hint" id="hr-producten-hint">Laat dit leeg als je de hele bestelling herroept.</p></div>
+	<div class="form-group"><label for="hr-producten">Welke producten? <span class="form-optioneel">(niet verplicht)</span></label><textarea id="hr-producten" name="producten" rows="3" maxlength="1000" aria-describedby="hr-producten-hint"></textarea><p class="form-hint" id="hr-producten-hint">Laat dit leeg als je de hele bestelling herroept.</p></div>
 	<p class="form-msg" id="herroep-msg" role="alert"></p>
 	<noscript><p class="form-msg form-msg-error">Zet JavaScript aan om dit formulier te versturen.</p></noscript>
 	<button type="submit" class="btn btn-primary btn-block" disabled>Herroeping bevestigen</button>
+	{{knopHulp}}
 </form>
 <div class="request-success" data-herroep-klaar hidden tabindex="-1">
 	<strong>Je herroeping is verstuurd</strong>

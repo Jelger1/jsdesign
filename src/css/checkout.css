@@ -133,6 +133,7 @@
 .thanks-raster{max-width:1080px}
 .thanks-raster .thanks-intro{margin-bottom:1.75rem}
 .thanks-raster .thanks-order{margin-bottom:2.5rem}
+.thanks-opmerking span{white-space:pre-line;overflow-wrap:anywhere}
 .thanks-raster .thanks-verder h2{margin:0 0 1.5rem;font-size:1.5rem;line-height:1.25;color:var(--soft)}
 .thanks-raster .thanks-newsletter{max-width:none;margin:2.5rem 0}
 .thanks-raster .thanks-actions{justify-content:flex-start;margin:0}
@@ -192,10 +193,11 @@
 .upload-icon{flex:0 0 auto;color:var(--brand)}
 .upload-drop-text{font-size:0.92rem;line-height:1.45}
 .upload-drop-text strong{color:var(--soft)}
-.upload-list{list-style:none;margin:0.5rem 0 0 0;padding:0;display:grid;gap:0.4rem}
+.upload-list{list-style:none;margin:0.5rem 0 0 0;padding:0;display:grid;grid-template-columns:minmax(0, 1fr);gap:0.4rem} /* minmax: een lange bestandsnaam duwde "Verwijderen" van het scherm */
 .upload-list:empty{display:none}
 .upload-item{display:flex;align-items:center;gap:0.75rem;padding:0.55rem 0.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--dark);font-size:0.88rem}
 .upload-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
 .upload-size{flex:0 0 auto;color:var(--fg-muted)}
+[data-upload-fout],.request-form .checkout-msg{overflow-wrap:anywhere} /* de meldingen noemen de bestandsnaam */
 .upload-remove{flex:0 0 auto;border:0;background:none;padding:0.2rem 0.35rem;color:var(--brand);font:inherit;font-size:0.85rem;cursor:pointer;text-decoration:underline}
 .upload-hint{margin:0.45rem 0 0 0;font-size:0.82rem;color:var(--fg-muted);line-height:1.5}

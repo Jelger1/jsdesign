@@ -6,7 +6,7 @@ function field(opts) {
 	const id = 'co-' + opts.name;
 	const required = opts.required !== false;
 	const control = opts.type === 'textarea'
-		? '<textarea id="' + id + '" name="' + opts.name + '" rows="3"' + (opts.placeholder ? ' placeholder="' + h.esc(opts.placeholder) + '"' : '') + (opts.hint ? ' aria-describedby="' + id + '-hint"' : '') + '></textarea>'
+		? '<textarea id="' + id + '" name="' + opts.name + '" rows="3"' + (opts.max ? ' maxlength="' + opts.max + '"' : '') + (opts.placeholder ? ' placeholder="' + h.esc(opts.placeholder) + '"' : '') + (opts.hint ? ' aria-describedby="' + id + '-hint"' : '') + '></textarea>'
 		: '<input type="' + (opts.type || 'text') + '" id="' + id + '" name="' + opts.name + '"'
 			+ (required ? ' required' : '')
 			+ (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : '')
@@ -108,7 +108,7 @@ function checkoutPage(ctx) {
 		+ '\t\t\t</fieldset>\n'
 		+ '\t\t\t<fieldset>\n'
 		+ '\t\t\t\t<legend>Nog iets?</legend>\n'
-		+ '\t\t\t\t' + field({ name: 'notes', label: 'Opmerkingen', type: 'textarea', required: false,
+		+ '\t\t\t\t' + field({ name: 'notes', label: 'Opmerkingen', type: 'textarea', required: false, max: 2000,
 			hint: 'Heb je het voor een bepaalde dag nodig? Zet die erbij, dan zeg ik eerlijk of het lukt. Vraag je om een eigen kleur, naam of tekst, dan maak ik het alleen voor jou: het kan niet retour en je betaalt vooraf.' }) + '\n'
 		// Persoonlijke kortingscode van de nieuwsbrief: src/js/checkout.js laat de functie hem controleren (actie "korting")
 		// en toont de korting in het overzicht; bij de bestelling zelf controleert de functie hem opnieuw. Dichtgeklapt: wie
@@ -128,7 +128,7 @@ function checkoutPage(ctx) {
 		// Onzichtbaar veld tegen spamrobots: is het aangevinkt, dan gooit de Supabase-functie de inzending stil weg
 		+ '\t\t\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 		+ '\t\t\t' + h.nieuwsbriefCheckbox('co-nieuwsbrief', korting
-			? 'Dan krijg je ' + korting.procent + '% korting op je volgende bestelling. Af en toe een mail over nieuwe ontwerpen, afmelden kan altijd.'
+			? 'Dan krijg je ' + korting.procent + '% korting op je volgende bestelling. Af en toe een mail over nieuwe ontwerpen of een actie, afmelden kan altijd.'
 			: '') + '\n'
 		+ '\t\t\t' + h.privacyCheckbox(site, '', 'co-privacy', true) + '\n'
 		+ '\t\t\t<p id="checkout-msg" class="checkout-msg" role="alert"></p>\n'
@@ -166,6 +166,7 @@ function thanksPage(ctx) {
 		+ '\t<section class="bon thanks-order" id="thanks-order" aria-labelledby="thanks-heading" hidden>\n'
 		+ '\t\t<h2 class="bon-kop" id="thanks-heading">Dit heb je aangevraagd</h2>\n'
 		+ '\t\t<div id="thanks-lines"></div>\n'
+		+ '\t\t<p class="bon-noot thanks-opmerking" id="thanks-opmerking" hidden><strong>Jouw opmerking:</strong> <span></span></p>\n'
 		+ '\t</section>\n'
 		+ '\t<section class="thanks-verder" aria-labelledby="thanks-verder">\n'
 		+ '\t\t<h2 id="thanks-verder">Zo gaat het verder</h2>\n'
@@ -175,7 +176,7 @@ function thanksPage(ctx) {
 		// verwijzing naar de bevestigingsknop in de mail.
 		+ '\t<section class="thanks-newsletter" id="thanks-newsletter" aria-labelledby="thanks-newsletter-heading">\n'
 		+ '\t\t<h2 id="thanks-newsletter-heading">Als eerste horen over nieuwe ontwerpen?</h2>\n'
-		+ '\t\t<p id="thanks-newsletter-text">Laat je e-mailadres achter. Je krijgt alleen een mail als er iets nieuws is, en afmelden kan altijd.</p>\n'
+		+ '\t\t<p id="thanks-newsletter-text">Laat je e-mailadres achter. Je krijgt alleen een mail over nieuwe ontwerpen of een actie. Afmelden kan altijd.</p>\n'
 		+ '\t\t' + h.nieuwsbriefForm('bedankt', '') + '\n'
 		// Korting op je volgende bestelling (shop.json > nieuwsbriefKorting): na het bevestigen van de aanmelding maakt de
 		// functie een persoonlijke code en mailt die. checkout.js toont dit blok alleen na een bestelling zonder code.

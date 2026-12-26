@@ -18,6 +18,13 @@ export function initNieuwsbrief() {
 			if (!form.closest('.nb-melding')) toonInBeeld(message); // de melding linksonder staat al vast in beeld
 		}
 
+		// Klopt het adres inmiddels, dan gaat de foutmelding weg
+		form.elements.email.addEventListener('input', function () {
+			if (!message.classList.contains('is-error') || !this.value.trim() || !this.checkValidity()) return;
+			message.textContent = '';
+			message.className = 'newsletter-msg';
+		});
+
 		form.addEventListener('submit', function (event) {
 			event.preventDefault();
 			if (bezig) return;

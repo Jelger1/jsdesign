@@ -142,6 +142,11 @@
 .kleur-staal{flex:none;display:block;width:1.75rem;height:1.75rem;border-radius:50%;background:linear-gradient(var(--kap) 0 55%, var(--voet) 55% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.34)}
 .kleur-staal-eigen{background:none;border:1.5px dashed var(--border-strong);box-shadow:none}
 
+/* Na een tik op "Kies je kleur" in de koopbalk licht de keuze even op (product.js > wijsAan) */
+.keuze.is-wijs{border-radius:var(--radius);animation:keuze-wijs 1.4s ease-in}
+@keyframes keuze-wijs{from{outline:3px solid var(--brand);outline-offset:8px}to{outline:3px solid transparent;outline-offset:8px}}
+@media (prefers-reduced-motion:reduce){.keuze.is-wijs{outline:3px solid var(--brand);outline-offset:8px}}
+
 /* Wensveld: een eigen kleur of tekst */
 .pdp-wish label{display:block;margin-bottom:0.45rem;font-weight:600;font-size:1rem;color:var(--fg)}
 .pdp-wish input{width:100%;padding:0.8rem 1rem;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--dark-secondary);color:var(--fg);font:inherit;box-sizing:border-box}

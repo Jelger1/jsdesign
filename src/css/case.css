@@ -29,6 +29,8 @@
 .case-cover img{display:block;width:100%;height:auto}
 .case-cover--staand{display:flex;justify-content:center;padding:clamp(1rem, 3vw, 1.75rem)}
 .case-cover--staand img{height:min(70vh, 620px);width:auto;max-width:100%;object-fit:contain;border-radius:var(--radius)} /* vaste hoogte: de breedte volgt uit width/height, dus geen verspringing (audit 27-11-2026) */
+/* Op een telefoon vult het beeld de breedte: met een vaste hoogte bleef er boven en onder veel zwart over */
+@media (max-width:599px){.case-cover--staand img{width:100%;height:auto}}
 
 /* Specificaties: een rustige tabel met haarlijnen */
 .case-spec{margin:0;padding:0}
@@ -95,7 +97,7 @@
 	.case-paar{grid-template-columns:repeat(2, minmax(0, 1fr));gap:1.25rem;align-items:start}
 	/* Een paar staat in één gelijk kader, zodat de bijschriften op één hoogte beginnen */
 	/* De rij heeft een vaste hoogte (minmax): anders steekt een hoger beeld uit het kader en valt boven en onder weg */
-	.case-paar .case-fig-beeld{aspect-ratio:4 / 3;display:grid;grid-template-rows:minmax(0, 1fr);place-items:center}
+	.case-paar .case-fig-beeld{aspect-ratio:var(--kader, 4 / 3);display:grid;grid-template-rows:minmax(0, 1fr);place-items:center}
 	/* Staande beelden (telefoons, etiketten) houden hun eigen verhouding, zodat ze in hun geheel te zien zijn */
 	.case-paar:not(.case-paar--breed) .case-fig-beeld{aspect-ratio:auto;grid-template-rows:auto}
 	.case-paar .case-fig-beeld img{width:100%;height:100%;object-fit:contain}

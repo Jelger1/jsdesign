@@ -100,7 +100,7 @@ function duurGrafiek(prijzen) {
 const PRIJS_FACTOREN = [
 	['Het aantal pagina’s', 'Eén pagina, of een website van 5 tot 15 pagina’s.'],
 	['Wie de teksten en foto’s maakt', 'Lever jij ze aan, of schrijf ik de teksten.'],
-	['Strategie en ontwerp', 'Een huisstijl die al klaar is, of eerst strategiesessies en UX-design op maat.'],
+	['Strategie en ontwerp', 'Een huisstijl die al klaar is, of eerst strategiesessies en schermen die logisch werken voor jouw bezoekers (UX-design).'],
 	['Koppelingen en maatwerk', 'Een boekingssysteem, een eigen login of iets dat helemaal voor jou wordt gebouwd. Dat vraagt programmeren en uitgebreid testen.']
 ];
 
@@ -230,7 +230,7 @@ function parkstadPage(ctx) {
 		root: '',
 		name: 'text',
 		section: 'digitaal',
-		title: 'Website laten maken in Parkstad | ' + site.name,
+		title: 'Website laten maken in Kerkrade en Parkstad | ' + site.name,
 		label: 'Website laten maken in Parkstad', // in sitemap.html
 		description: 'Website laten maken in Kerkrade, Heerlen, Landgraaf of elders in Parkstad? Op maat door JelgersDesign in Kerkrade, vanaf €450 (excl. btw).',
 		ogImage: ctx.images[site.defaultOgImage].og,

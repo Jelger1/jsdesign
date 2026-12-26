@@ -132,7 +132,7 @@ function nieuwsbriefMelding(page, ctx, root) {
 		+ '\t<button type="button" class="nb-melding-sluit" data-melding-weg aria-label="Melding sluiten"><span aria-hidden="true">✕</span></button>\n'
 		+ '\t<p class="nb-melding-van">'
 		+ (foto ? '<span class="nb-melding-foto">' + h.img(ctx.images, foto.file, { alt: '', sizes: '52px', root: root }) + '</span>' : '')
-		+ '<span>Psst, je kijkt al even rond.</span></p>\n'
+		+ '<span class="nb-lang">Psst, je kijkt al even rond.</span><span class="nb-kort">Mijn nieuwsbrief: nieuwe ontwerpen of een actie.</span></p>\n'
 		+ '\t<h2 id="nb-melding-kop" class="nb-melding-kop">Benieuwd wat ik <span class="highlight">hierna</span> maak?</h2>\n'
 		+ '\t<p id="nb-melding-tekst" class="nb-melding-tekst">In mijn nieuwsbrief zie je het als eerste: nieuwe ontwerpen, projecten waar ik aan werk en af en toe een actie. Alleen als er echt iets te melden is.</p>\n'
 		+ '\t' + h.nieuwsbriefForm('pagina', root, { id: 'melding', meting: 'melding' }) + '\n'
@@ -200,7 +200,7 @@ function layout(page, ctx) {
 			|| ['websitecheck.html', 'nieuwsbrief.html', 'herroepen.html', 'garantie.html', 'review.html', 'voorwaarden.html', 'privacy.html'].indexOf(page.path) > -1
 			? '' : '<section class="footer-newsletter" aria-labelledby="footer-newsletter-heading">'
 			+ '<div class="footer-newsletter-text"><h2 id="footer-newsletter-heading">Als eerste horen over nieuwe ontwerpen?</h2>'
-			+ '<p>Laat je e-mailadres achter. Je krijgt alleen een mail als er iets nieuws is, en afmelden kan altijd.</p></div>'
+			+ '<p>Laat je e-mailadres achter. Je krijgt alleen een mail over nieuwe ontwerpen of een actie. Afmelden kan altijd.</p></div>'
 			+ h.nieuwsbriefForm('footer', root)
 			+ '</section>',
 		pillarLinks: ctx.pillars.map(function (p) {

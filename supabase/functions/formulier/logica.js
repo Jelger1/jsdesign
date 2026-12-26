@@ -229,6 +229,12 @@ function soortRegel(product, variant, tekst) {
 	return product.vasteKleuren.indexOf(tekst) !== -1 ? 'kleur' : 'maatwerk';
 }
 
+// De foto bij een regel, relatief aan de site (assets/mail/...): koos iemand een lamp in een vaste kleur, dan die lamp in
+// die kleur (winkel.json > mailKleuren), net als in de winkelwagen; anders de eerste productfoto
+function mailFoto(product, tekst) {
+	return (heeft(product.mailKleuren, tekst) && product.mailKleuren[tekst]) || product.mailImage || '';
+}
+
 // Rekent een bestelling na met de prijzen van de website (catalogus uit /js/winkel.json), zodat niemand
 // via een aangepaste aanvraag een lagere prijs in zijn bevestiging krijgt.
 export function prijzen(regels, catalogus) {
@@ -251,7 +257,7 @@ export function prijzen(regels, catalogus) {
 			tekst: p.personalize || p.wish ? r.tekst : '',
 			tekstLabel: p.personalize ? 'Tekst op het product' : 'Wens',
 			soort: soortRegel(p, v, r.tekst),
-			afbeelding: p.mailImage || '' // productfoto voor de mail, relatief aan de site (assets/mail/...)
+			afbeelding: mailFoto(p, r.tekst)
 		});
 	}
 	return { ok: true, regels: uit, totaal: rond(uit.reduce(function (som, r) { return som + r.regelTotaal; }, 0)) };
@@ -440,7 +446,7 @@ const TITELS = {
 	beschikbaarheid: 'aanmelding',
 	herroeping: 'herroeping'
 };
-// Mails over iets uit de webshop krijgen "Handgemaakt in Limburg" in de voet; een bericht (vaak over ontwerp- of
+// Mails over iets uit de webshop krijgen "Ontworpen en geprint in Limburg" in de voet; een bericht (vaak over ontwerp- of
 // webwerk) niet
 const WINKELMAILS = ['bestelling', 'beschikbaarheid', 'offerte', 'printservice', 'herroeping', 'nieuwsbrief'];
 
@@ -623,7 +629,7 @@ function voetLink(href, t) { return '<a href="' + esc(href) + '" style="color:' 
 // w.portfolio: een mail over een bericht via het portfolio (JSdesign). Dat is geen winkel: geen voorwaarden of KvK-regel.
 // soort: waar de mail over gaat; zie WINKELMAILS
 function winkelVoet(w, soort) {
-	return '<strong style="color:' + KLEUR.licht + '">' + esc(w.naam) + '</strong>' + (w.slogan ? ' · ' + esc(w.slogan) : '') + (w.portfolio || WINKELMAILS.indexOf(soort) === -1 ? '' : ' · Handgemaakt in Limburg') + '<br>'
+	return '<strong style="color:' + KLEUR.licht + '">' + esc(w.naam) + '</strong>' + (w.slogan ? ' · ' + esc(w.slogan) : '') + (w.portfolio || WINKELMAILS.indexOf(soort) === -1 ? '' : ' · Ontworpen en geprint in Limburg') + '<br>'
 		+ (w.portfolio ? '' : esc(w.adres) + ' · KvK ' + esc(w.kvk) + ' · Btw ' + esc(w.btw) + '<br>')
 		+ [voetLink(w.url, w.url.replace(/^https?:\/\//, '')), w.instagram && soort === 'nieuwsbrief' ? voetLink(w.instagram, 'Instagram') : '' /* in een bevestiging zo min mogelijk links: dat lijkt minder op reclame */,
 			w.portfolio ? '' : voetLink(w.url + '/voorwaarden.html', 'Algemene voorwaarden'), voetLink(w.url + '/privacy.html', 'Privacyverklaring'),
@@ -725,6 +731,10 @@ export function mailEigenaar(data, extra, winkel) {
 	};
 }
 
+const OPMERKING_BINNEN = 'Je opmerking is ook goed aangekomen.';
+// Zo begint het bericht van het reviewformulier (src/js/review.js); wie zelf "Review" boven een bericht typt, krijgt gewoon antwoord
+const REVIEW = /^Review\nProduct: .*\nSterren: [1-5] van 5\nOp de site: (ja|nee)/;
+
 // Bevestiging voor de klant
 export function mailKlant(data, extra, winkel) {
 	const naam = voornaam(data.naam);
@@ -753,6 +763,8 @@ export function mailKlant(data, extra, winkel) {
 			+ tussenkop('Dit heb je aangevraagd', winkel)
 			+ regelsHtml(regels, extra.totaal, (verzending ? 'Inclusief btw.' : 'Inclusief btw, exclusief verzendkosten.') + (!verzending || data.opmerkingen ? ' Het definitieve bedrag hoor je van mij voordat je betaalt.' : ''), winkel.url, extra.korting, verzending)
 			+ (data.levering === 'Verzenden' ? alinea(gedempt('Bezorgadres: ' + esc(adres)), 'margin-top:10px;font-size:14px') : '')
+			// Wel dát de opmerking er is, niet de tekst zelf: de mail gaat naar elk adres dat iemand invult (zie zonderLinks)
+			+ (data.opmerkingen ? alinea(gedempt(OPMERKING_BINNEN), 'margin-top:10px;font-size:14px') : '')
 			+ tussenkop('Hoe gaat het nu verder?', winkel)
 			+ stappen([
 				esc(contact),
@@ -763,6 +775,7 @@ export function mailKlant(data, extra, winkel) {
 			+ nieuwsbrief + afsluiting;
 		tekstversie = (naam ? 'Hoi ' + naam + ',' : 'Hoi,') + '\n\nBedankt voor je aanvraag! Je aanvraagnummer is ' + extra.id + '.\n\n' + regelsTekst(regels, extra.totaal, extra.korting, verzending)
 			+ (data.levering === 'Verzenden' ? (verzending ? '' : '\n(exclusief verzendkosten)') + '\nBezorgadres: ' + adres : '')
+			+ (data.opmerkingen ? '\n' + OPMERKING_BINNEN : '')
 			+ '\n\nHoe nu verder: ' + contact.charAt(0).toLowerCase() + contact.slice(1) + ' ' + betalen + ' ' + klaar
 			+ '\n\nDit is een ontvangstbevestiging: je hoeft nu nog niets te betalen. Na ons contact krijg je de definitieve bevestiging met de totaalprijs en de levertijd.';
 	} else if (data.soort === 'herroeping') {
@@ -797,6 +810,20 @@ export function mailKlant(data, extra, winkel) {
 		inhoud = bovenkop('Je staat genoteerd') + hoofdkop('Je hoort het als eerste', winkel)
 			+ alinea('Hoi, zodra de <strong>' + esc(data.product) + '</strong> weer te bestellen is, krijg je één mail van mij. Verder niets.') + afsluiting;
 		tekstversie = 'Je staat genoteerd: zodra de ' + data.product + ' weer te bestellen is, krijg je één mail van mij.';
+	} else if (data.soort === 'contact' && !winkel.portfolio && REVIEW.test(data.bericht)) {
+		// Een review (src/js/review.js) komt binnen als bericht. Er hoeft niets op te volgen, dus geen termijn voor een antwoord;
+		// wat ermee gebeurt, staat er zoals op de reviewpagina
+		const mag = REVIEW.exec(data.bericht)[1] === 'ja';
+		const vervolg = 'Ik lees hem zo snel mogelijk. ' + (mag ? 'Je gaf toestemming, dus je ziet hem binnenkort met je voornaam op de site.' : 'Je gaf geen toestemming om hem op de site te zetten, dus hij blijft tussen ons.');
+		const review = zonderLinks(data.bericht.replace(/^Review\n/, ''));
+		onderwerp = 'Bedankt voor je review';
+		preheader = vervolg;
+		inhoud = bovenkop('Review ontvangen') + hoofdkop('Bedankt voor je review!', winkel)
+			+ alinea(hoi + ' fijn dat je de tijd nam. ' + esc(vervolg))
+			+ tussenkop('Wat je hebt gestuurd', winkel)
+			+ citaat(review)
+			+ afsluiting;
+		tekstversie = 'Bedankt voor je review! ' + vervolg + '\n\n' + review;
 	} else {
 		const wat = TITELS[data.soort];
 		// De reactietermijn zoals de site hem noemt; het oude portfolio (jelgersieler.nl) belooft nog "een paar dagen"
@@ -829,14 +856,14 @@ export function mailKlant(data, extra, winkel) {
 export function mailNieuwsbrief(href, winkel) {
 	const onderwerp = 'Bevestig je aanmelding voor de nieuwsbrief van ' + winkel.naam;
 	const inhoud = bovenkop('Nog één klik') + hoofdkop('Bevestig je aanmelding', winkel)
-		+ alinea('Hoi, leuk dat je als eerste wilt horen over nieuwe ontwerpen van ' + esc(winkel.naam) + '! Klik op de knop om je aanmelding te bevestigen.')
+		+ alinea('Hoi, leuk dat je de nieuwsbrief van ' + esc(winkel.naam) + ' wilt krijgen! Daarin staan nieuwe ontwerpen en af en toe een actie. Klik op de knop om je aanmelding te bevestigen.')
 		+ knoppen([[href, 'Ja, ik meld me aan']])
 		+ alinea(gedempt('Afmelden kan daarna altijd, met één klik onderaan elke mail. Heb je je niet aangemeld? Dan hoef je niets te doen: zonder bevestiging sta je niet op de lijst.'), 'font-size:14px;margin-top:8px')
 		+ alinea('Groet,<br><strong>' + esc(winkel.eigenaar.split(' ')[0]) + '</strong><br>' + gedempt(esc(winkel.naam)));
 	return {
 		onderwerp: onderwerp,
-		html: omhulsel(onderwerp, 'Nog één klik: bevestig dat je mails over nieuwe ontwerpen wilt ontvangen.', inhoud, winkelVoet(winkel, 'nieuwsbrief'), winkel),
-		tekst: 'Leuk dat je als eerste wilt horen over nieuwe ontwerpen van ' + winkel.naam + '! Bevestig je aanmelding met deze link:\n' + href
+		html: omhulsel(onderwerp, 'Nog één klik: bevestig dat je mails over nieuwe ontwerpen en af en toe een actie wilt krijgen.', inhoud, winkelVoet(winkel, 'nieuwsbrief'), winkel),
+		tekst: 'Leuk dat je de nieuwsbrief van ' + winkel.naam + ' wilt krijgen! Daarin staan nieuwe ontwerpen en af en toe een actie. Bevestig je aanmelding met deze link:\n' + href
 			+ '\n\nHeb je je niet aangemeld? Dan hoef je niets te doen: zonder bevestiging sta je niet op de lijst.'
 			+ '\n\n' + voetTekst(winkel)
 	};

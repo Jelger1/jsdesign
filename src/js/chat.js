@@ -114,6 +114,8 @@ export function initChat() {
 
 	let gesprek = lees();
 	let bezig = false;
+	let mislukt = false; // het antwoord op de laatste vraag kwam niet: dan alleen opnieuw met de knop, niet vanzelf
+	let beurt = 0; // telt de keren dat een antwoord is opgevraagd; een antwoord van een oudere beurt telt niet meer
 	let geopendVia = knop; // waar de focus heen gaat als de chat weer dichtgaat
 	let gewekt = 0;
 
@@ -164,14 +166,22 @@ export function initChat() {
 	}
 
 	/* ---------- Berichten in beeld ---------- */
-	// Naar het laatste bericht; bij een nieuw gesprek begin je bovenaan, bij de welkomsttekst
-	function naarOnder() { midden.scrollTop = gesprek.berichten.length ? midden.scrollHeight : 0; }
+	// Naar het laatste bericht; bij een nieuw gesprek begin je bovenaan, bij de welkomsttekst. Past een antwoord niet in
+	// beeld, dan staat het begin bovenaan: anders zag je alleen het einde
+	function naarOnder() {
+		midden.scrollTop = gesprek.berichten.length ? midden.scrollHeight : 0;
+		const laatste = log.lastElementChild;
+		if (!laatste || !laatste.matches('.chat-bot:not(.chat-typt)')) return;
+		const weg = laatste.getBoundingClientRect().top - midden.getBoundingClientRect().top - 12;
+		if (weg < 0) midden.scrollTop += weg;
+	}
 
 	function toon(rol, tekst) {
 		const el = document.createElement('div');
 		el.className = 'chat-bericht chat-' + (rol === 'user' ? 'jij' : rol === 'fout' ? 'fout' : 'bot');
 		if (rol === 'user') el.textContent = tekst;
-		else el.innerHTML = opmaak(tekst) + (rol === 'fout' ? '<p><a href="' + esc(root) + 'contact.html">Naar de contactpagina</a></p>' : '');
+		else el.innerHTML = opmaak(tekst) + (rol === 'fout' ? '<p class="chat-herstel"><button type="button" class="chat-tip" data-chat-nogeens>Opnieuw proberen</button> '
+			+ '<a href="' + esc(naarJelger) + '" data-chat-mens>Naar de contactpagina</a></p>' : '');
 		log.appendChild(el);
 		naarOnder();
 		return el;
@@ -222,6 +232,7 @@ export function initChat() {
 			naarOnder();
 			// Op een telefoon niet meteen het toetsenbord omhoog: dan zie je de welkomsttekst en de tips niet
 			if (focus) (muis.matches ? invoer : venster).focus();
+			maakAf();
 		} else if (focus) {
 			// Op een tablet is de zwevende knop op contact verborgen (chat.css): dan gaat de focus naar de regel in de tekst.
 			// Zonder de pagina te verschuiven, want die regel kan ver weg staan
@@ -262,8 +273,10 @@ export function initChat() {
 	knop.addEventListener('focus', wek);
 	chat.querySelector('[data-chat-sluit]').addEventListener('click', function () { zet(false, true); });
 	chat.querySelector('[data-chat-opnieuw]').addEventListener('click', function () {
-		if (bezig) return;
+		beurt++; // een antwoord dat nog onderweg is, hoort bij het oude gesprek
+		uitgedacht();
 		gesprek.berichten = [];
+		mislukt = false;
 		bewaar();
 		begin();
 		status.textContent = '';
@@ -285,7 +298,15 @@ export function initChat() {
 		else if (a.matches('[data-chat-link]')) { gesprek.open = false; bewaar(); }
 	});
 	// Naar het contactformulier: de chat dicht, zodat hij het formulier niet afdekt
-	mens.addEventListener('click', function () { track('chat_naar_jelger', {}); gesprek.open = false; bewaar(); });
+	function naarMens() { track('chat_naar_jelger', {}); gesprek.open = false; bewaar(); }
+	mens.addEventListener('click', naarMens);
+	// De knop en de link in een storingsmelding
+	log.addEventListener('click', function (e) {
+		if (e.target.closest('[data-chat-mens]')) naarMens();
+		if (!e.target.closest('[data-chat-nogeens]') || bezig) return;
+		haalAntwoord();
+		(muis.matches ? invoer : venster).focus(); // de knop verdwijnt, net als bij een voorbeeldvraag
+	});
 	tipsEl.addEventListener('click', function (e) {
 		const tip = e.target.closest('.chat-tip');
 		if (!tip) return;
@@ -301,24 +322,30 @@ export function initChat() {
 	});
 
 	// Zet de browser deze pagina na de terugknop uit zijn geheugen terug, dan kan het gesprek op een andere pagina zijn
-	// doorgegaan: anders overschreef de volgende vraag dat met de oude versie
+	// doorgegaan: anders overschreef de volgende vraag dat met de oude versie. Een antwoord dat hier nog onderweg was, telt
+	// niet meer: dat kan op die andere pagina al gegeven zijn
 	window.addEventListener('pageshow', function (e) {
-		if (!e.persisted || bezig) return;
+		if (!e.persisted) return;
+		beurt++;
+		uitgedacht();
+		mislukt = false;
 		gesprek = lees();
 		gesprek.open = !venster.hidden;
 		begin();
+		maakAf();
 	});
 
 	/* ---------- Vragen ---------- */
 	function slaap(ms) { return new Promise(function (klaar) { setTimeout(klaar, ms); }); }
 
 	// Eén keer opnieuw proberen als de server (nog) niet antwoordt; een melding van de server zelf (te veel vragen,
-	// limiet) komt meteen in beeld
+	// limiet) komt meteen in beeld. Is er intussen een nieuw gesprek begonnen, dan niet: dat ging dan dubbel mee
 	async function antwoord() {
+		const deze = beurt;
 		const stop = new AbortController();
 		const wekker = setTimeout(function () { stop.abort(); }, OPGEVEN_MS);
 		try {
-			for (let poging = 0; poging < 2; poging++) {
+			for (let poging = 0; poging < 2 && deze === beurt; poging++) {
 				let r = null;
 				let data = null;
 				try {
@@ -343,15 +370,39 @@ export function initChat() {
 	}
 
 	// via: 'tip' (een voorbeeldvraag) of 'typen'. Gemeten wordt alleen dát er een vraag was, nooit de vraag zelf.
-	async function vraag(tekst, via) {
+	function vraag(tekst, via) {
 		if (bezig) return;
-		bezig = true;
 		track('chat_vraag', { via: via });
-		log.setAttribute('aria-busy', 'true');
 		gesprek.berichten.push({ role: 'user', content: tekst.slice(0, 1000) });
 		bewaar();
+		log.querySelectorAll('.chat-fout').forEach(function (el) { el.remove(); });
 		toon('user', tekst);
 		toonTips();
+		haalAntwoord();
+	}
+
+	// Klikt iemand door terwijl Jelly-bot nadenkt, dan gaat de vraag mee naar de volgende pagina, maar het antwoord niet.
+	// Dan vraagt de chat het daar opnieuw. Alleen als hij openstaat: een dichte chat vraagt niets op (zo staat het in de
+	// privacyverklaring). Na een storing op deze pagina niet vanzelf: daar staat een knop voor.
+	function maakAf() {
+		const laatste = gesprek.berichten[gesprek.berichten.length - 1];
+		if (!venster.hidden && !mislukt && laatste && laatste.role === 'user') haalAntwoord();
+	}
+
+	function uitgedacht() {
+		status.textContent = '';
+		bezig = false;
+		log.removeAttribute('aria-busy');
+	}
+
+	// Het antwoord op de laatste vraag in het gesprek
+	async function haalAntwoord() {
+		if (bezig) return;
+		bezig = true;
+		mislukt = false;
+		const deze = ++beurt;
+		log.querySelectorAll('.chat-fout').forEach(function (el) { el.remove(); });
+		log.setAttribute('aria-busy', 'true');
 		const typt = document.createElement('div');
 		typt.className = 'chat-bericht chat-bot chat-typt';
 		typt.setAttribute('aria-hidden', 'true');
@@ -360,24 +411,25 @@ export function initChat() {
 		naarOnder();
 		status.textContent = 'Jelly-bot denkt na…';
 		const traag = setTimeout(function () {
-			status.textContent = 'Jelly-bot wordt wakker. De eerste vraag kan zo een halve minuut duren.';
+			if (deze === beurt) status.textContent = 'Jelly-bot wordt wakker. De eerste vraag kan zo een halve minuut duren.';
 		}, TRAAG_MS);
 		try {
 			const tekstBot = await antwoord();
+			if (deze !== beurt) return;
 			gesprek.berichten.push({ role: 'assistant', content: tekstBot });
 			bewaar();
 			typt.remove();
-			toon('assistant', tekstBot);
-			voorlezen.textContent = 'Jelly-bot: ' + tekstBot.replace(/\*\*/g, '');
+			// Voorlezen zoals het er staat: zonder de haken en het adres van een link
+			voorlezen.textContent = 'Jelly-bot: ' + toon('assistant', tekstBot).innerText;
 		} catch (e) {
+			if (deze !== beurt) return;
+			mislukt = true;
 			typt.remove();
 			toon('fout', e.message || GEEN_VERBINDING);
 			voorlezen.textContent = e.message || GEEN_VERBINDING;
 		} finally {
 			clearTimeout(traag);
-			status.textContent = '';
-			bezig = false;
-			log.removeAttribute('aria-busy');
+			if (deze === beurt) uitgedacht();
 		}
 	}
 

@@ -136,11 +136,11 @@ function printServicePage(ctx, template) {
 			+ '<td>' + h.euro(bedrag) + (minimum ? ' <span class="text-page-note">(minimumbedrag)</span>' : '') + '</td></tr>';
 	}).join('\n');
 	const prijstabel = '<div class="table-scroll" tabindex="0" role="region" aria-label="Prijzen per gewicht">\n<table class="text-table text-table--twee">\n'
-		+ '\t<thead><tr><th scope="col">Gewicht van de print</th><th scope="col">Prijs</th></tr></thead>\n'
+		+ '\t<thead><tr><th scope="col">Gewicht van de print</th><th scope="col">Prijs (incl. btw)</th></tr></thead>\n'
 		+ '\t<tbody>\n' + rijen + '\n\t</tbody>\n</table>\n</div>';
 
 	const vragen = [
-		{ q: 'Wat kost 3D-printen per gram?', a: 'Standaard PLA in één kleur kost ' + h.euro(ps.pricePerGram) + ' per gram, met een minimum van ' + h.euro(ps.minimumOrder) + ' per opdracht. Een print van 250 gram kost dus ' + h.euro(prijs(250)) + '.' },
+		{ q: 'Wat kost 3D-printen per gram?', a: 'Standaard PLA in één kleur kost ' + h.euro(ps.pricePerGram) + ' per gram, met een minimum van ' + h.euro(ps.minimumOrder) + ' per opdracht (incl. btw). Een print van 250 gram kost dus ' + h.euro(prijs(250)) + '.' },
 		{ q: 'Welke bestanden kan ik aanleveren?', a: ps.formats + '. Heb je nog geen bestand maar wel een idee of een schets? Voor bedrijven en verenigingen maak ik het ontwerp; dat spreken we apart af.' },
 		{ q: 'Hoe lang duurt het?', a: site.delivery.leadTimeLong },
 		{ q: 'Hoe groot kan mijn model zijn?', a: 'Ik print op ' + ps.printers + ': ' + ps.maxSize + '. Stuur je bestand gerust, dan laat ik weten of het past.' },
@@ -163,7 +163,7 @@ function printServicePage(ctx, template) {
 		+ '\t\t<div class="form-group form-group-narrow"><label for="rq-qty">Aantal</label><input type="number" id="rq-qty" name="quantity" min="1" value="1" inputmode="numeric"></div>\n'
 		+ '\t</div>\n'
 		+ '\t' + h.uploadField(site, 'printservice', { label: 'Je 3D-bestand', hint: 'Groter bestand of nog niet klaar? Verstuur gewoon het formulier en mail het bestand later.' }) + '\n'
-		+ '\t<div class="form-group"><label for="rq-text">Wat wil je laten printen? <span aria-hidden="true">*</span></label><textarea id="rq-text" name="text" rows="3" required placeholder="Waar het voor is en wanneer je het nodig hebt"></textarea></div>\n'
+		+ '\t<div class="form-group"><label for="rq-text">Wat wil je laten printen? <span aria-hidden="true">*</span></label><textarea id="rq-text" name="text" rows="3" required maxlength="3000" placeholder="Waar het voor is en wanneer je het nodig hebt"></textarea></div>\n'
 		+ '\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 		+ '\t' + h.nieuwsbriefCheckbox('rq-nieuwsbrief') + '\n'
 		+ '\t' + h.privacyCheckbox(site, '', 'rq-privacy', false) + '\n'
@@ -204,7 +204,7 @@ function printServicePage(ctx, template) {
 		ogTitle: '3D-printservice in Limburg',
 		label: '3D-printservice', // in sitemap.html
 		description: 'Stuur je 3D-bestand (' + ps.formats.replace(' en ', ' of ') + ') en ik print het in ' + site.pickupLocation + '. Standaard PLA ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht.',
-		ogImage: ctx.images[site.homeImages.hero.file].og,
+		ogImage: ctx.images[site.defaultOgImage].og,
 		jsonLd: [c.breadcrumbsLd(crumbs, site), {
 			'@context': 'https://schema.org',
 			'@type': 'Service',
@@ -352,7 +352,7 @@ function herroepPage(ctx, template) {
 		title: 'Bestelling herroepen | ' + site.name,
 		description: 'Een bestelling uit de webshop van ' + site.name + ' herroepen: binnen 14 dagen na ontvangst, zonder reden. Je krijgt direct een ontvangstbevestiging.',
 		ogImage: ctx.images[site.defaultOgImage].og,
-		main: '<div class="container text-page">\n' + h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), { emailLink: h.mailLink(site.email, '') }) + '\n</div>'
+		main: '<div class="container text-page">\n' + h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), { emailLink: h.mailLink(site.email, ''), knopHulp: h.KNOP_HULP }) + '\n</div>'
 	};
 }
 
@@ -392,7 +392,7 @@ function notFoundPage(ctx) {
 		title: 'Pagina niet gevonden | ' + site.name,
 		description: 'Deze pagina bestaat niet (meer). Ga naar de homepage van ' + site.name + ', of kijk bij branding, websites, 3D-printen en het portfolio.',
 		ogImage: ctx.images[site.defaultOgImage].og,
-		main: '<div class="container text-page not-found">\n'
+		main: '<div class="container text-page not-found" data-fout-adres>\n'
 			+ '\t<p class="kicker">Foutcode 404</p>\n'
 			+ '\t<h1>Deze pagina bestaat niet (meer)</h1>\n'
 			+ '\t<p class="text-page-intro">Misschien is de link oud, of zit er een typfout in. De rest van de studio staat er gewoon.</p>\n'
@@ -439,7 +439,7 @@ function newsletterPage(ctx) {
 	}).join('\n');
 	const voordelen = [
 		'Als eerste weten wanneer er een nieuw ontwerp is',
-		'Speciale acties en deals in je mailbox',
+		'Af en toe een actie',
 		'Geen spam: alleen een mail als er echt iets te melden is',
 		'Afmelden kan altijd, met één klik'
 	];
@@ -449,7 +449,7 @@ function newsletterPage(ctx) {
 		name: 'confirm', // geen tweede aanmeldveld in de footer
 		title: 'Nieuwsbrief | ' + site.name,
 		ogTitle: 'Meld je aan voor de nieuwsbrief van ' + site.name,
-		description: 'Hoor als eerste over nieuwe 3D-geprinte ontwerpen en speciale acties van ' + site.name + '. Afmelden kan altijd, met één klik.',
+		description: 'Hoor als eerste over nieuwe 3D-geprinte ontwerpen van ' + site.name + ', en af en toe over een actie. Afmelden kan altijd, met één klik.',
 		ogImage: ctx.images[site.defaultOgImage].og,
 		main: '<div class="container newsletter-page" data-bevestig="bevestig" data-bezig="Je aanmelding wordt bevestigd...">\n'
 			+ '\t<div class="newsletter-hero">\n'
@@ -457,7 +457,7 @@ function newsletterPage(ctx) {
 			+ '\t\t\t<div class="success-icon" aria-hidden="true" data-bevestig-icoon hidden>✓</div>\n'
 			+ '\t\t\t<h1 data-bevestig-titel>Mis nooit meer een <span class="highlight">nieuw ontwerp</span></h1>\n'
 			+ '\t\t\t<p class="newsletter-confirm-text" data-bevestig-tekst aria-live="polite" hidden></p>\n'
-			+ '\t\t\t<p class="newsletter-intro" data-aanmelden>Meld je aan en hoor als eerste wanneer er iets nieuws uit mijn printers komt, en over speciale acties. Handgemaakt in Limburg, recht in je mailbox.</p>\n'
+			+ '\t\t\t<p class="newsletter-intro" data-aanmelden>Meld je aan en hoor als eerste wanneer er iets nieuws uit mijn printers komt, en af en toe over een actie. Ontworpen en geprint in Limburg.</p>\n'
 			+ '\t\t\t<ul class="feature-list" data-aanmelden>\n' + voordelen.map(function (v) { return '\t\t\t\t<li>' + h.esc(v) + '</li>'; }).join('\n') + '\n\t\t\t</ul>\n'
 			+ '\t\t\t<div class="newsletter-page-form" data-aanmelden>' + h.nieuwsbriefForm('pagina', '') + '</div>\n'
 			+ '\t\t\t<noscript><p>Zet JavaScript aan om je aan te melden.</p></noscript>\n'
@@ -491,6 +491,7 @@ function contactPage(ctx, template) {
 			// Het portret van Over naast "je krijgt antwoord van mij persoonlijk"
 			portret: h.img(ctx.images, site.homeImages.about.file, { alt: site.homeImages.about.alt, sizes: '72px', className: 'contact-portret' }),
 			nieuwsbriefCheckbox: h.nieuwsbriefCheckbox('cf-nieuwsbrief'),
+			knopHulp: h.KNOP_HULP,
 			privacyCheckbox: h.privacyCheckbox(site, '', 'cf-privacy', false),
 			emailLink: h.mailLink(site.email, ''),
 			instagram: h.esc(socials.instagram || site.instagram)
@@ -527,6 +528,7 @@ function websitecheckPage(ctx, template) {
 			kruimels: c.breadcrumbs(crumbs),
 			portret: h.img(ctx.images, site.homeImages.about.file, { alt: site.homeImages.about.alt, sizes: '72px', className: 'contact-portret' }),
 			nieuwsbriefCheckbox: h.nieuwsbriefCheckbox('wc-nieuwsbrief'),
+			knopHulp: h.KNOP_HULP,
 			privacyCheckbox: h.privacyCheckbox(site, '', 'wc-privacy', false),
 			vragen: vragen.map(function (item) { return '\t\t\t' + c.vraag(item.q, item.a); }).join('\n')
 		})

@@ -18,7 +18,7 @@
 			]
 		},
 		{
-			"groep": "Concepting",
+			"groep": "Concept",
 			"pijler": null,
 			"items": [
 				"Inzichten naar ontwerpeisen",
@@ -35,7 +35,7 @@
 			"groep": "Interactie- en UX-ontwerp",
 			"pijler": "branding",
 			"items": [
-				"Flows zonder uitleg",
+				"Schermen zonder uitleg",
 				"Voor wie moe is of één hand vrij heeft",
 				"Zoeken en kiezen",
 				"Toegankelijkheid",

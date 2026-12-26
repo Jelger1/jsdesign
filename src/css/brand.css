@@ -133,7 +133,23 @@ h3,h4,h5,h6{font-stretch:112%}
 .pc-arriving .pc-mark{opacity:1;animation:pc-mark-out 0.18s ease-in 0.04s both}
 
 @media (prefers-reduced-motion: reduce){.page-curtain{display:none}}
-@media print{.page-curtain{display:none}}
+@media print{
+	.page-curtain,.site-header,.site-footer,.cookie-banner,.pdp-sticky,.wagen-balk,.prijs-stapel{display:none}
+	h2,h3,summary{break-after:avoid}
+	.trap li,.prijs-trede{break-inside:avoid}
+	.highlight{background:none;-webkit-text-fill-color:currentColor}
+	/* Dichte vragen: op papier kun je ze niet openklappen, dus de antwoorden staan erbij */
+	.uitklap::details-content,.pdp-delivery::details-content{block-size:auto;content-visibility:visible}
+	/* De ruimte onderaan (op het scherm voor de koopbalk) gaf op papier een leeg vel. En een raster springt in zijn geheel
+	   naar het volgende vel, gewone blokken niet */
+	.checkout-page,body:has(.pdp-sticky){padding-bottom:0}
+	.pdp-details{display:block}
+	.pdp-details > * + *{margin-top:2.5rem}
+	/* Uitleg, voorwaarden en de bedankpagina: donkere letters op wit, ook als de browser achtergronden meeprint */
+	body:has(.text-page, .thanks-raster, .prijs-pagina){--fg:var(--dark);--soft:var(--fg);--fg-muted:#3c4446;--border:#c4cbcc;--dark-card:transparent;--dark-secondary:transparent;--brand:var(--brand-on-light);background:none}
+	.schakel-aan,.btn,.success-icon{--brand:#03bcca} /* een gevuld vlak met donkere letters houdt het lichte aqua */
+	.thanks-newsletter,.thanks-actions{display:none}
+}
 
 /* ---------------------------------------------------------------------------------------------- koppen en beelden
    Uit de reel. Koppen: woord voor woord scherp (blur 6 px naar 0 in 0,8 s, 0,1 s na elkaar), zonder te verschuiven; een

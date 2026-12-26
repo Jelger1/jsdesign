@@ -68,7 +68,13 @@ export function validateForm(form) {
 
 // Controleer een veld zodra je het verlaat; na een fout ook tijdens het typen, zodat de melding direct verdwijnt
 export function watchForm(form) {
+	// Drukt iemand op een knop, een link, een ster, een vinkje of het bestandsveld, dan wacht de melding tot het versturen
+	// (dat controleert alles). Kwam hij al bij het verlaten van het veld, dan schoof de pagina op en deed die eerste klik niets
+	let klikt = false;
+	form.addEventListener('pointerdown', function (event) { klikt = Boolean(event.target.closest('a, button, label, [type="file"]')); });
+	form.addEventListener('keydown', function () { klikt = false; });
 	form.addEventListener('focusout', function (event) {
+		if (klikt) return;
 		if (event.target.name && RULES[event.target.name] && event.target.value && event.target.type !== 'checkbox') validateField(event.target);
 	});
 	form.addEventListener('input', function (event) {

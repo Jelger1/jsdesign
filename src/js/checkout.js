@@ -238,7 +238,7 @@ export function initCheckout() {
 			// Zonder nummer is er niets bewaard (de functie hield het voor een robot): leeg de wagen dan niet en zeg het
 			if (!antwoord.id) throw new Error('Dat ging net te snel. Druk nog een keer op Aanvraag versturen.');
 			try {
-				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, regels: regels, voordeel: voordeel, total: total, levering: values.delivery, opmerking: Boolean(String(values.notes || '').trim()), verzending: verzending, tracked: false }));
+				sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ id: antwoord.id, mail: antwoord.mail === true, nieuwsbrief: values.nieuwsbrief === 'ja', korting: antwoord.korting || null, lines: lines, regels: regels, voordeel: voordeel, total: total, levering: values.delivery, opmerking: Boolean(String(values.notes || '').trim()), opmerkingTekst: String(values.notes || '').trim(), verzending: verzending, tracked: false }));
 			} catch (e) { /* zonder sessionStorage toont de bedanktpagina alleen de algemene tekst */ }
 			bezorg.wisVelden();
 			cart.clear();
@@ -275,7 +275,7 @@ export function initThanks() {
 	if (newsletter && !korting && voorwaarden) {
 		voorwaarden.hidden = false;
 		document.getElementById('thanks-newsletter-heading').textContent = voorwaarden.dataset.procent + '% korting op je volgende bestelling';
-		tekst.textContent = 'Meld je hieronder aan voor de nieuwsbrief en bevestig je aanmelding via de mail. Je hoort als eerste over nieuwe ontwerpen, en afmelden kan altijd.';
+		tekst.textContent = 'Meld je hieronder aan voor de nieuwsbrief en bevestig je aanmelding via de mail. Je hoort als eerste over nieuwe ontwerpen en af en toe een actie. Afmelden kan altijd.';
 	}
 
 	// Vinkje voor de nieuwsbrief al aangezet: dan geen tweede aanmeldveld, maar een verwijzing naar de knop in de mail
@@ -287,6 +287,12 @@ export function initThanks() {
 	}
 
 	document.getElementById('thanks-lines').innerHTML = bonHtml(order.lines, { total: order.total, voordeel: order.voordeel, korting: korting, verzending: order.verzending });
+	// Wat iemand bij Opmerkingen schreef. In de mail staat alleen dát die is aangekomen (logica.js > mailKlant)
+	const opmerking = document.getElementById('thanks-opmerking');
+	if (opmerking && order.opmerkingTekst) {
+		opmerking.querySelector('span').textContent = order.opmerkingTekst;
+		opmerking.hidden = false;
+	}
 	box.hidden = false;
 	// Wat er nu gebeurt, voor deze bestelling: verzenden of ophalen, en hoe je betaalt
 	const ophalen = order.levering === 'Ophalen';

@@ -165,9 +165,9 @@ function showBanner() {
 		bannerEl.className = 'cookie-banner';
 		bannerEl.setAttribute('aria-label', 'Cookies');
 		// Noem alleen waar het echt om gaat: statistieken, advertenties of allebei, en van wie de cookies zijn
-		const purpose = [ga4 ? 'hoe de site wordt gebruikt' : '', ads || meta ? 'of advertenties werken' : ''].filter(Boolean).join(' en ');
+		const purpose = [ga4 ? 'zie ik hoe de site wordt gebruikt' : '', ads || meta ? 'kan ik advertenties meten en tonen' : ''].filter(Boolean).join(' en ');
 		const makers = [ga4 || ads ? 'Google' : '', meta ? 'Meta' : ''].filter(Boolean).join(' en ');
-		bannerEl.innerHTML = '<p><strong>Mag ik meten wat werkt?</strong> Met cookies van ' + makers + ' zie ik ' + purpose + '. '
+		bannerEl.innerHTML = '<p><strong>Mag ik meten wat werkt?</strong> Met cookies van ' + makers + ' ' + purpose + '. '
 			+ '<a href="' + root + 'privacy.html#cookies">Uitleg</a> of <button type="button" class="cookie-banner-prefs" data-consent-prefs>zelf kiezen</button>.</p>'
 			+ '<div class="cookie-banner-actions">'
 			+ '<button type="button" class="btn outline" data-consent-reject>Weigeren</button>'

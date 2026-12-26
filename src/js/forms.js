@@ -52,7 +52,7 @@ export function initForms() {
 		const check = form.hasAttribute('data-websitecheck');
 		const vraag = form.elements.message.value.trim();
 		const text = check
-			? ('Websitecheck aangevraagd voor: ' + form.elements.website.value.trim() + (vraag ? '\n\n' + vraag : '')).slice(0, 2000)
+			? ('Websitecheck aangevraagd voor: ' + form.elements.website.value.trim() + (vraag ? '\n\n' + vraag : '')).slice(0, 5000)
 			: vraag;
 
 		submitBtn.disabled = true;

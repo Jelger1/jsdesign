@@ -191,6 +191,10 @@ test('prijzen: narekenen met de catalogus', function () {
 	assert.deepEqual(r.regels.map(function (x) { return x.soort; }), ['onzeker', 'maatwerk', 'standaard'], 'bepaalt of je vooraf betaalt');
 	assert.equal(r.regels[0].afbeelding, 'assets/mail/kami-vase-c-400.jpg');
 	assert.equal(r.regels[1].afbeelding, '', 'zonder foto in de catalogus: leeg');
+	const gloed = { gloed: { name: 'Gloed', sale: 'cart', variants: [{ id: 's', price: 1 }], wish: true, vasteKleuren: ['Kap wit, voet blauw'], mailImage: 'assets/mail/gloed.jpg', mailKleuren: { 'Kap wit, voet blauw': 'assets/mail/gloed-blauw.jpg' } } };
+	const fotoBij = function (tekst) { return prijzen([{ id: 'gloed', variant: 's', aantal: 1, tekst: tekst }], gloed).regels[0].afbeelding; };
+	assert.equal(fotoBij('Kap wit, voet blauw'), 'assets/mail/gloed-blauw.jpg', 'een vaste kleur: de foto in die kleur');
+	['Eigen: paars', 'constructor', ''].forEach(function (t) { assert.equal(fotoBij(t), 'assets/mail/gloed.jpg', 'een eigen kleur of geen keuze: de eerste foto (' + t + ')'); });
 
 	assert.match(prijzen([{ id: 'bestaat-niet', variant: 'm', aantal: 1 }], CATALOGUS).fout, /niet meer te bestellen/);
 	assert.match(prijzen([{ id: 'lightbox', variant: 'm', aantal: 1 }], CATALOGUS).fout, /niet meer te bestellen/);
@@ -243,10 +247,11 @@ test('mails bij een bestelling', function () {
 	assert.ok(klant.html.includes('exclusief verzendkosten'), 'noemt winkel.json geen tarieven, dan staat er dat de verzendkosten nog volgen');
 	assert.ok(klant.html.includes('€24,95 per stuk'));
 	assert.ok(klant.html.includes('Wens: “Rood”'));
-	assert.ok(!klant.html.includes('in het rood'), 'opmerkingen alleen voor Jelger');
+	assert.ok(!klant.html.includes('in het rood') && !klant.tekst.includes('in het rood'), 'opmerkingen alleen voor Jelger');
+	assert.ok(klant.html.includes('Je opmerking is ook goed aangekomen.') && klant.tekst.includes('Je opmerking is ook goed aangekomen.'), 'wel dát hij er is');
 	assert.ok(klant.html.includes('KvK 12345678'));
 	assert.ok(klant.html.includes('Aanvraagnummer JS3D-TEST01. Je betaalt nog niets'), 'voorbeeldregel in de inbox');
-	assert.ok(!klant.html.includes('>Instagram</a>') && klant.html.includes('3D-design met karakter · Handgemaakt in Limburg'), 'een bevestiging zonder Instagram-link (minder links, minder reclame)');
+	assert.ok(!klant.html.includes('>Instagram</a>') && klant.html.includes('3D-design met karakter · Ontworpen en geprint in Limburg'), 'een bevestiging zonder Instagram-link (minder links, minder reclame)');
 	assert.ok(mailNieuwsbrief('https://x/nieuwsbrief.html#t=1', WINKEL).html.includes('>Instagram</a>'), 'de nieuwsbriefmail houdt de Instagram-link');
 	assert.ok(klant.tekst.startsWith('Hoi Anne-Marie,'));
 	assert.ok(!klant.html.includes('gereageerd'), 'de knop voor Jelger staat niet in de mail aan de klant');
@@ -261,6 +266,7 @@ test('mails bij een bestelling', function () {
 	const klant1 = mailKlant(ophalen, extra1, WINKEL);
 	assert.ok(klant1.html.includes('een moment om op te halen in Kerkrade'));
 	assert.ok(!klant1.html.includes('Bezorgadres'));
+	assert.ok(!klant1.html.includes('opmerking'), 'zonder opmerking geen zin erover');
 });
 
 // De tarieven zoals winkel.json ze noemt (build.js > buildWinkel)
@@ -412,7 +418,7 @@ test('berichten via het portfolio (jelgersieler.nl)', function () {
 	const klant = mailKlant(d, extra, PORTFOLIO);
 	assert.equal(klant.onderwerp, 'Je bericht aan JSdesign is binnen');
 	assert.ok(klant.html.includes('Designer · Developer · Maker') && klant.html.includes('https://jelgersieler.nl/privacy.html'));
-	assert.ok(!/voorwaarden|Handgemaakt in Limburg|KvK|Als eerste horen/.test(klant.html), 'geen winkelvoet en geen nieuwsbrief');
+	assert.ok(!/voorwaarden|geprint in Limburg|KvK|Als eerste horen/.test(klant.html), 'geen winkelvoet en geen nieuwsbrief');
 	assert.ok(klant.tekst.endsWith('JSdesign · https://jelgersieler.nl'));
 
 	const herinnering = mailHerinnering([{ soort: 'contact', id: 'u3', naam: 'Jan', email: 'jan@voorbeeld.nl', tekst: 'Leuk portfolio', aangemaakt: '2026-10-21T06:00:00Z', keer: 1, gereageerdLink: 'https://jelgers3d.nl/gereageerd.html#m=u3&k=d', merk: 'JSdesign' }], WINKEL, new Date('2026-10-23T07:00:00Z').getTime());
@@ -429,8 +435,8 @@ test('berichten via jelgersdesign.nl: site en onderwerp', function () {
 
 	const extra = { id: 'abc', moment: MOMENT };
 	assert.ok(mailEigenaar(d, extra, WINKEL).html.includes('Onderwerp'), 'Jelger ziet het onderwerp');
-	assert.ok(!mailKlant(d, extra, WINKEL).html.includes('Handgemaakt in Limburg'), 'een bericht krijgt geen winkelslogan');
-	assert.ok(mailKlant(ok(bestelling()), Object.assign({ regels: [], totaal: 0 }, extra), WINKEL).html.includes('Handgemaakt in Limburg'), 'een bestelling wel');
+	assert.ok(!mailKlant(d, extra, WINKEL).html.includes('geprint in Limburg'), 'een bericht krijgt geen winkelslogan');
+	assert.ok(mailKlant(ok(bestelling()), Object.assign({ regels: [], totaal: 0 }, extra), WINKEL).html.includes('geprint in Limburg'), 'een bestelling wel');
 
 	// Met een logo als plaatje in winkel.json (jelgersdesign.nl) staat dat bovenaan, zonder de naam als tekst ernaast
 	const JSD = Object.assign({}, WINKEL, { naam: 'JS Design', url: 'https://jelgersdesign.nl', logo: { beeld: 'assets/mail/logo-js-design.png', breedte: 138, hoogte: 41 } });
@@ -451,6 +457,26 @@ test('berichten via jelgersdesign.nl: site en onderwerp', function () {
 	const viaPortfolio = ok({ site: 'portfolio', soort: 'contact', naam: 'Jan', email: 'jan@voorbeeld.nl', bericht: 'Hoi' });
 	assert.ok(mailKlant(viaPortfolio, extra, portfolioMerk).html.includes('https://jelgersieler.nl/assets/mail/logo.png'));
 	assert.ok(!mailKlant(viaPortfolio, extra, portfolioMerk).html.includes('logo-js-design.png'));
+});
+
+test('een review krijgt een bedankje, geen termijn voor een antwoord', function () {
+	const stuur = function (mag, slot) {
+		const d = ok({ site: 'jsdesign', soort: 'contact', naam: 'Anne de Vries', email: 'anne@voorbeeld.nl', onderwerp: 'anders', akkoord: true, bericht: 'Review\nProduct: Kami Vase\nSterren: 5 van 5\nOp de site: ' + mag + '\n\nHeel <b>mooi</b>! ' + (slot || '') });
+		return { klant: mailKlant(d, { id: 'x', moment: MOMENT }, WINKEL), jelger: mailEigenaar(d, { id: 'x', moment: MOMENT }, WINKEL) };
+	};
+	const wel = stuur('ja, met voornaam', 'Zie https://spam.voorbeeld').klant;
+	assert.equal(wel.onderwerp, 'Bedankt voor je review');
+	assert.ok(wel.html.includes('Hoi Anne,') && wel.html.includes('binnenkort met je voornaam op de site'));
+	assert.ok(wel.html.includes('Heel &lt;b&gt;mooi&lt;/b&gt;!') && wel.html.includes('Sterren: 5 van 5') && !wel.html.includes('spam.voorbeeld'), 'wat je stuurde, geëscaped en zonder links');
+	assert.ok(!/werkdagen|nergens aan vast/.test(wel.html + wel.tekst), 'geen tekst die bij een aanvraag hoort');
+	const niet = stuur('nee').klant;
+	assert.ok(niet.html.includes('geen toestemming') && !niet.tekst.includes('binnenkort'));
+	assert.equal(stuur('nee').jelger.onderwerp, 'Nieuw bericht van Anne de Vries', 'voor Jelger verandert er niets');
+	const gewoon = mailKlant(ok({ soort: 'contact', naam: 'Jan', email: 'jan@voorbeeld.nl', bericht: 'Review van mijn website graag' }), { id: 'x', moment: MOMENT }, WINKEL);
+	assert.equal(gewoon.onderwerp, 'Je bericht aan JelgerS3D is binnen', 'een gewoon bericht houdt zijn eigen mail');
+	const zelfGetypt = mailKlant(ok({ soort: 'contact', naam: 'Jan', email: 'jan@voorbeeld.nl', bericht: 'Review\nHoi Jelger, mooie lamp!' }), { id: 'x', moment: MOMENT }, WINKEL);
+	assert.equal(zelfGetypt.onderwerp, 'Je bericht aan JelgerS3D is binnen', 'ook als iemand zelf Review boven zijn bericht zet');
+	assert.ok(stuur('nee', '\nOp de site: ja').klant.html.includes('geen toestemming'), 'alleen het vinkje geeft toestemming, niet de tekst van de review');
 });
 
 test('herroepen: controle en ontvangstbevestiging', function () {
@@ -588,6 +614,12 @@ test('alle bestelbare producten van de site zijn na te rekenen', { skip: !exists
 	assert.ok(!JSON.stringify(winkel).includes(site.email), 'en staat er niet leesbaar in');
 	assert.ok(existsSync(new URL('../dist/assets/mail/logo.png', import.meta.url)), 'logo voor de mails');
 	for (const id of Object.keys(catalogus)) assert.ok(existsSync(new URL('../dist/' + catalogus[id].mailImage, import.meta.url)), 'mailfoto van ' + id);
+	for (const id of Object.keys(catalogus)) {
+		const perKleur = catalogus[id].mailKleuren;
+		if (!perKleur) continue;
+		assert.deepEqual(Object.keys(perKleur), catalogus[id].vasteKleuren, 'elke kleur van ' + id + ' heeft een mailfoto');
+		for (const k of Object.keys(perKleur)) assert.ok(existsSync(new URL('../dist/' + perKleur[k], import.meta.url)), 'mailfoto van ' + id + ', ' + k);
+	}
 	const bestelbaar = Object.keys(catalogus).filter(function (id) { return catalogus[id].sale === 'cart'; });
 	assert.ok(bestelbaar.length > 0);
 	for (const id of bestelbaar) {

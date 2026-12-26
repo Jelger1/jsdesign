@@ -37,6 +37,7 @@ const KOPPEN = [
 	titel('bedankt-bericht', 'Bedankt voor je bericht!', 'Bedankt voor je ' + HL('bericht!')),
 	titel('bedankt-aanvraag', 'Bedankt voor je aanvraag!', 'Bedankt voor je ' + HL('aanvraag!')),
 	titel('bedankt-printaanvraag', 'Bedankt voor je printaanvraag!', 'Bedankt voor je ' + HL('printaanvraag!')),
+	titel('bedankt-review', 'Bedankt voor je review!', 'Bedankt voor je ' + HL('review!')),
 	titel('herroeping-binnen', 'Je herroeping is binnen', 'Je herroeping is ' + HL('binnen')),
 	titel('als-eerste', 'Je hoort het als eerste', 'Je hoort het ' + HL('als eerste')),
 	titel('bevestig-aanmelding', 'Bevestig je aanmelding', 'Bevestig je ' + HL('aanmelding')),

@@ -34,6 +34,7 @@ const AFWIJKINGEN = {
 	'winkel.logo': 'het logo van JS Design bovenaan de mails, als plaatje (oktober 2026); de oude webshop heeft alleen het teken',
 	'winkel.herroepen': 'de pagina Bestelling herroepen (art. 6:230oa BW), gelinkt onder de bevestiging van een bestelling (oktober 2026)',
 	'*.vasteKleuren': 'de kleuren die je op de productpagina kunt aanklikken, zodat de mail een vaste kleur niet als maatwerk behandelt (december 2026)',
+	'*.mailKleuren': 'per lampkleur de foto voor in de bevestigingsmail, dezelfde als in de winkelwagen (december 2026)',
 	'winkel.garantie': 'de pagina met de EU-kennisgeving over de wettelijke garantie, gelinkt onder de bevestiging van een bestelling (december 2026)',
 	'winkel.verzending': 'de verzendtarieven en wat door de brievenbus past, zodat de mails hetzelfde totaal noemen als de winkelwagen (december 2026)',
 	'product mijnstreek-set': "nieuw product: Koempel-eend, D'r Joep 15 cm en Vlaai-sleutelhanger als set van €19,95 (keuzepagina webshopverkoop, november 2026)",

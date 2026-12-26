@@ -35,12 +35,13 @@
 			</div>
 			<div class="form-group">
 				<label for="wc-message">Wat wil je vooral weten? <span class="form-optioneel">(niet verplicht)</span></label>
-				<textarea id="wc-message" name="message" rows="3" placeholder="Bijvoorbeeld: waarom krijg ik zo weinig aanvragen via mijn site?"></textarea>
+				<textarea id="wc-message" name="message" rows="3" maxlength="4800" placeholder="Bijvoorbeeld: waarom krijg ik zo weinig aanvragen via mijn site?"></textarea>
 			</div>
 			{{nieuwsbriefCheckbox}}
 			{{privacyCheckbox}}
 			<noscript><p class="form-msg form-msg-error">Zet JavaScript aan om dit formulier te versturen.</p></noscript>
 			<button type="submit" class="btn primary btn-block" disabled>Vraag de websitecheck aan</button>
+			{{knopHulp}}
 			<p id="form-msg" class="form-msg" aria-live="polite"></p>
 		</div>
 	</form>
@@ -92,7 +93,7 @@
 					<p>Mensen zoeken op wat ze nodig hebben en waar, zoals "loodgieter Kerkrade". Kan Google dat niet uit je site halen, dan vinden ze iemand anders.</p>
 					<p class="wc-ik">Ik kijk of:</p>
 					<ul class="wc-punten">
-						<li>er een slotje voor je webadres staat. Zonder slotje zet de browser "Niet beveiligd" naast je adres;</li>
+						<li>je webadres met https begint. Is dat niet zo, dan zet de browser "Niet beveiligd" naast je adres;</li>
 						<li>Google duidelijk laat zien wat je doet en waar, als iemand je bedrijf zoekt;</li>
 						<li>je adres, telefoonnummer en openingstijden op je site staan en kloppen met Google Maps.</li>
 					</ul>

@@ -25,13 +25,15 @@ function put(url, file, voortgang) {
 	});
 }
 
-// Geeft { fout(), upload(voortgang), wis() } terug, of null als het formulier geen uploadveld heeft
+// Geeft { fout(), toonFout(), upload(voortgang), wis() } terug, of null als het formulier geen uploadveld heeft
 export function initUpload(form) {
 	const box = form.querySelector('[data-upload]');
 	if (!box) return null;
 	const input = box.querySelector('input[type="file"]');
 	const drop = box.querySelector('[data-upload-drop]');
 	const lijst = box.querySelector('[data-upload-list]');
+	const melding = box.querySelector('[data-upload-fout]');
+	const uitleg = input.getAttribute('aria-describedby');
 	const types = box.dataset.types.split(',');
 	const max = Number(box.dataset.max);
 	const maxMB = Number(box.dataset.maxMb);
@@ -58,6 +60,12 @@ export function initUpload(form) {
 			lijst.appendChild(item);
 		});
 		box.classList.toggle('has-files', bestanden.length > 0);
+		if (!melding) return; // een oudere pagina uit het geheugen van de browser
+		// Kan een bestand niet mee, dan hoor je dat meteen bij het kiezen; haal je het weg, dan gaat de melding ook weg
+		const tekst = fout();
+		melding.textContent = tekst;
+		melding.hidden = !tekst;
+		input.setAttribute('aria-describedby', tekst ? melding.id + ' ' + uitleg : uitleg);
 	}
 
 	// Gekozen bestanden komen bij de lijst (een tweede keer kiezen vervangt de eerste keuze dus niet)
@@ -87,6 +95,13 @@ export function initUpload(form) {
 		return '';
 	}
 
+	// Bij het versturen: terug naar de bestanden. Past het vak op het scherm, dan zie je het helemaal; anders het einde, waar de
+	// melding staat
+	function toonFout() {
+		input.focus({ preventScroll: true });
+		box.scrollIntoView({ block: 'end' });
+	}
+
 	// Uploadt alle bestanden en geeft hun id's terug. voortgang(procent) is voor de tekst op de knop.
 	function upload(voortgang) {
 		if (!bestanden.length) return Promise.resolve([]);
@@ -110,5 +125,5 @@ export function initUpload(form) {
 		});
 	}
 
-	return { fout: fout, upload: upload, wis: function () { bestanden = []; render(); } };
+	return { fout: fout, toonFout: toonFout, upload: upload, wis: function () { bestanden = []; render(); } };
 }

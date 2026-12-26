@@ -94,7 +94,7 @@ function caseKaart(p, i, ctx) {
 		+ '\t\t\t<div class="pijler-case-beeld">' + h.img(ctx.images, file, {
 			alt: kaart ? p.kaart.alt : p.alt,
 			sizes: i === 0 ? '(max-width: 900px) 92vw, 760px' : '(max-width: 900px) 92vw, 600px'
-		}) + '</div>\n'
+		}) + (/^3D-weergave/.test(kaart ? p.kaart.alt : p.alt) ? '<span class="product-weergave">3D-weergave</span>' : '') + '</div>\n'
 		+ '\t\t\t<div class="pijler-case-tekst">\n'
 		+ '\t\t\t\t<p class="pijler-case-tags">' + h.esc(p.tags) + (p.klantopdracht ? ' · klantopdracht' : '') + (p.team ? ' · teamproject' : '') + '</p>\n'
 		+ '\t\t\t\t<h3 class="pijler-case-titel"><a href="' + naar.href + '">' + h.esc(p.title) + '</a></h3>\n'

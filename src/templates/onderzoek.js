@@ -71,7 +71,7 @@ function onderzoekPage(ctx) {
 		+ '\t<ul>\n'
 		+ '\t\t<li><strong>De lijst</strong>: alle bedrijven in de zeven Parkstadgemeenten die in OpenStreetMap staan met een website, in twee groepen: ambachten, winkels en kantoren, en horeca. Ketens en landelijke organisaties heb ik eruit gehaald, net als dubbele adressen. Dat leverde ' + o.lijst.totaal + ' websites op.</li>\n'
 		+ '\t\t<li><strong>De meting</strong>: van elke site heb ik op ' + h.esc(datumNl(o.meetdatum)) + ' één keer de homepage opgehaald. Ik heb niets ingevuld of verstuurd. Gemeten: of de site werkt, of er een geldig https-certificaat is, of http:// doorstuurt naar https, of de pagina is ingericht voor een telefoon (de viewport-tag) en, bij horeca, of de homepage naar een pdf-menu linkt.</li>\n'
-		+ '\t\t<li><strong>Apart geteld</strong>: ' + o.geweigerd + ' sites weigerden de meting, meestal door beveiliging tegen bots. Die werken waarschijnlijk wel in een browser en tellen nergens mee.</li>\n'
+		+ '\t\t<li><strong>Apart geteld</strong>: ' + o.geweigerd + ' sites weigerden de meting, meestal door beveiliging tegen bots. Die werken waarschijnlijk wel in een browser. Ze tellen alleen mee in het totaal van ' + o.lijst.totaal + '.</li>\n'
 		+ '\t</ul>\n'
 		+ '\t<h3>Kanttekeningen</h3>\n'
 		+ '\t<ul>\n'

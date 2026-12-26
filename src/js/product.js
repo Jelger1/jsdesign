@@ -49,6 +49,10 @@ function initGallery() {
 	const zoomButtons = Array.from(gallery.querySelectorAll('[data-zoom]'));
 	const heading = document.querySelector('.pdp-title');
 	zoomButtons.forEach(function (button) {
+		// Met Tab door de foto's: de galerij schuift mee naar de foto waar je op staat
+		button.addEventListener('focus', function () {
+			if (button.matches(':focus-visible')) track.scrollTo({ left: slides[Number(button.dataset.zoom)].offsetLeft - slides[0].offsetLeft, behavior: 'instant' });
+		});
 		button.addEventListener('click', function () {
 			// Pas bij het klikken uitlezen: de kleurkeuze kan de eerste foto intussen hebben gewisseld
 			const photos = zoomButtons.map(function (b) { return { src: b.dataset.full, alt: b.dataset.alt }; });
@@ -276,9 +280,16 @@ function initBuyForm(form, alGekozen, regel) {
 		}, { threshold: 0.9, rootMargin: '-60px 0px -72px 0px' }); // tussen de header en de koopbalk
 		kijker.observe(keuzes[keuzes.length - 1]);
 	}
+	// Even een rand om de keuze: op een hoog scherm hoeft er bijna niets te schuiven, en dan leek de knop niets te doen
+	function wijsAan(keuze) {
+		keuze.classList.add('is-wijs');
+		setTimeout(function () { keuze.classList.remove('is-wijs'); }, 1400);
+	}
 	stickyKnop.addEventListener('click', function () {
 		if (!gezien) {
-			keuzes[0].scrollIntoView({ block: 'start', behavior: GLIJ });
+			// Bij een lamp verandert de foto mee met de kleur: dan de kleuren onderin, zodat de foto erboven in beeld blijft
+			keuzes[0].scrollIntoView({ block: keuzes[0].querySelector('[data-aan]') ? 'end' : 'start', behavior: GLIJ });
+			wijsAan(keuzes[0]);
 			const eerste = keuzes[0].querySelector('input:checked');
 			if (eerste) eerste.focus({ preventScroll: true });
 			setTimeout(keuzeGezien, 600); // op een laag scherm past de keuze nooit helemaal in beeld: de volgende tik koopt

@@ -156,6 +156,7 @@ function initOne(root) {
 	if (preset && (regel || !input.value)) input.value = cleanText(preset);
 
 	input.addEventListener('input', update);
+	window.addEventListener('pageshow', update); // na de terugknop zet de browser de tekst pas na dit script terug
 	window.addEventListener('resize', resized);
 	if ('ResizeObserver' in window) new ResizeObserver(resized).observe(canvas);
 	// Links die tekst nodig hebben doen niets zolang het veld leeg is

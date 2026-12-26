@@ -71,10 +71,11 @@
 .ook-link{grid-column:1 / -1;margin:0}
 .ook-link .btn-text{padding:0}
 @media (min-width:900px){
-	.ook-item{grid-template-columns:8rem minmax(0, 4fr) minmax(0, 6.5fr) minmax(0, 2.5fr);gap:0 1.5rem;align-items:start}
+	.ook-item{grid-template-columns:8rem minmax(0, 4fr) minmax(0, 6.5fr) minmax(11rem, 2.5fr);gap:0 1.5rem;align-items:start}
 	.ook-media{grid-row:auto}
 	.ook-tekst,.ook-link{grid-column:auto}
 	.ook-link{justify-self:end;text-align:right}
+	.ook-link a{white-space:nowrap}
 }
 
 /* Afsluiter: naar de contactpagina */

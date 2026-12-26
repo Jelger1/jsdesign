@@ -92,7 +92,7 @@
 @media (forced-colors:active){.wc-punten li::before{forced-color-adjust:none;background:CanvasText}}
 
 /* Cookiemelding: klein, blokkeert niets, en weigeren is even makkelijk als accepteren */
-.cookie-banner{position:fixed;left:1rem;bottom:1rem;z-index:950;max-width:420px;padding:1.25rem;background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);animation:fadeIn 0.35s ease}
+.cookie-banner{position:fixed;left:1rem;bottom:1rem;z-index:950;max-width:420px;max-height:calc(100dvh - 1.25rem - var(--koopbalk-hoogte, 0px));overflow-y:auto;padding:1.25rem;background:var(--dark-card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);animation:fadeIn 0.35s ease}
 /* Zolang de melding staat, houdt de browser bij scrollen naar een element (ook bij focus) zoveel ruimte onderin vrij
    (consent.js zet --cookie-hoogte), zodat de melding niets afdekt wat de bezoeker met de tab-toets bereikt (WCAG 2.4.11) */
 /* 86px: de chatknop rechtsonder */
@@ -118,8 +118,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 	body:not([data-page="product"], [data-page="checkout"]) .wagen-balk{bottom:1rem}
 }
 /* Liggende telefoon (keuzepagina website-audit, 28-11-2026): de melding nam 55% van een scherm van 390 px hoog. Daar
-   één brede, lage strook: de tekst links, de knoppen rechts. */
-@media (orientation:landscape) and (max-height:500px){
+   één brede, lage strook: de tekst links, de knoppen rechts. Niet op een smal scherm (ver ingezoomd): daar past dat niet. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:500px){
 	.cookie-banner{left:0.75rem;right:0.75rem;bottom:0.5rem;max-width:none;display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;column-gap:1rem;padding:0.55rem 0.9rem}
 	.cookie-banner p{margin:0;font-size:0.82rem;line-height:1.4}
 	.cookie-banner-actions{grid-template-columns:auto auto}
@@ -172,6 +172,13 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 /* Akkoord-checkbox in formulieren: nooit vooraf aangevinkt */
 .form-consent{margin:0.25rem 0 1rem 0}
 .form-legenda{margin:0 0 1rem 0;color:var(--fg-muted);font-size:var(--text-sm)}
+/* Komt het script niet binnen (slecht bereik), dan blijft de verzendknop uit staan. Na vijf tellen staat eronder wat je kunt
+   doen. Draait het script (main.js zet .js-klaar), dan is deze regel er nooit; staat JavaScript uit, dan zegt <noscript> het al.
+   De wachttijd geldt ook bij "minder beweging", vandaar !important (zie components.css). */
+.knop-hulp,.text-page .knop-hulp{visibility:hidden;height:0;margin:0;overflow:hidden;color:var(--fg);font-size:var(--text-sm);line-height:1.5;animation:knop-hulp 0s 5s forwards;animation-delay:5s !important}
+@keyframes knop-hulp{to{visibility:visible;height:auto;margin:0.75rem 0 0}}
+.js-klaar .knop-hulp,button:not([disabled]) + .knop-hulp{display:none}
+@media (scripting:none){.knop-hulp{display:none}}
 /* Dubbele klasse: moet winnen van de algemene formulierstijl (.checkout-form label / input) */
 .form-consent .form-consent-label{display:flex;align-items:flex-start;gap:0.7rem;cursor:pointer;margin:0;font-size:0.88rem;line-height:1.5;color:var(--fg-muted);font-weight:400;letter-spacing:0}
 /* Een eigen vinkje: omlijnd, aangevinkt massief aqua met een donker vinkje */
@@ -186,7 +193,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .form-privacy-note{font-size:0.85rem;color:var(--fg-muted);line-height:1.5;margin:0.25rem 0 1rem 0}
 
 /* Cookiemelding: "Uitleg of zelf kiezen", in de tekst, en het voorkeurenvenster */
-.cookie-banner-prefs{display:inline;padding:0.35rem 0;background:none;border:0;font:inherit;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cookie-banner-prefs{display:inline;margin:-0.35rem 0;padding:0.35rem 0;background:none;border:0;font:inherit;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cookie-banner-prefs:hover{color:var(--brand)}
 .cookie-dialog{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,0.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity 0.25s ease, visibility 0s 0.25s}
 .cookie-dialog[aria-hidden="false"]{opacity:1;visibility:visible;transition:opacity 0.25s ease}
@@ -266,7 +273,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .newsletter-page-form .newsletter-row input{padding:0.85rem 1.1rem;font-size:1rem}
 .newsletter-page-form .newsletter-row .btn{padding:0.85rem 1.5rem;font-size:1rem}
 .newsletter-confirm-text{color:var(--fg-muted);font-size:1.1rem;line-height:1.7;max-width:52ch;margin:0 0 1.5rem 0}
-.newsletter-confirm-actions{justify-content:flex-start}
+.newsletter-confirm-actions{justify-content:flex-start;margin-top:1.5rem}
 .newsletter-more{margin:1.5rem 0 0 0;font-size:0.95rem}
 .newsletter-more a{color:var(--brand);text-decoration:none}
 .newsletter-more a:hover{text-decoration:underline}
@@ -296,7 +303,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .review-ster input:checked + span{background:var(--brand);border-color:var(--brand);color:var(--dark);font-weight:700}
 .review-ster input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
 .zakelijk-page .request-form{max-width:640px}
-.request-form select{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;background:var(--dark-secondary);color:var(--soft)}
+.request-form select{width:100%;padding:0.75rem 0.95rem;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:max(1rem, 16px);font-family:inherit;background:var(--dark-secondary);color:var(--soft)}
 .request-form select:focus{outline:none;border-color:var(--brand);background:var(--dark)}
 
 /* ------------------------------------------------------------------ nieuwsbriefmelding (layout.js, src/js/melding.js)
@@ -316,6 +323,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .nb-melding-foto{position:relative;flex:none;width:52px;height:52px;overflow:hidden;border-radius:50%;background:var(--dark-secondary);box-shadow:0 0 0 2px var(--dark-card), 0 0 0 4px var(--brand)}
 .nb-melding-foto img{display:block;width:100%;height:100%;object-fit:cover}
 .nb-melding-kop{margin:0 0 0.5rem;font-size:1.5rem;line-height:1.12}
+.nb-kort{display:none}
 .nb-melding-tekst{margin:0 0 0.95rem;color:var(--fg-muted);font-size:0.95rem;line-height:1.55}
 .nb-melding .newsletter-row .btn{padding:0.7rem 1.05rem}
 .nb-melding-voet{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0.35rem 0 0}
@@ -330,8 +338,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 	.nb-melding.is-weg{animation:melding-uit 0.24s cubic-bezier(0.4, 0, 1, 1) forwards}
 }
 /* Telefoon: over de hele breedte, boven de ronde chatknop, en compact (audit 28-11-2026: de volle kaart bedekte de
-   helft tot twee derde van het scherm). Op de telefoon vallen de uitleg en de voetregel weg: de kop zegt wat je krijgt,
-   het portret zegt van wie, en het kruisje doet hetzelfde als "Nu niet". Veld en knop staan naast elkaar. */
+   helft tot twee derde van het scherm). Op de telefoon vallen de uitleg en de voetregel weg: de regel naast het portret
+   zegt dat het om de nieuwsbrief gaat (.nb-kort), en het kruisje doet hetzelfde als "Nu niet". Veld en knop staan naast elkaar. */
 @media (max-width:599px){
 	body:is([data-page="shop"], [data-page="category"]){--chat-ruimte:0px} /* daar is geen zwevende chatknop (chat.css) */
 	.nb-melding{left:0.75rem;right:0.75rem;width:auto;bottom:calc(0.75rem + env(safe-area-inset-bottom, 0px) + max(var(--koopbalk-hoogte, 0px), var(--cookie-hoogte, 0px)) + var(--chat-ruimte, 78px));padding:0.8rem 0.9rem 0.7rem;border-radius:14px;box-shadow:5px 5px 0 0 var(--raspberry)}
@@ -339,7 +347,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 	.nb-melding-van{gap:0.6rem;margin:0 2.6rem 0.5rem 0;font-size:0.85rem}
 	.nb-melding-foto{width:36px;height:36px}
 	.nb-melding-kop{margin:0 0 0.6rem;font-size:1.15rem}
-	.nb-melding-tekst,.nb-melding-voet{display:none}
+	.nb-melding-tekst,.nb-melding-voet,.nb-lang{display:none}
+	.nb-kort{display:inline}
 	.nb-melding .newsletter-row{flex-direction:row}
 	.nb-melding .newsletter-row input{padding:0.6rem 0.9rem;font-size:1rem}
 	.nb-melding .newsletter-row .btn{width:auto;padding:0.6rem 0.95rem}
@@ -363,7 +372,7 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 .handleiding-nodig{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem 1rem;margin:0 0 1.25rem}
 .handleiding-page .handleiding-label{display:inline-flex;align-items:center;gap:0.55rem;padding:0.45rem 0.95rem;border-radius:var(--radius-full);background:var(--sage);color:var(--dark);font-size:0.88rem}
 .handleiding-label::before{content:'';flex:none;width:1.45em;height:0.9em;clip-path:var(--js-blok);background:var(--raspberry)}
-.schakel-schema{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin:0.85rem 0 0}
+.schakel-schema,.text-page .schakel-schema{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin:0.85rem 0 0}
 .schakel-aan,.schakel-uit{display:inline-grid;place-items:center;min-width:3.6rem;height:2.1rem;padding:0 0.9rem;border-radius:var(--radius-full);font:700 0.78rem/1 var(--font-mono);letter-spacing:0.06em}
 .schakel-aan{background:var(--brand);color:var(--dark)}
 .schakel-uit{border:1.5px dashed rgba(243,255,253,0.7);color:var(--soft)}
@@ -383,6 +392,8 @@ body{padding-bottom:var(--cookie-hoogte, 0px)}
 /* Regellengte (audit 27-11-2026): lopende tekst op tekst- en categoriepagina's op ±70 tekens per regel, in plaats van
    tot 110 op een breed scherm. Tabellen, prijslijsten en stappen houden de volle breedte. */
 .text-page > p,.text-page > ul,.text-page > .faq,.category-text p,.category-text li{max-width:36em}
+/* Een rij knoppen is geen leestekst: die mag de hele breedte gebruiken, anders brak elke knop over twee regels */
+.text-page > p.cta-row{max-width:none;flex-wrap:wrap}
 /* Websitecheck en contact op een smalle telefoon: het portret naast een lange intro gaf regels van 23 tekens */
 @media (max-width:600px){
 	.contact-persoon{display:block}

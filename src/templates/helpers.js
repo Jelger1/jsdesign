@@ -154,6 +154,7 @@ function uploadField(site, soort, opts) {
 		+ '<span class="upload-drop-text"><strong>Kies ' + (regels.max > 1 ? 'bestanden' : 'een bestand') + '</strong> of sleep ' + (regels.max > 1 ? 'ze' : 'het') + ' hierheen</span>'
 		+ '</div>'
 		+ '<ul class="upload-list" data-upload-list></ul>'
+		+ '<p class="field-error" id="rq-files-fout" data-upload-fout role="alert" hidden></p>'
 		+ '<p class="upload-hint" id="rq-files-hint">' + esc(opts.hint) + '</p>'
 		+ '</div>';
 }
@@ -164,7 +165,7 @@ function uploadField(site, soort, opts) {
 function nieuwsbriefCheckbox(id, tekst) {
 	return '<div class="form-consent form-optin">'
 		+ '<label class="form-consent-label" for="' + id + '"><input type="checkbox" id="' + id + '" name="nieuwsbrief" value="ja">'
-		+ '<span><strong>Stuur me ook de nieuwsbrief</strong> <small>' + esc(tekst || 'Af en toe een mail over nieuwe ontwerpen. Afmelden kan altijd.') + '</small></span></label>'
+		+ '<span><strong>Stuur me ook de nieuwsbrief</strong> <small>' + esc(tekst || 'Af en toe een mail over nieuwe ontwerpen of een actie. Afmelden kan altijd.') + '</small></span></label>'
 		+ '</div>';
 }
 
@@ -181,8 +182,8 @@ function nieuwsbriefForm(bron, root, opts) {
 		+ '<button type="submit" class="btn btn-primary" disabled>Aanmelden</button>'
 		+ '</div>'
 		+ '<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">'
-		+ '<p class="newsletter-note">Je krijgt eerst een mail om je aanmelding te bevestigen. Zie de <a href="' + (root || '') + 'privacy.html">privacyverklaring</a>.</p>'
 		+ '<p class="newsletter-msg" data-nieuwsbrief-msg role="status"></p>'
+		+ '<p class="newsletter-note">Je krijgt eerst een mail om je aanmelding te bevestigen. Zie de <a href="' + (root || '') + 'privacy.html">privacyverklaring</a>.</p>'
 		+ '</form>';
 }
 
@@ -247,10 +248,13 @@ function eigenKeuze(product) {
 // De verzendknop van een formulier dat JavaScript nodig heeft (request.js, checkout.js en review.js). Hij staat uit tot het
 // script klaar is: een tik ervoor zou de pagina opnieuw laden met wat je typte in het adres. De formulieren in src/pages
 // (contact, websitecheck, herroepen) en de aanmelding voor de nieuwsbrief doen het net zo. Zonder JavaScript staat erbij wat je kunt
-// doen. In data-bezig zet het script dat het versturen loopt; dat is er voor een schermlezer.
+// doen. Komt alleen het script niet binnen (slecht bereik), dan verschijnt na vijf tellen KNOP_HULP (pages.css > .knop-hulp). In
+// data-bezig zet het script dat het versturen loopt; dat is er voor een schermlezer.
+const KNOP_HULP = '<p class="knop-hulp">Doet de knop niets? Ververs de pagina.</p>';
 function verzendKnop(label, id) {
 	return '<noscript><p class="checkout-msg checkout-msg-error">Zet JavaScript aan om dit formulier te versturen.</p></noscript>'
 		+ '<button type="submit"' + (id ? ' id="' + id + '"' : '') + ' class="btn btn-primary btn-block" disabled>' + esc(label) + '</button>'
+		+ KNOP_HULP
 		+ '<p class="sr-only" role="status" data-bezig></p>';
 }
 
@@ -278,6 +282,6 @@ module.exports = {
 	esc: esc, euro: euro, minPrice: minPrice, priceLabel: priceLabel, priceHtml: priceHtml, productUrl: productUrl, projectUrl: projectUrl,
 	img: img, imgPath: imgPath, srcset: srcset, cropSrcset: cropSrcset, deelbeeld: deelbeeld, jsonLd: jsonLd, fill: fill,
 	addressLine: addressLine, privacyCheckbox: privacyCheckbox, mailCode: mailCode, mailLink: mailLink,
-	eigenKeuze: eigenKeuze, verzendKnop: verzendKnop, tweeNamen: tweeNamen,
+	eigenKeuze: eigenKeuze, verzendKnop: verzendKnop, KNOP_HULP: KNOP_HULP, tweeNamen: tweeNamen,
 	uploadField: uploadField, nieuwsbriefCheckbox: nieuwsbriefCheckbox, nieuwsbriefForm: nieuwsbriefForm
 };

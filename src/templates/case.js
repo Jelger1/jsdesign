@@ -75,10 +75,13 @@ function figuur(ctx, b, sizes) {
 }
 
 // Voor en na naast elkaar. Twee liggende beelden (schermen) krijgen de volle breedte, staande (telefoons, etiketten)
-// blijven in de tekstkolom.
+// blijven in de tekstkolom. Hebben de twee dezelfde verhouding, dan krijgt het kader die ook (case.css > --kader):
+// anders stonden er donkere stroken om het beeld.
 function paar(ctx, beelden) {
 	const liggend = beelden.every(function (b) { return !staand(ctx, b.file); });
-	return '<div class="case-paar' + (liggend ? ' case-paar--breed' : '') + '">'
+	const maten = beelden.map(function (b) { return ctx.images[b.file]; });
+	const gelijk = liggend && maten.every(function (m) { return Math.abs(m.width / m.height - maten[0].width / maten[0].height) < 0.01; });
+	return '<div class="case-paar' + (liggend ? ' case-paar--breed' : '') + '"' + (gelijk ? ' style="--kader:' + maten[0].width + ' / ' + maten[0].height + '"' : '') + '>'
 		+ beelden.map(function (b) { return figuur(ctx, b, liggend ? SIZES.paar : SIZES.paarStaand); }).join('')
 		+ '</div>';
 }

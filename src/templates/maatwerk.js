@@ -30,7 +30,7 @@ function prototypePage(ctx) {
 	const crumbs = c.pijlerKruimels(ctx, 'tastbaar', { label: 'Prototype of kleine serie', path: 'prototype-kleine-serie.html' });
 	const vragen = [
 		{ q: 'Kan ik bij jou een prototype laten maken?', a: 'Ja, als je het vraagt voor een bedrijf of vereniging. Ik maak van je idee of schets een 3D-model, print een proefversie en stel die bij tot het klopt. Heb je zelf al een 3D-bestand, dan kun je ook als particulier terecht bij de 3D-printservice.' },
-		{ q: 'Wat kost een prototype of kleine serie?', a: 'Een 3D-model begint bij €50 per model (excl. btw). Heb je al een 3D-bestand (' + ps.formats.replace(' en ', ' of ') + '), dan geldt de 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht. Gaat het om een serie, dan krijg je eerst een voorstel met prijs en levertijd. Vanaf 10 stuks maak ik een zakelijke prijs.' },
+		{ q: 'Wat kost een prototype of kleine serie?', a: 'Een 3D-model begint bij €50 per model (excl. btw). Heb je al een 3D-bestand (' + ps.formats.replace(' en ', ' of ') + '), dan geldt de 3D-printservice: ' + h.euro(ps.pricePerGram) + ' per gram, minimaal ' + h.euro(ps.minimumOrder) + ' per opdracht (incl. btw). Gaat het om een serie, dan krijg je eerst een voorstel met prijs en levertijd. Vanaf 10 stuks maak ik een zakelijke prijs.' },
 		{ q: 'Hoeveel stuks kun je in één keer printen?', a: 'Dat hangt af van de maat. Ik verdeel een serie over printplaten, van sleutelhangers voor een brouwerij tot twintig eenden in één keer.' },
 		{ q: 'In welk materiaal print je?', a: 'In PLA, en waar nodig in PETG, op een Bambu Lab P1S of H2C. TPU kan op aanvraag. Een ontwerp kan ook meerdere kleuren krijgen; meer kleuren maken een print wel duurder.' },
 		{ q: 'Hoe groot kan een print zijn?', a: 'Eén print kan maximaal 330 × 320 × 325 mm zijn.' },
@@ -43,7 +43,7 @@ function prototypePage(ctx) {
 		+ '\t<p class="cta-row"><a class="btn primary" href="contact.html?onderwerp=tastbaar">Vertel over je idee</a> <a class="btn outline" href="3d-printservice.html">Ik heb al een 3D-bestand</a></p>\n'
 		+ '\t<h2>Wat ik voor je doe</h2>\n'
 		+ '\t<ul>\n'
-		+ '\t\t<li><strong>3D-model</strong>: van idee of schets naar een printbaar 3D-model, in Blender of een ander 3D-programma, vanaf €50 per model (excl. btw).</li>\n'
+		+ '\t\t<li><strong>3D-model</strong>: van idee of schets naar een printbaar 3D-model, in Blender of een ander 3D-programma, vanaf €50 per model (excl. btw). De prints komen daar nog bij. Het 3D-bestand blijft van mij, tenzij we iets anders afspreken.</li>\n'
 		+ '\t\t<li><strong>Materiaal en maat</strong>: PLA of PETG, TPU op aanvraag, tot 330 × 320 × 325 mm per print.</li>\n'
 		+ '\t\t<li><strong>Proefprint</strong>: eerst één exemplaar om te testen en bij te stellen.</li>\n'
 		+ '\t\t<li><strong>Kleine serie</strong>: daarna tientallen stuks per printplaat.</li>\n'

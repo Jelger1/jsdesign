@@ -15,7 +15,7 @@
 		],
 		"highlights": [
 			"In één kleur of in drie kleurvlakken, jij kiest",
-			"Speciaal voor jou geprint na bestelling",
+			"Geprint na je bestelling",
 			"Eigen ontwerp van Jelger"
 		],
 		"specs": [
@@ -42,7 +42,7 @@
 		],
 		"seo": {
 			"title": "Kami Vase – 3D-geprinte vaas in jouw kleuren",
-			"description": "De Kami Vase: een gefacetteerde designvaas, geïnspireerd op origami. In één of drie kleuren naar keuze, speciaal voor jou 3D-geprint in Limburg. €34,95."
+			"description": "De Kami Vase: een gefacetteerde designvaas, geïnspireerd op origami. In één of drie kleuren naar keuze, na je bestelling 3D-geprint in Limburg. €34,95."
 		},
 		"related": ["wavase", "bold-vase", "helio-lamp"]
 	},
@@ -59,12 +59,12 @@
 		"kern": { "kaart": "20 cm hoog, waterdicht", "pagina": ["20 cm hoog", "waterdicht", "in jouw kleur"] },
 		"description": [
 			"De Wavase lijkt in beweging, ook als hij stilstaat. Golven draaien om de vaas heen en stapelen zich op tot een silhouet dat vanuit elke hoek anders is. Zet hem in de vensterbank en je ziet de schaduwen de hele dag verschuiven.",
-			"Hij is waterdicht, dus gemaakt voor verse bloemen en niet alleen voor de sier. Maar eerlijk: ook leeg is hij een object op zich. Je kiest zelf de kleur, en daarna wordt hij speciaal voor jou geprint in Limburg."
+			"Hij is waterdicht, dus gemaakt voor verse bloemen en niet alleen voor de sier. Maar eerlijk: ook leeg is hij een object op zich. Je kiest zelf de kleur, en na je bestelling wordt hij geprint in Limburg."
 		],
 		"highlights": [
 			"Waterdicht, geschikt voor verse bloemen",
 			"In jouw favoriete kleur",
-			"Speciaal voor jou geprint na bestelling"
+			"Geprint na je bestelling"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "20 cm" },
@@ -90,7 +90,7 @@
 		],
 		"seo": {
 			"title": "Wavase – waterdichte 3D-geprinte designvaas",
-			"description": "De Wavase: een organische designvaas met golvende lijnen. Waterdicht, in jouw kleur en speciaal voor jou 3D-geprint in Limburg. €34,95."
+			"description": "De Wavase: een organische designvaas met golvende lijnen. Waterdicht, in jouw kleur en na je bestelling 3D-geprint in Limburg. €34,95."
 		},
 		"related": ["kami-vase", "bold-vase", "helio-lamp"]
 	},
@@ -111,7 +111,7 @@
 		"highlights": [
 			"Waterdicht, geschikt voor verse bloemen",
 			"Zwart, of een kleur die je zelf kiest",
-			"Speciaal voor jou geprint na bestelling"
+			"Geprint na je bestelling"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "20 cm" },
@@ -136,7 +136,7 @@
 		],
 		"seo": {
 			"title": "Bold Vase – sculpturale 3D-geprinte vaas",
-			"description": "De Bold Vase: een stoere, sculpturale vaas met fijne ribbelstructuur. Waterdicht, in jouw kleur en speciaal voor jou 3D-geprint in Limburg. €34,95."
+			"description": "De Bold Vase: een stoere, sculpturale vaas met fijne ribbelstructuur. Waterdicht, in jouw kleur en na je bestelling 3D-geprint in Limburg. €34,95."
 		},
 		"related": ["wavase", "kami-vase", "orbits-lamp"]
 	},
@@ -971,7 +971,9 @@
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "30 cm" },
+			{ "label": "Breedte", "value": "11 cm, de driepoot 14 cm" },
 			{ "label": "Licht", "value": "LED-schijf in warmwit licht, op usb" },
+			{ "label": "Dimbaar", "value": "Nee, vast warmwit licht" },
 			{ "label": "Voet", "value": "Driepoot, de kap draait erop vast" },
 			{ "label": "Kleur", "value": "Oranje met houtkleurige driepoot, of een eigen kleur" }
 		],
@@ -1431,7 +1433,7 @@
 		"featured": true,
 		"geprint": 167,
 		"tagline": "De mijnwerker van de Markt in Kerkrade, opnieuw gevormd uit de hoekige vlakken van steenkool. Een eigen ontwerp voor op je bureau of kast.",
-		"kern": { "kaart": "15 of 25 cm hoog", "pagina": ["15 of 25 cm hoog", "eigen ontwerp, geen replica"] },
+		"kern": { "kaart": "15 of 25 cm hoog", "pagina": ["15 of 25 cm hoog", "zwart", "eigen ontwerp, geen replica"] },
 		"description": [
 			"Steenkool breekt nooit rond. Het splijt in hoekige vlakken met scherpe randen, die het licht vangen als je het draait. Uit die vorm is deze D'r Joep opgebouwd: de mijnwerker als het ware gehouwen uit een brok kool, met de jas open, de lamp in de hand en de blik vooruit.",
 			"Het is geen kopie van het bronzen beeld op de Markt in Kerkrade, maar een eigen ontwerp: een moderne interpretatie die het materiaal waar de mijnwerkers voor afdaalden terug laat komen in het beeld zelf. Van een afstand herken je meteen Joep; van dichtbij is het een spel van vlakken, licht en schaduw.",

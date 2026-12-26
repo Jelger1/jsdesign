@@ -4,7 +4,7 @@
 //  - zakelijk.html: voor winkels en bedrijven (inkoop en relatiegeschenken), met het aanvraagformulier van de
 //    maatwerkproducten (src/js/request.js, soort "offerte").
 const h = require('./helpers');
-const { fotoTegels } = require('./components');
+const { breadcrumbs, breadcrumbsLd, fotoTegels } = require('./components');
 
 function reviewPage(ctx) {
 	const site = ctx.site;
@@ -32,6 +32,7 @@ function reviewPage(ctx) {
 		+ '\t\t<fieldset class="review-sterren">\n'
 		+ '\t\t\t<legend>Hoeveel sterren geef je? <span aria-hidden="true">*</span></legend>\n'
 		+ '\t\t\t<div class="review-sterren-keuze">\n\t\t\t\t' + sterren + '\n\t\t\t</div>\n'
+		+ '\t\t\t<p class="field-error" id="rv-sterren-fout" role="alert" hidden>Kies hoeveel sterren je geeft.</p>\n'
 		+ '\t\t</fieldset>\n'
 		+ '\t\t<div class="form-group"><label for="rv-text">Je review <span aria-hidden="true">*</span></label><textarea id="rv-text" name="review" rows="5" required maxlength="1500" placeholder="Wat vind je ervan, en voor wie was het?"></textarea></div>\n'
 		+ '\t\t<div class="form-consent form-optin"><label class="form-consent-label" for="rv-plaatsen"><input type="checkbox" id="rv-plaatsen" name="plaatsen" value="ja"><span>Je mag mijn review met mijn voornaam op ' + h.esc(site.url.replace(/^https?:\/\//, '')) + ' zetten</span></label></div>\n'
@@ -85,7 +86,7 @@ function zakelijkPage(ctx) {
 		+ '\t\t<div class="form-group"><label for="rq-company">Bedrijf of organisatie</label><input type="text" id="rq-company" name="company" autocomplete="organization"></div>\n'
 		+ '\t\t<div class="form-group form-group-narrow"><label for="rq-qty">Aantal</label><input type="number" id="rq-qty" name="quantity" min="1" value="10" inputmode="numeric"></div>\n'
 		+ '\t</div>\n'
-		+ '\t<div class="form-group"><label for="rq-text">Wat zoek je? <span aria-hidden="true">*</span></label><textarea id="rq-text" name="text" rows="4" required placeholder="Voor je winkel of als geschenk, welke ontwerpen of kleuren, en wanneer je het nodig hebt"></textarea></div>\n'
+		+ '\t<div class="form-group"><label for="rq-text">Wat zoek je? <span aria-hidden="true">*</span></label><textarea id="rq-text" name="text" rows="4" required maxlength="3000" placeholder="Voor je winkel of als geschenk, welke ontwerpen of kleuren, en wanneer je het nodig hebt"></textarea></div>\n'
 		+ '\t' + h.uploadField(site, 'offerte', { label: 'Je logo (optioneel)', hint: 'Voor een geschenk met je logo: het liefst als SVG, PDF of een scherpe PNG.' }) + '\n'
 		+ '\t<input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">\n'
 		+ '\t' + h.privacyCheckbox(site, '', 'rq-privacy', false) + '\n'
@@ -95,7 +96,9 @@ function zakelijkPage(ctx) {
 		+ '</form>\n'
 		+ '<div class="request-success" data-request-success hidden tabindex="-1"><strong>Bedankt, je aanvraag is verstuurd!</strong><p>Je hoort meestal binnen 3 tot 4 werkdagen van me, met een voorstel.</p></div>';
 
+	const crumbs = [{ label: 'Home', path: '', url: './' }, { label: 'Webshop', path: 'webshop.html', url: 'webshop.html' }, { label: 'Relatiegeschenken en winkels', path: 'zakelijk.html' }];
 	const main = '<div class="container text-page zakelijk-page">\n'
+		+ '\t' + breadcrumbs(crumbs) + '\n'
 		+ '\t<h1>Relatie&shy;geschenken en <span class="highlight">winkels</span></h1>\n'
 		+ '\t<p class="text-page-intro">Een relatiegeschenk met je logo of in je eigen kleuren, 3D-geprint in ' + h.esc(site.pickupLocation) + '. Of mijn Limburgse ontwerpen in je winkel: ' + h.esc(h.verkooppuntenZin(winkels)) + ' verkopen ze al. Vanaf 10 stuks maak ik een zakelijke prijs.</p>\n'
 		+ '\t<p class="cta-row"><a class="btn primary" href="#aanvragen">Vraag een voorstel aan</a></p>\n'
@@ -137,6 +140,7 @@ function zakelijkPage(ctx) {
 		label: 'Relatiegeschenken en winkels', // in sitemap.html
 		description: 'Relatiegeschenken met je logo of in je eigen kleuren, 3D-geprint in Kerkrade, en Limburgse ontwerpen voor je winkel. Zakelijke prijs vanaf 10 stuks.',
 		ogImage: ctx.images[site.defaultOgImage].og,
+		jsonLd: [breadcrumbsLd(crumbs, site)],
 		main: main
 	};
 }

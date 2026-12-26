@@ -48,8 +48,7 @@ export function initRequest() {
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
 		if (bezig || !validateForm(form)) return;
-		const bestandFout = upload ? upload.fout() : '';
-		if (bestandFout) { fout(bestandFout); return; }
+		if (upload && upload.fout()) { upload.toonFout(); return; }
 
 		const values = {};
 		new FormData(form).forEach(function (value, key) { values[key] = String(value).trim(); });
