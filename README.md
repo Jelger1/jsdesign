@@ -41,6 +41,12 @@ Een product met `"seizoen": "kerst-eend"` in `data/products.json` staat alleen o
 
 Volgend jaar weer? Pas de datums aan in `seizoenen`. Bij de Kerst-eend staat de laatste dag ook in woorden: in `data/products.json` (beschrijving en label). Waar een product in de webshop staat, bepaalt `data/shop.json` > `winkel` > `volgorde`; wat er dan niet is, slaat de build over.
 
+## Het label "3D-weergave"
+
+Staat uit sinds 26 december 2026 (keuze van de eigenaar, voor nu): `"toon3dWeergave": false` in `data/shop.json`. De build haalt het woord dan weg van de beelden, uit de beschrijvingen van de beelden en uit de teksten, en `npm run check` kijkt na of er geen achterblijft. Zet hem op `true` en alles staat er weer.
+
+Laat het in `data/products.json` gewoon staan: `"weergave": "3d"` en "3D-weergave van" in de `alt`. Zo weet je welke beelden nog een echte foto moeten krijgen.
+
 ## Sitemap
 
 De build maakt de sitemap zelf. Een nieuwe pagina, case of product staat er bij de volgende build vanzelf in.

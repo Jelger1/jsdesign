@@ -347,6 +347,13 @@ if (MODE === 'productie') files.map(relative).filter(function (rel) {
 	checkOldDomains(rel, fs.readFileSync(path.join(DIST, rel), 'utf8'));
 });
 
+// Staat het label "3D-weergave" uit (shop.json > toon3dWeergave), dan noemt geen enkel bestand het nog
+if (!JSON.parse(fs.readFileSync(path.join(ROOT, 'data/shop.json'), 'utf8')).toon3dWeergave) files.map(relative).filter(function (rel) {
+	return /\.(?:html|m?js|css|svg|json|webmanifest|xml|txt|vtt)$/i.test(rel);
+}).forEach(function (rel) {
+	if (fs.readFileSync(path.join(DIST, rel), 'utf8').indexOf('3D-weergave') !== -1) problems.push(rel + ': noemt "3D-weergave", maar dat staat uit in data/shop.json (toon3dWeergave)');
+});
+
 // robots.txt: in productie met de sitemap erin, in de preview zonder (die pagina's zijn noindex)
 const robotsFile = path.join(DIST, 'robots.txt');
 const sitemapLine = 'Sitemap: ' + SITE_URL + '/sitemap.xml';

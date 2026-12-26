@@ -861,6 +861,7 @@ async function build() {
 	// object "site"; bij dezelfde sleutel wint het merk (site.json).
 	const brand = readJson('data/site.json');
 	const shop = readJson('data/shop.json');
+	h.zonder3dWeergave(shop, shop);
 	const site = Object.assign({}, shop, brand);
 	// Het minimumbedrag voor verzenden (shop.json > shipping.minimum) staat als {minimum} in de teksten over verzenden
 	// en de vaste verzendkosten (shipping.tarieven, sinds 27-11-2026) als {brievenbus} en {pakket}
@@ -871,8 +872,8 @@ async function build() {
 		vulMinimum(site, bedragen);
 	}
 	const pillars = readJson('data/pillars.json');
-	const projects = readJson('data/projects.json');
-	const alleProducten = h.zetSeizoenen(readJson('data/products.json'), shop); // ook wat nu buiten het seizoen valt; "products" (verderop) is wat er te koop is
+	const projects = h.zonder3dWeergave(readJson('data/projects.json'), shop);
+	const alleProducten = h.zetSeizoenen(h.zonder3dWeergave(readJson('data/products.json'), shop), shop); // ook wat nu buiten het seizoen valt; "products" (verderop) is wat er te koop is
 	// Productprijzen in de teksten van shop.json (sinds 9-12-2026, de kerstornamenten): {prijs:<id>} wordt de prijs van
 	// de eerste variant, zodat een categoriepagina of vraag nooit een oude prijs noemt
 	const productPrijzen = {};

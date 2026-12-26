@@ -270,6 +270,25 @@ function zetSeizoenen(products, shop) {
 	return products;
 }
 
+// "3D-weergave" staat voor nu nergens op de site (keuze eigenaar, 26-12-2026). Met "toon3dWeergave": false in shop.json gaat het
+// woord uit alles wat een bezoeker ziet: het label op het beeld ("weergave": "3d"), de beschrijving van het beeld (alt) en elke
+// zin die het noemt. In data/ blijft het staan, zodat je ziet welke beelden geen foto zijn en het met true weer terugkomt.
+// tools/check.js kijkt na of er geen enkele achterblijft.
+function zonder3dWeergave(data, shop) {
+	if (shop.toon3dWeergave) return data;
+	Object.keys(data).forEach(function (k) {
+		const v = data[k];
+		if (v && typeof v === 'object') zonder3dWeergave(v, shop);
+		else if (k === 'weergave' && v === '3d') delete data[k];
+		else if (typeof v === 'string' && v.indexOf('3D-weergave') !== -1) {
+			data[k] = metHoofdletter(v.replace(/^3D-weergave van /, '').replace(/ \(3D-weergave\)$/, '').replace(/\s*[^.!?]*3D-weergave[^.!?]*[.!?]/g, ''));
+		}
+	});
+	return data;
+}
+
+function metHoofdletter(tekst) { return tekst.charAt(0).toUpperCase() + tekst.slice(1); }
+
 // Eén ding, twee namen: op een smal scherm de woorden van het telefoonmenu ("3D-printen"), op een breed scherm de naam van de
 // pijler die daar in het menu staat ("Tastbaar"). Opmaak: product.css
 function tweeNamen(breed, smal) {
@@ -279,6 +298,7 @@ function tweeNamen(breed, smal) {
 
 module.exports = {
 	aantalTekst: aantalTekst, verkooppuntenZin: verkooppuntenZin, verzendTarief: verzendTarief, zetSeizoenen: zetSeizoenen,
+	zonder3dWeergave: zonder3dWeergave, metHoofdletter: metHoofdletter,
 	esc: esc, euro: euro, minPrice: minPrice, priceLabel: priceLabel, priceHtml: priceHtml, productUrl: productUrl, projectUrl: projectUrl,
 	img: img, imgPath: imgPath, srcset: srcset, cropSrcset: cropSrcset, deelbeeld: deelbeeld, jsonLd: jsonLd, fill: fill,
 	addressLine: addressLine, privacyCheckbox: privacyCheckbox, mailCode: mailCode, mailLink: mailLink,

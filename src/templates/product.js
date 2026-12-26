@@ -10,15 +10,18 @@ const eigenKeuze = h.eigenKeuze;
 // Hoe breed de grote foto staat (product.css > .pdp-kader); src/js/transition.js haalt met dezelfde maten alvast de foto op
 const GALLERY_SIZES = '(max-width: 699px) 88vw, (max-width: 899px) 46vw, 560px';
 
-// Een render (3D-weergave) zegt dat altijd zelf, op het beeld: "weergave": "3d" in products.json
+// Een render zegt dat zelf, op het beeld: "weergave": "3d" in products.json (voor nu uit, zie zonder3dWeergave in helpers.js)
 function is3d(image) {
 	return Boolean(image) && image.weergave === '3d';
 }
 
-// Op de eerste foto van een lamp met kleurkeuze staat het label altijd in de HTML; product.js toont of verbergt het
-function weergaveLabel(image, kleurDia) {
-	if (!kleurDia && !is3d(image)) return '';
-	return '<span class="pdp-weergave"' + (kleurDia ? ' data-weergave' : '') + (is3d(image) ? '' : ' hidden') + '>3D-weergave' + (image.bij ? ', ' + h.esc(image.bij) : '') + '</span>';
+// "bij" is wat er verder op het beeld te zien is, zoals "eigen kleur"; dat blijft staan als het beeld geen render (meer) heet.
+// Wisselt het beeld met de gekozen kleur en is er een render bij, dan staat het label altijd in de HTML; product.js toont of
+// verbergt het.
+function weergaveLabel(image, wisselt) {
+	const tekst = wisselt || is3d(image) ? '3D-weergave' + (image.bij ? ', ' + image.bij : '') : h.metHoofdletter(image.bij || '');
+	if (!tekst) return '';
+	return '<span class="pdp-weergave"' + (wisselt ? ' data-weergave' : '') + (wisselt && !is3d(image) ? ' hidden' : '') + '>' + h.esc(tekst) + '</span>';
 }
 
 // Een lamp begint met de foto waarop hij brandt, tenzij je de kleur beter ziet als hij uit is ("lichtBegin": "uit" in
@@ -36,6 +39,7 @@ function lichtKnop(product) {
 
 function gallery(product, ctx, root) {
 	const kleuren = Boolean(product.kleuren && product.kleuren.length);
+	const kleur3d = kleuren && product.kleuren.some(function (k) { return is3d(k.aan) || is3d(k.uit); });
 	const fotos = [eersteFoto(product)].concat(product.images.slice(1));
 	const aantal = fotos.length;
 	const slides = fotos.map(function (image, i) {
@@ -45,7 +49,7 @@ function gallery(product, ctx, root) {
 		return '<li class="pdp-slide" id="foto-' + (i + 1) + '"' + (kleurDia ? ' data-kleur-dia' : '') + '>'
 			+ '<button type="button" class="pdp-zoom" data-zoom="' + i + '" data-full="' + full + '" data-alt="' + h.esc(image.alt) + '"><span class="sr-only">Foto ' + (i + 1) + ' vergroten: </span>'
 			+ h.img(ctx.images, image.file, { alt: image.alt, sizes: GALLERY_SIZES, root: root, eager: i === 0, crop: true })
-			+ '</button>' + weergaveLabel(image, kleurDia) + (kleurDia ? lichtKnop(product) : '') + '</li>';
+			+ '</button>' + weergaveLabel(image, kleurDia && kleur3d) + (kleurDia ? lichtKnop(product) : '') + '</li>';
 	}).join('\n\t\t\t');
 
 	let thumbs = '';
