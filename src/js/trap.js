@@ -9,13 +9,19 @@ import { maakVerhaal, VERHAAL } from './verhaal.js';
 // trap die zich één keer opbouwt.
 export function initTrap() {
 	const trappen = document.querySelectorAll('.trap:not(.trap--vast)'); // de stappen bij afrekenen staan stil
-	if (!trappen.length || !('IntersectionObserver' in window)) return;
+	if (!trappen.length) return;
 	const minder = window.matchMedia('(prefers-reduced-motion: reduce)');
-	if (minder.matches) return;
+	const verhaal = window.matchMedia(VERHAAL).matches && !minder.matches && 'IntersectionObserver' in window;
+	// Begint het verhaal bij het laden niet, dan blijft het de gewone trap, ook als het venster later breder wordt (een tablet die je
+	// draait): anders kwam de ruimte voor de tekening er zonder tekening
+	if (!verhaal) document.querySelectorAll('.trap--verhaal').forEach(function (trap) {
+		trap.classList.remove('trap--verhaal');
+		trap.parentNode.classList.remove('verhaal');
+	});
+	if (minder.matches || !('IntersectionObserver' in window)) return;
 	const breed = window.matchMedia('(min-width: 1100px)').matches;
-	const verhaal = window.matchMedia(VERHAAL).matches;
 	trappen.forEach(function (trap) {
-		if (verhaal && trap.matches('.pijler-aanpak > .trap, .over-aanpak > .trap')) { maakVerhaal(trap); return; }
+		if (verhaal && trap.matches('.trap--verhaal')) { maakVerhaal(trap); return; }
 		const naastElkaar = breed && !trap.classList.contains('trap--staand'); // een staande trap bouwt per stap
 		if (trap.getBoundingClientRect().top < window.innerHeight) return;
 		const stappen = Array.from(trap.children);

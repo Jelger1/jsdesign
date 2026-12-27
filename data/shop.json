@@ -16,6 +16,16 @@
 		"about": {
 			"file": "Jelger-Pic.jpg",
 			"alt": "Portret van Jelger Sieler, ontwerper en maker achter JelgersDesign"
+		},
+		"licht": {
+			"_uitleg": "Het lichtmoment op de home: twee foto's van dezelfde lamp vanaf dezelfde plek, die precies op elkaar passen (src/templates/licht.js). Op de foto met het licht aan is de kap iets oranjer gemaakt: de camera belichtte hem geel. {prijs} in de tekst wordt de prijs van het product. Is het product niet te koop, dan staat het blok er niet.",
+			"product": "helio-lamp",
+			"aan": "helio-lamp-scene-aan.jpg",
+			"uit": "helio-lamp-scene-uit.jpg",
+			"alt": "Brandende oranje Helio Lamp op een zwarte piano; het licht kleurt de muur erachter warm oranje",
+			"altUit": "Oranje Helio Lamp op een zwarte piano bij daglicht, uit",
+			"kop": "Een kleine zon voor op je kast",
+			"tekst": "Overdag een object, 's avonds een lamp. Zelf ontworpen en 3D-geprint in Kerkrade. {prijs}, LED-lamp erbij."
 		}
 	},
 	"shipping": {

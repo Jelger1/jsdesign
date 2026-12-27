@@ -8,6 +8,8 @@ import { initRails } from './rail.js';
 import { initKaartLicht } from './kaart-licht.js';
 import { initForms } from './forms.js';
 import { initProduct } from './product.js';
+import { initOpbouw } from './opbouw.js';
+import { initFamilie } from './familie.js';
 import { initRequest } from './request.js';
 import { initReview } from './review.js';
 import { initShop } from './shop.js';
@@ -20,6 +22,7 @@ import { initMelding } from './melding.js';
 import { initTransition } from './transition.js';
 import { initHeld } from './held.js';
 import { initKlanten } from './klanten.js';
+import { initLicht } from './licht.js';
 import { initRand } from './rand.js';
 import { initTrap } from './trap.js';
 import { initTegel } from './tegel.js';
@@ -47,11 +50,12 @@ initNieuwsbrief(); // aanmelden onderaan elke pagina, op de bedanktpagina en in 
 initMelding(); // de nieuwsbriefmelding linksonder, na een tijdje rondkijken (site.json > nieuwsbriefMelding)
 
 initRails(); // productrails: op de home en de pijlerpagina Tastbaar; doet elders niets
+initFamilie(); // de zes lampen op een rij (lampen.html en de lampen zelf): gaan aan als je er bent; doet elders niets
 initKaartLicht(); // lampkaarten: licht aan/uit op een aanraakscherm; doet niets zonder lampkaart
 initForms(); // contactformulier: op de contactpagina; doet elders niets
 initHerroep(); // bestelling herroepen: op herroepen.html; doet elders niets
 initShop(); // de productlijst: sorteren, en op de webshop filteren; doet niets op pagina's zonder lijst
-if (page === 'product') initProduct();
+if (page === 'product') { initProduct(); initOpbouw(); }
 initRequest(); // aanvraagformulier: op productpagina's met maatwerk, de printservicepagina en zakelijk.html
 initReview(); // review.html; doet elders niets
 initSamensteller(); // kerstornamenten kiezen met live setprijs (kerstornamenten.html, "3 naar keuze"); doet elders niets
@@ -61,6 +65,7 @@ if (page === 'thanks') initThanks();
 if (page === 'confirm') initBevestig(); // links uit mails: nieuwsbrief bevestigen, "Ik heb gereageerd"
 if (page === 'home') { initAnker(); initHeld(); } // oude #ankers doorsturen, dan de hero // de hero bovenaan de home: aangewezen pijler en het teken in 3D
 if (page === 'home') initKlanten(); // de logoband onder de hero: beweging, slepen en kopieën voor brede schermen
+if (page === 'home') initLicht(); // de lamp die aangaat als je er bent, met een schakelaar
 if (page === 'pillar') initTegel(); // "Je bent hier" op een smal scherm: de aankomst als de tegel in beeld komt
 if (page === 'pillar' || page === 'case') initWijzer(); // de voortgangslijn
 initOnthul(); // sectiekoppen en beelden onder de vouw: woord voor woord scherp en laag voor laag geprint; na de winkel en de rails

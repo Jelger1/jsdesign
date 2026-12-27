@@ -154,7 +154,7 @@
 		"description": [
 			"De Helio was mijn eerste lamp. Ik had een vel vol schetsen van ronde vormen liggen, maar pas toen ik de ribbels ging draaien, kwam er leven in. Een bol met rechte ribbels blijft een bol. Draai je ze een stukje, dan lijkt hij te bewegen terwijl hij stilstaat.",
 			"De naam kwam toen ik hem voor het eerst aanzette. Het licht kleurde de hele hoek van de kamer, als een kleine zon.",
-			"Bij het printen ging het eerst mis. De wand van de kap is maar één laag dik, en waar hij te schuin liep, vielen er kleine gaatjes in. Nu loopt hij nergens schuiner dan 48 graden.",
+			"De printsnelheid en de laagdikte heb ik speciaal op deze lamp afgestemd. Het printen duurt daardoor bijna acht uur, in laagjes van 0,16 millimeter. Maar dan heb je ook gladde ribbels en een stevige lamp.",
 			"Na de Helio wilde ik meer lampen maken, in andere vormen en op aanvraag ook groter of kleiner. Daarvoor bouwde ik mijn eigen ontwerpprogramma. De vijf andere lampen van deze familie zijn daarin ontstaan."
 		],
 		"highlights": [
@@ -167,7 +167,7 @@
 			{ "label": "Breedte", "value": "19 cm" },
 			{ "label": "Fitting", "value": "E14, LED-lamp inbegrepen" },
 			{ "label": "Snoer", "value": "4 meter, wit, met schakelaar" },
-			{ "label": "Printtijd", "value": "Ruim 4,5 uur" },
+			{ "label": "Printtijd", "value": "Bijna 8 uur" },
 			{ "label": "Kleur", "value": "Drie combinaties, of je eigen kleuren" }
 		],
 		"variants": [
@@ -253,21 +253,20 @@
 			"kop": "Zo zit hij in elkaar",
 			"beeld": {
 				"file": "helio-lamp-opbouw-oranje.jpg",
-				"subject": [22, 5, 78, 95],
+				"subject": [23, 5, 77, 95],
 				"weergave": "3d",
-				"alt": "3D-weergave van de losse onderdelen van de Helio Lamp boven elkaar: de kap, de fitting met LED-lamp, de bovenkant en de onderkant van de voet"
+				"alt": "3D-weergave van de losse onderdelen van de Helio Lamp boven elkaar: de fitting met LED-lamp en snoer, de lamp met kap en voet in één stuk, en het gegolfde dopje"
 			},
 			"stappen": [
-				{ "deel": "De kap", "tekst": "Eén dunne wand, geprint als één doorlopende spiraal van onder naar boven. Zo dun dat het licht erdoorheen schijnt." },
-				{ "deel": "De fitting", "tekst": "Klikt met twee nokjes vast in de voet. Er past een E14 LED-lamp in." },
-				{ "deel": "De bovenkant van de voet", "tekst": "De kap valt met 0,3 mm speling over een ring. Zo staat hij altijd recht en in het midden." },
-				{ "deel": "De onderkant van de voet", "tekst": "Klikt met paspinnen op de bovenkant. Het snoer loopt eronder door een goot naar buiten, zodat de lamp vlak staat." }
+				{ "deel": "De fitting met LED-lamp", "tekst": "Zakt van boven in een koker in de voet, met het snoer voorop. De LED-lamp (E14) zit erbij." },
+				{ "deel": "Kap en voet", "tekst": "Die print ik in één stuk, dus de 22 ribbels lopen zonder onderbreking van de bovenrand tot onder in de voet. De wand is ongeveer een millimeter dik: stevig, en toch schijnt het licht erdoorheen." },
+				{ "deel": "Het dopje", "tekst": "Sluit de voet aan de onderkant af. Het snoer loopt er door een gleuf naar buiten, zodat de lamp vlak staat." }
 			],
-			"noot": "Er zit geen schroef of lijm in. De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
+			"noot": "De lamp is opgebouwd uit ruim 1.300 laagjes van 0,16 millimeter. De kleuren bekijk ik eerst op de computer, in het 3D-programma Blender. Daarna ga ik pas printen."
 		},
 		"faq": [
 			{ "q": "Wat zit er bij de Helio Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
-			{ "q": "Waar is de Helio Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten ruim 4,5 uur. Ik begin pas na je bestelling, in jouw kleuren." },
+			{ "q": "Waar is de Helio Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en dat duurt bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Helio Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
 			{ "q": "Kan ik de Helio Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een matwitte kap op een felroze voet. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
 		]

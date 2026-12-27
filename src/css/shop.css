@@ -37,7 +37,8 @@
 .winkel-rij ul{display:flex;gap:0.5rem;width:max-content;margin:0;padding:0;list-style:none}
 .winkel-knop{display:inline-flex;align-items:center;gap:0.4rem;min-height:44px;padding:0 0.9rem;border:1px solid var(--border-strong);border-radius:var(--radius-full);color:var(--fg);font-weight:600;font-size:0.9375rem;line-height:1;white-space:nowrap;text-decoration:none}
 .winkel-knop small{color:var(--fg-muted);font-weight:500;font-size:0.8125rem;font-variant-numeric:tabular-nums}
-.winkel-knop:hover{border-color:var(--brand);color:var(--brand)}
+@media (hover:hover){.winkel-knop:hover{border-color:var(--brand);color:var(--brand)}}
+.winkel-knop:not([aria-current]):active{border-color:var(--brand);color:var(--brand)}
 .winkel-knop[aria-current]{background:var(--sage);border-color:var(--sage);color:var(--dark)}
 .winkel-knop[aria-current] small{color:var(--dark)}
 /* Hoog contrast (Windows) haalt de achtergrond weg; dan zou je niet zien welke knop gekozen is */

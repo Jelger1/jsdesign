@@ -16,6 +16,7 @@ const VANGNET_MS = 600; // als het einde van de animatie niet gemeld wordt, toch
 const AANKOMST_MS = 700;
 const KAN_VT = 'CSSViewTransitionRule' in window;
 const PRODUCT = /\/producten\/([^/.]+)(?:\.html)?$/;
+const PROJECT = /\/portfolio\/(?!index(?:\.html)?$)([^/.]+)(?:\.html)?$/;
 
 function isPaginaLink(event, link) {
 	if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
@@ -49,6 +50,23 @@ function productId(url) {
 	return m ? m[1] : '';
 }
 
+// Een project: het beeld van de tegel (data-project) reist mee naar de casepagina (.case-cover) en met de terugknop weer terug, met
+// browserbalk en ronde hoeken. Alleen op het portfolio en bij "Meer werk" onder een case: daar is het precies hetzelfde beeld.
+// De tegels op de home en de dienstenpagina's tonen een eigen uitsnede, en een staand beeld staat op de kaart in een ander kader:
+// die krijgen de gewone overgang. data-projectbeeld staat dus alleen op beelden die kunnen reizen.
+function projectId(url) {
+	const m = PROJECT.exec(new URL(url, location.href).pathname);
+	return m ? m[1] : '';
+}
+function projectVan(id, bron) {
+	if (projectId(location.href) === id) { // terug: alleen als het beeld bovenaan nog te zien is, anders komt het van ver buiten beeld
+		const cover = document.querySelector('.case-cover[data-projectbeeld]');
+		return cover && inBeeld(cover) ? cover : null;
+	}
+	const kandidaten = bron && bron.dataset.project === id ? [bron] : Array.from(document.querySelectorAll('[data-project="' + CSS.escape(id) + '"]'));
+	return kandidaten.map(function (k) { return k.querySelector('[data-projectbeeld]'); }).filter(Boolean).find(inBeeld) || null;
+}
+
 // De eerste (niet de hover-)foto in een kaart, tegel of uitgelicht blok
 function fotoIn(blok) {
 	return blok ? blok.querySelector('img:not(.product-thumb-alt)') : null;
@@ -70,8 +88,18 @@ function fotoVan(id, bron) {
 	return fotoIn(blok);
 }
 
+// Klik je terwijl een beeld nog geprint wordt (onthul.js), dan gaat het heel mee en niet half
+function maakAf(el) {
+	const vak = el.closest('.print-wacht, .print-loopt');
+	if (!vak) return;
+	vak.classList.remove('print-wacht', 'print-loopt');
+	const kop = vak.querySelector('.printkop');
+	if (kop) kop.remove();
+}
+
 function noem(el, naam, vt) {
 	if (!el) return;
+	maakAf(el);
 	el.style.viewTransitionName = naam;
 	vt.finished.finally(function () { el.style.viewTransitionName = ''; });
 }
@@ -103,19 +131,36 @@ function initViewTransitions() {
 	let geklikt = null; // het blok waarin de laatste link stond (een kaart, tegel of uitgelicht blok)
 	document.addEventListener('click', function (event) {
 		const link = event.target.closest('a[href]');
-		geklikt = link ? link.closest('.product-card, [data-productfoto]') : null;
+		geklikt = link ? link.closest('.product-card, [data-productfoto], [data-project]') : null;
 	}, true);
 
 	// Oude pagina, net voordat de browser de foto maakt
 	window.addEventListener('pageswap', function (event) {
 		if (!event.viewTransition || !event.activation) return;
 		noem(document.querySelector('.site-header'), 'site-kop', event.viewTransition);
+		const terug = event.activation.navigationType === 'traverse';
+		const doel = event.activation.entry.url;
+		// Terug van een case: het beeld van de case die je verlaat, gaat terug naar zijn kaart op het portfolio of bij "Meer werk".
+		// Naar een case (ook met de knop vooruit): het beeld van de kaart gaat erheen.
+		const eerder = terug && (!event.activation.from || event.activation.entry.index < event.activation.from.index);
+		const project = !eerder ? projectId(doel) : /\/portfolio\//.test(new URL(doel).pathname) ? projectId(location.href) : '';
+		if (project) {
+			const beeld = projectVan(project, geklikt);
+			// De nieuwe pagina laat haar beeld alleen meegroeien als hier ook een beeld vertrekt; anders veegt ze gewoon binnen
+			try { if (beeld) sessionStorage.setItem('vt-project', project); else sessionStorage.removeItem('vt-project'); } catch (e) { return; }
+			if (beeld) { // het muislabel, de tekenrand en het pijltje horen bij de kaart en gaan niet mee (brand.css)
+				beeld.classList.add('is-reis');
+				event.viewTransition.finished.finally(function () { beeld.classList.remove('is-reis'); });
+			}
+			noem(beeld, 'productfoto', event.viewTransition);
+			return;
+		}
 		const naar = productId(event.activation.entry.url);
 		const hier = productId(location.href);
 		// Van een overzicht naar een product: de foto op de kaart. Van een product terug (de terugknop): de grote foto. Ga je
 		// vanaf een product ergens anders heen (het menu), dan is daar geen kaart om naartoe te groeien.
 		const id = naar || hier;
-		if (!id || naar === hier || (!naar && event.activation.navigationType !== 'traverse')) return;
+		if (!id || naar === hier || (!naar && !terug)) return;
 		noem(fotoVan(id, naar ? geklikt : null), 'productfoto', event.viewTransition);
 	});
 }

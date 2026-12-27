@@ -22,7 +22,28 @@ function paden(w, h, straal) {
 	return [om, onder];
 }
 
+// Op een aanraakscherm is er geen aanwijzen: daar loopt de lijn rond als je een kaart aantikt, en hij blijft staan tot de volgende
+// pagina er is. Een vinger die alleen scrolt, doet niets. De lege touchstart laat Safari de :active-stijlen van knoppen tonen.
+function bijTikken() {
+	if (!window.matchMedia('(hover: none)').matches) return;
+	document.addEventListener('touchstart', function () {}, { passive: true });
+	document.addEventListener('click', function (event) {
+		const link = event.target.closest('a[href]');
+		const kaart = link && link.closest('[data-rand], .product-card');
+		if (!kaart) return;
+		kaart.classList.add('is-getikt');
+		// Gaat de link open in een nieuw venster, dan blijf je hier en gaat de lijn zo weer weg; anders blijft hij tot de volgende pagina
+		// er is, hoe traag het internet ook is (met een vangnet)
+		setTimeout(function () { kaart.classList.remove('is-getikt'); }, link.target === '_blank' || event.defaultPrevented ? 700 : 8000);
+	});
+	// Terug met de knop van de browser
+	window.addEventListener('pageshow', function (event) {
+		if (event.persisted) document.querySelectorAll('.is-getikt').forEach(function (kaart) { kaart.classList.remove('is-getikt'); });
+	});
+}
+
 export function initRand() {
+	bijTikken();
 	const kaarten = document.querySelectorAll('[data-rand]');
 	if (!kaarten.length || !('ResizeObserver' in window)) return;
 	const lijnen = new WeakMap();

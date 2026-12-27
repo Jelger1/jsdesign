@@ -400,7 +400,7 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
    Het blok van de stap waar je bent, staat in volle pijlerkleur; de blokken eronder zijn dieper van kleur. Links loopt
    het blokje bij elke gelezen stap vol, en is de kop van de stap waar je bent wit. */
 .verhaal-tekening{display:none}
-@media (min-width:1100px) and (min-height:540px) and (prefers-reduced-motion:no-preference){
+@media (min-width:1100px) and (min-height:540px) and (prefers-reduced-motion:no-preference) and (scripting:enabled){
 	.verhaal{--boven:calc(var(--nav-height) + 2rem);display:grid;grid-template-columns:minmax(0, 5fr) minmax(0, 6fr);column-gap:var(--space-12);align-items:start}
 	.trap.trap--verhaal{display:block;--nr-b:64px;--nr-h:40px}
 	/* Elke stap begint 16vh onder zijn bovenrand; het printen wacht tot de tekening op haar plek staat (verhaal.js). De
@@ -458,7 +458,7 @@ a.pijler-hier-label::after{content:' →';content:' →' / ''}
 .pijler-case-titel a{color:var(--fg);text-decoration:none}
 .pijler-case-titel a::after{content:'';position:absolute;inset:0;z-index:1}
 .pijler-case-titel a:focus-visible{outline:none}
-.pijler-case:focus-within{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+.pijler-case:has(a:focus-visible){outline:var(--focus-ring);outline-offset:var(--focus-offset)}
 .pijler-case-kort{margin:0;color:var(--fg-muted)}
 .pijler-case-meer{margin-top:var(--space-2);color:var(--brand);font-weight:600}
 /* Aanwijzen: de tekenrand (components.css > .rand) en de pijl die doortekent */

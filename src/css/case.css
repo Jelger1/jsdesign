@@ -129,8 +129,11 @@
 	.verwant-lijst{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 .verwant-kaart{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--dark-card);transition:border-color var(--duration) var(--ease)}
-.verwant-beeld{aspect-ratio:16 / 9;overflow:hidden;background:var(--dark-secondary)}
-.verwant-beeld img{width:100%;height:100%;object-fit:cover;object-position:top center}
+/* Hetzelfde beeld als bovenaan de case, met de browserbalk (26px). Een staand beeld krijgt die ruimte boven en onder, zodat de
+   twee kaarten naast elkaar even hoog zijn. */
+.verwant-beeld{overflow:hidden;background:var(--dark-secondary)}
+.verwant-beeld img{display:block;width:100%;height:auto;aspect-ratio:16 / 10;object-fit:cover;object-position:top center}
+.verwant-beeld--staand{padding-block:13px}
 .verwant-beeld--staand img{object-fit:contain;object-position:center}
 .verwant-tekst{padding:1.1rem 1.25rem 1.35rem}
 .verwant-kicker{display:flex;align-items:center;gap:0.5rem;margin:0;font:500 var(--text-xs)/1.4 var(--font-mono);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--pillar-text)}

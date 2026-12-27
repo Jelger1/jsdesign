@@ -260,7 +260,7 @@ function kleurKeuze(product, ctx, root) {
 		}).join('\n') + '\n'
 		+ '\t\t\t\t\t<label class="staal staal--eigen">' + invoerEigen + '<span class="staal-tekst">Eigen</span><span class="sr-only"> kleuren</span></label>\n'
 		+ '\t\t\t\t</div>\n'
-		+ (beginUit(product) ? '\t\t\t\t<p class="pdp-wish-hint">Met de lamp aan lijkt de kap geler.</p>\n' : '')
+		+ (beginUit(product) ? '\t\t\t\t<p class="pdp-wish-hint">Met de lamp aan wordt de kleur lichter en warmer.</p>\n' : '')
 		+ '\t\t\t</fieldset>\n';
 }
 
@@ -275,15 +275,24 @@ function staal(vlakken, lamp) {
 	}).join(',') + ')" aria-hidden="true"></span>';
 }
 
-// Zo zit hij in elkaar (optioneel, "opbouw" in products.json): explosietekening met de onderdelen op volgorde
+// Zo zit hij in elkaar (optioneel, "opbouw" in products.json): explosietekening met de onderdelen op volgorde. Staan de losse
+// delen van de lamp klaar (data/opbouw.json), dan komt hij uit elkaar terwijl je scrolt (src/js/opbouw.js).
 function opbouwSection(product, ctx, root) {
 	const o = product.opbouw;
 	if (!o) return '';
+	const los = ctx.opbouw && ctx.opbouw[product.id];
+	// De cijfers van de lijst in het beeld, rechts naast hun deel: op een telefoon staat de lijst eronder en niet ernaast
+	const cijfers = los ? '<span class="opbouw-nrs" aria-hidden="true">' + ['kap', 'fitting', 'voet', 'bodem'].filter(function (deel) { return los.plek[deel]; }).slice(0, o.stappen.length).map(function (deel, i) {
+		const p = los.plek[deel], kap = los.plek.kap;
+		// Steekt de fitting nog half in de kap, dan staat zijn cijfer naast het deel dat je ziet
+		const boven = deel === 'fitting' && kap ? Math.max(p[1], kap[1] + kap[3]) : p[1];
+		return '<span class="opbouw-nr opbouw-nr--' + deel + '"><b style="left:' + Math.round(p[0] + p[2]) + '%;top:' + Math.round((boven + p[1] + p[3]) / 2) + '%">' + (i + 1) + '</b></span>';
+	}).join('') + '</span>' : '';
 	return '<section class="container pdp-opbouw" aria-labelledby="opbouw-heading">\n'
-		+ '\t<figure class="pdp-opbouw-beeld">' + h.img(ctx.images, o.beeld.file, { alt: o.beeld.alt, sizes: '(max-width: 900px) 100vw, 460px', root: root })
-		+ (is3d(o.beeld) ? '<span class="pdp-weergave">3D-weergave</span>' : '') + '</figure>\n'
+		+ '\t<h2 id="opbouw-heading">' + h.esc(o.kop) + '</h2>\n'
+		+ '\t<figure class="pdp-opbouw-beeld"' + (los ? ' data-opbouw="' + h.esc(JSON.stringify(Object.assign({ map: root + 'assets/opbouw/' + product.id + '-' }, los))) + '"' : '') + '>' + h.img(ctx.images, o.beeld.file, { alt: o.beeld.alt, sizes: '(max-width: 900px) 100vw, 460px', root: root })
+		+ cijfers + (is3d(o.beeld) ? '<span class="pdp-weergave">3D-weergave</span>' : '') + '</figure>\n'
 		+ '\t<div class="pdp-opbouw-tekst">\n'
-		+ '\t\t<h2 id="opbouw-heading">' + h.esc(o.kop) + '</h2>\n'
 		+ '\t\t<ol class="pdp-opbouw-lijst">\n'
 		+ o.stappen.map(function (st) { return '\t\t\t<li><strong>' + h.esc(st.deel) + '</strong> ' + h.esc(st.tekst) + '</li>'; }).join('\n') + '\n'
 		+ '\t\t</ol>\n'
@@ -396,7 +405,7 @@ function achtergrondSection(product) {
 function vragenSection(product) {
 	if (!product.faq || !product.faq.length) return '';
 	return '<section class="container pdp-vragen" aria-labelledby="vragen-heading">\n'
-		+ '\t<h2 id="vragen-heading">Vragen over ' + h.esc(product.name) + '</h2>\n'
+		+ '\t<h2 id="vragen-heading">Vragen over dit ontwerp</h2>\n'
 		+ '\t<div class="faq">\n' + product.faq.map(function (v) { return '\t\t' + c.vraag(v.q, h.esc(v.a)); }).join('\n') + '\n\t</div>\n'
 		+ '</section>\n';
 }

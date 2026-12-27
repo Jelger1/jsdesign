@@ -179,7 +179,7 @@ function hero(p, ctx, pillar, crumbs, coverSizes) {
 		+ '\t\t\t\t<h1>' + h.esc(p.title) + '</h1>\n'
 		+ '\t\t\t\t<p class="case-lead">' + h.esc(k.lead) + '</p>\n'
 		+ '\t\t\t</div>\n'
-		+ '\t\t\t<figure class="case-cover' + (rechtop ? ' case-cover--staand' : '') + '">'
+		+ '\t\t\t<figure id="case-cover" class="case-cover' + (rechtop ? ' case-cover--staand"' : '" data-projectbeeld') + '>'
 		+ (k.kader === 'browser' && !rechtop ? c.browserBalk : '')
 		+ h.img(ctx.images, file, { root: ROOT, alt: coverAlt(p), eager: true, sizes: coverSizes })
 		+ '</figure>\n'
@@ -191,14 +191,16 @@ function hero(p, ctx, pillar, crumbs, coverSizes) {
 		+ '</header>';
 }
 
-// Twee verwante cases als beeldkaarten; de hele kaart is klikbaar via de link in de kop
+// Twee verwante cases als beeldkaarten; de hele kaart is klikbaar via de link in de kop. Een website heeft ook hier zijn browserbalk:
+// zo is het beeld hetzelfde als bovenaan de case, en kan het ernaartoe reizen (data-projectbeeld, transition.js)
 function verwant(p, ctx) {
 	const items = p.case.verwant.map(function (id) {
 		const v = ctx.projects.find(function (x) { return x.id === id; });
 		const vp = ctx.pillars.find(function (x) { return x.id === v.pillar; });
 		const file = cover(v);
-		return '\t\t<li class="verwant-kaart" data-pillar="' + h.esc(v.pillar) + '" data-rand>\n'
-			+ '\t\t\t<div class="verwant-beeld' + (staand(ctx, file) ? ' verwant-beeld--staand' : '') + '">' + h.img(ctx.images, file, { root: ROOT, alt: '', sizes: SIZES.kaart }) + '</div>\n'
+		const rechtop = staand(ctx, file);
+		return '\t\t<li class="verwant-kaart" data-pillar="' + h.esc(v.pillar) + '" data-project="' + h.esc(v.id) + '" data-rand>\n'
+			+ '\t\t\t<div class="verwant-beeld' + (rechtop ? ' verwant-beeld--staand"' : '" data-projectbeeld') + '>' + (v.case.kader === 'browser' && !rechtop ? c.browserBalk : '') + h.img(ctx.images, file, { root: ROOT, alt: '', sizes: SIZES.kaart }) + '</div>\n'
 			+ '\t\t\t<div class="verwant-tekst">\n'
 			+ '\t\t\t\t<p class="verwant-kicker">' + h.esc(vp.label) + '</p>\n'
 			+ '\t\t\t\t<h3><a href="' + h.esc(v.id) + '.html">' + h.esc(v.title) + '</a></h3>\n'

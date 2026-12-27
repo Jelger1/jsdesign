@@ -346,7 +346,8 @@ html:has(.menu[open]){overflow:hidden}
 		color:var(--dark);font:700 0.9375rem/1 var(--font-body);white-space:nowrap;text-decoration:none}
 	/* De knop is 36px hoog, het tikvlak 44px */
 	.header-winkel::before{content:'';position:absolute;z-index:-1;inset:4px 0;border-radius:inherit;background:var(--sage)}
-	.header-winkel:active::before{background:var(--soft)}
+	.header-winkel:active{transform:translateY(2px)}
+	.header-winkel:active::before{filter:brightness(0.84)}
 	/* In de winkel zelf: dezelfde streep als in het menu */
 	.header-winkel:is([aria-current="page"], [data-ancestor]){text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--raspberry);text-underline-offset:0.35em}
 }

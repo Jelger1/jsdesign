@@ -1,0 +1,91 @@
+/* Het lichtmoment op de home (src/templates/licht.js, src/js/licht.js): een lamp over de volle breedte die aangaat zodra je er
+   bent, en daarna met een schakelaar. Twee lagen over elkaar, .licht-aan en .licht-uit, elk met de foto links en rechts daarvan de
+   muur in CSS: de kleuren zijn die van de rechterrand van de foto, van boven naar beneden gemeten, zodat je geen naad ziet.
+   Aan: het licht neemt rond de lamp af tot het donker van de pagina. Uit (.is-uit): een lichte muur met donkere letters.
+   Het aangaan gaat in twee stappen, zoals in het echt: eerst valt de schemer over de dagfoto (--schemer, op een telefoon korter),
+   dan springt de lamp aan.
+   Uit is omgekeerd: de lamp gaat uit en daarna wordt het weer dag. Het licht is hier de enige beweging.
+   Onder 800px staat de foto boven de tekst, met de schakelaar op de piano, vlak onder de lamp; de tekst staat in beide standen op
+   het donker. Zonder JavaScript en bij minder beweging staat de lamp aan. */
+.licht{--schemer:0.2s;--trede:clamp(28px, 4vw, 48px);--tredeplek:26%;--foto:56%;--fotohoog:min(94vw, 32rem);
+	--muur-aan:linear-gradient(#cf4618, #da4a18 12%, #ea551a 25%, #ec5b19 37%, #eb5618 50%, #e3511c 62%, #df501b 72%, #d34c19 80%, #b64317 88%, #964422);
+	--muur-uit:linear-gradient(#fddac5, #fcd6c0 12%, #fed5bd 25%, #fdcfb2 37%, #fac9a9 50%, #f6c8ad 62%, #f2bb94 72%, #eeb080 80%, #eaac79 88%, #e7a975);
+	position:relative;z-index:var(--z-content);overflow:clip;color:var(--fg);background:var(--dark);
+	clip-path:polygon(0 var(--trede), var(--tredeplek) var(--trede), calc(var(--tredeplek) + var(--trede) * 1.732) 0, 100% 0, 100% calc(100% - var(--trede)), 74% calc(100% - var(--trede)), calc(74% - var(--trede) * 1.732) 100%, 0 100%);
+	/* De letters wisselen op het moment dat de muur er halverwege tussenin zit: zo zijn ze steeds leesbaar */
+	transition:color 0.06s linear 0.32s}
+.licht-foto{position:relative;overflow:clip;height:var(--fotohoog);
+	-webkit-mask-image:linear-gradient(#000 78%, transparent);mask-image:linear-gradient(#000 78%, transparent)}
+.licht-aan,.licht-uit{position:absolute;inset:0}
+.licht-foto img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:72% 40%}
+.licht-foto.is-knop img{cursor:pointer}
+.licht-punt{position:absolute;left:62%;top:39%;width:1px;height:1px;pointer-events:none}
+/* Aan: de schemer (::after) komt op, en pas als het donker is verdwijnt de dagfoto. Uit: andersom. */
+.licht-uit{opacity:0;transition:opacity 0.12s linear var(--schemer)}
+.licht-uit::after{content:'';position:absolute;inset:0;background:#0b0705;opacity:0.72;pointer-events:none;transition:opacity var(--schemer) ease-in}
+.licht.is-uit .licht-uit{opacity:1;transition:opacity 0.12s linear}
+.licht.is-uit .licht-uit::after{opacity:0;transition:opacity 0.3s ease-out 0.12s}
+.licht-in{max-width:var(--max-width);margin:0 auto;padding:0.25rem var(--gutter) calc(var(--trede) + 1.75rem)}
+.licht-tekst{max-width:30rem}
+.licht h2{margin:0;color:inherit;font-size:clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);line-height:1.05;text-wrap:balance}
+.licht-lead{margin:0.75rem 0 0;font-size:clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);line-height:1.55;text-wrap:pretty}
+.licht-lead strong{font-weight:700;white-space:nowrap}
+.licht-acties{margin:1.25rem 0 0}
+
+/* De schakelaar: het blokje uit het teken schuift onder de lamp vandaan; aan is hij oranje, zoals de brandende kap */
+.licht-knop{position:absolute;left:62%;top:calc(var(--fotohoog) * 0.82);translate:-50% -50%;display:inline-flex;align-items:center;gap:0.7rem;min-height:44px;margin:0;padding:0 0.25rem;border:0;background:none;color:inherit;font:600 1rem/1 var(--font-body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.licht-knop:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:var(--radius)}
+.licht-baan{position:relative;flex:none;width:64px;height:34px;border:2px solid currentColor;border-radius:var(--radius-full)}
+.licht-baan i{position:absolute;left:4px;top:50%;width:30px;height:18px;margin-top:-9px;background:currentColor;clip-path:var(--js-blok);transition:translate 0.2s var(--ease-out), background-color 0.2s var(--ease)}
+.licht-knop[aria-checked="true"] .licht-baan i{translate:22px 0;background:#ffa21a}
+.licht-stand{min-width:2.2em;margin-left:-0.35rem;text-align:left}
+.licht-stand::before{content:'uit'}
+.licht-knop[aria-checked="true"] .licht-stand::before{content:'aan'}
+
+/* Dezelfde kantlijn als de blokken erboven en eronder (.container) */
+@media (max-width:600px){.licht-in{padding-inline:1.25rem}}
+/* Boven de foto: bij grote letters loopt het woord naast de schakelaar over de lichte muur */
+@media (max-width:799px){.licht-knop{text-shadow:0 0 3px rgba(8,10,13,0.9), 0 0 12px rgba(8,10,13,0.8)}}
+/* Op een smalle tablet ligt de rand van de piano lager in de foto */
+@media (min-width:680px) and (max-width:799px){.licht-knop{top:calc(var(--fotohoog) * 0.87)}}
+@media (min-width:800px){
+	.licht{--schemer:0.45s;min-height:clamp(20rem, 39vw, 44rem);display:grid;align-items:center}
+	.licht.is-uit{color:var(--dark);transition-delay:0.155s}
+	.licht-foto{position:absolute;inset:0;height:auto;-webkit-mask-image:none;mask-image:none}
+	.licht-foto img{width:var(--foto);object-position:100% 45%;-webkit-mask-image:linear-gradient(90deg, #000 86%, transparent);mask-image:linear-gradient(90deg, #000 86%, transparent)}
+	.licht-punt{left:35%}
+	/* Het licht neemt af vanaf de lamp (het midden ligt iets links ervan, zodat het achter de tekst donker genoeg is). Met een
+	   masker en niet met donker eroverheen: dan zou langs de rand een oranje lijntje van een pixel blijven staan. */
+	.licht-aan{--afname:radial-gradient(54% 135% at 32% 46%, #000 27%, rgba(0,0,0,0.84) 36%, rgba(0,0,0,0.56) 46%, rgba(0,0,0,0.32) 58%, rgba(0,0,0,0.15) 72%, rgba(0,0,0,0.05) 86%, transparent);
+		background:var(--muur-aan);-webkit-mask-image:var(--afname);mask-image:var(--afname)}
+	.licht-uit{background:linear-gradient(90deg, transparent 58%, rgba(255,246,240,0.7)), var(--muur-uit)}
+	.licht-in{position:relative;width:100%;max-width:none;padding:calc(var(--trede) + 1.25rem) var(--gutter) calc(var(--trede) + 1.25rem) calc(var(--foto) + 3.5rem);pointer-events:none}
+	.licht-tekst{pointer-events:auto}
+	.licht-lead{margin-top:1rem}
+	.licht-knop{position:static;translate:none;margin:1rem 0 0;padding:0}
+	/* De plek van de schakelaar is er al voor de foto's binnen zijn, zodat de knop eronder niet verspringt */
+	@media (scripting:enabled){.licht-knop[hidden]{display:inline-flex !important;visibility:hidden}}
+	/* Op de lichte muur valt de aqua rand van het toetsenbord weg */
+	.licht.is-uit .btn:focus-visible{outline-color:var(--dark)}
+}
+
+@media (prefers-reduced-motion:reduce){
+	.licht,.licht *,.licht *::after{transition:none !important}
+}
+/* De trede loopt: de hoge rand schuift van rechts naar links open terwijl het vlak binnenkomt, zoals de spuitmond een laag legt.
+   Ook bij de contactband onderaan de pagina's (held.css). Halverwege het scherm staat hij op zijn plek. Vastgemaakt aan het
+   scrollen, alleen waar de browser dat zelf kan (geen script dat meetelt). */
+@property --tredeplek{syntax:'<length-percentage>';inherits:false;initial-value:26%}
+@supports (animation-timeline:view()){
+	@media (prefers-reduced-motion:no-preference){
+		.licht,.cta-band[data-surface]{animation:trede-loopt linear both;animation-timeline:view();animation-range:entry 0% cover 42%}
+	}
+}
+@keyframes trede-loopt{from{--tredeplek:100vw}}
+@media (forced-colors:active){
+	.licht{clip-path:none;background:Canvas}
+	.licht-aan,.licht-uit{background:none}
+	.licht-baan{forced-color-adjust:none;border-color:CanvasText;background:Canvas}
+	.licht-knop .licht-baan i,.licht-knop[aria-checked="true"] .licht-baan i{background:CanvasText}
+}
+@media print{.licht{color:var(--dark);background:none}.licht-aan{background:none}.licht-knop{display:none}}

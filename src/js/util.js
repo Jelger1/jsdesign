@@ -24,6 +24,13 @@ export function toonInBeeld(element) {
 	element.scrollIntoView({ block: element.offsetHeight > ruimte ? 'start' : 'nearest', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
 }
 
+// Hoeveel er onderin over de pagina ligt (px): de koopbalk (product.js) en een open cookiemelding (consent.js). Op een telefoon is
+// iets pas echt in beeld als het daarbovenuit komt. Lees dit op het moment zelf: bij het laden is de koopbalk er nog niet.
+export function onderBedekt() {
+	const stijl = document.documentElement.style;
+	return ['--koopbalk-hoogte', '--cookie-hoogte'].reduce(function (som, naam) { return som + (parseFloat(stijl.getPropertyValue(naam)) || 0); }, 0);
+}
+
 // Verstuurt een formulier naar de Supabase-functie "formulier" (supabase/functions/formulier/index.ts).
 // Die slaat het op en mailt een bevestiging naar de bezoeker en een overzicht naar mij.
 // Geeft het antwoord terug ({ ok, id, ... }) of gooit een fout met een melding die je zo kunt tonen.

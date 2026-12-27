@@ -3,8 +3,9 @@
 // blok per stap, elk een trede hoger. Zodra je een stap leest (zijn kop komt halverwege het venster), wordt zijn blok
 // geprint: laag voor laag, met de printkop, van stippellijn naar massief, net als de beelden. Scrol je terug, dan gaat
 // het weer terug. De site neemt het scrollen niet over: dit leest alleen af waar je bent. Smaller, lager of bij minder
-// beweging blijft het de gewone trap (trap.js).
-export const VERHAAL = '(min-width: 1100px) and (min-height: 540px)';
+// beweging blijft het de gewone trap (trap.js). De ruimte ervoor staat al in de HTML en de CSS (.verhaal, .trap--verhaal, dezelfde
+// voorwaarden), zodat de pagina niet langer wordt als dit script begint: met de terugknop kwam je daardoor verkeerd uit.
+export const VERHAAL = '(min-width: 1100px) and (min-height: 540px) and (scripting: enabled)';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const A = 80; // de halve breedte van een bovenvlak
@@ -15,12 +16,7 @@ const LIJN = 0.5; // waar in het venster een stap begint: halverwege
 export function maakVerhaal(trap) {
 	const stappen = Array.from(trap.children);
 	const tekening = teken(stappen.length);
-	const verhaal = document.createElement('div');
-	verhaal.className = 'verhaal';
-	trap.parentNode.insertBefore(verhaal, trap);
-	verhaal.appendChild(trap);
-	verhaal.appendChild(tekening);
-	trap.classList.add('trap--verhaal');
+	trap.parentNode.appendChild(tekening);
 	const blokken = Array.from(tekening.querySelectorAll('.vb')).reverse(); // getekend van achter naar voor
 	const koppen = stappen.map(function (li) { return li.querySelector('h3') || li; });
 	// Elk blok in de kleur van zijn stap: op een pijlerpagina de pijler, op Over om en om de drie merkkleuren (over.css)

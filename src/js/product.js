@@ -108,6 +108,30 @@ function initKleuren(form) {
 	let zelfGezet = false; // koos de bezoeker zelf aan of uit?
 	let vorige = form.querySelector('input[name="kleur"]'); // de laatste kleur met een foto; "Eigen kleuren" heeft er geen
 
+	// Zacht van de ene naar de andere foto: een kopie van de oude ligt erbovenop en vervaagt zodra de nieuwe er is. Zo gaat het licht
+	// aan en uit zoals bij een lamp. De eerste keer (bij het laden) en bij minder beweging wisselt hij gewoon.
+	let geladen = false;
+	function overvloeien() {
+		if (!geladen || prefersReducedMotion || !img.naturalWidth) return;
+		const vorigeKopie = dia.querySelector('.pdp-oud');
+		if (vorigeKopie) vorigeKopie.remove();
+		const oud = document.createElement('canvas');
+		const r = img.getBoundingClientRect();
+		const schaal = Math.min(window.devicePixelRatio || 1, 2);
+		oud.width = Math.round(r.width * schaal);
+		oud.height = Math.round(r.height * schaal);
+		// Zelfde uitsnede als object-fit:cover
+		const k = Math.max(oud.width / img.naturalWidth, oud.height / img.naturalHeight);
+		const w = img.naturalWidth * k;
+		const h = img.naturalHeight * k;
+		oud.getContext('2d').drawImage(img, (oud.width - w) / 2, (oud.height - h) / 2, w, h);
+		oud.className = 'pdp-oud';
+		oud.setAttribute('aria-hidden', 'true');
+		img.after(oud);
+		const weg = function () { oud.classList.add('is-weg'); setTimeout(function () { oud.remove(); }, 320); };
+		requestAnimationFrame(function () { img.decode().then(weg, weg); });
+	}
+
 	function toonFoto() {
 		if (!dia) return;
 		const keuze = gekozenKleur(form);
@@ -115,6 +139,7 @@ function initKleuren(form) {
 		vorige = bron;
 		const b = JSON.parse(bron.dataset[stand]);
 		if (img.getAttribute('src') !== b.src) {
+			overvloeien();
 			img.srcset = b.srcset;
 			img.src = b.src;
 			img.alt = b.alt;
@@ -135,6 +160,15 @@ function initKleuren(form) {
 	}
 
 	knoppen.forEach(function (k) {
+		// De andere stand alvast ophalen zodra je de knop aanwijst of aanraakt
+		k.addEventListener('pointerenter', function () {
+			const keuze = gekozenKleur(form);
+			const bron = keuze && keuze.dataset[k.dataset.licht] ? keuze : vorige;
+			const b = JSON.parse(bron.dataset[k.dataset.licht]);
+			const voor = new Image();
+			voor.sizes = img.sizes;
+			voor.srcset = b.srcset;
+		});
 		k.addEventListener('click', function () {
 			stand = k.dataset.licht;
 			zelfGezet = true;
@@ -154,6 +188,7 @@ function initKleuren(form) {
 	// De eerste kleur staat al goed in de HTML; koos het adres een andere, dan zie je die meteen met de lamp uit
 	if (!form.querySelector('input[name="kleur"]').checked) stand = 'uit';
 	toon();
+	geladen = true;
 	// Na de terugknop zet de browser je keuze pas na dit script terug: foto en tekstveld dan opnieuw gelijk zetten
 	window.addEventListener('pageshow', toon);
 }

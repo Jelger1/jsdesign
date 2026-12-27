@@ -29,6 +29,7 @@ export function initVoorbeeld() {
 	else window.addEventListener('load', function () { stil(laad); }, { once: true });
 
 	let doel = null;
+	let dicht = null; // met Escape weggehaald: komt pas terug als je een andere regel aanwijst
 	let x = 0, y = 0, naarX = 0, naarY = 0;
 	let loopt = false;
 
@@ -72,10 +73,16 @@ export function initVoorbeeld() {
 			plaats(e);
 			const rij = e.target.closest('.bewijs');
 			const nieuw = rij && rij.dataset.voorbeeld ? rij : null;
-			if (nieuw !== doel) wissel(nieuw);
+			if (nieuw !== dicht) dicht = null;
+			if (nieuw !== doel && nieuw !== dicht) wissel(nieuw);
 			if (!loopt && vak.classList.contains('is-zichtbaar')) { loopt = true; requestAnimationFrame(volg); }
 		});
-		lijst.addEventListener('pointerleave', function () { wissel(null); });
+		lijst.addEventListener('pointerleave', function () { dicht = null; wissel(null); });
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'Escape' || !doel) return;
+		dicht = doel;
+		wissel(null);
 	});
 	// Scrollen met het wiel onder een stilstaande muis: het beeld hoort dan niet meer bij een regel
 	window.addEventListener('scroll', function () { if (doel) wissel(null); }, { passive: true });

@@ -81,7 +81,8 @@ function computeCrop(W, H, ratio, opt) {
 // frame: { ratio: [4, 5], fill: 0.62 }
 // oudeMaten: { bestandsnaam: { heel: [1000], uitsnede: [565] } } breedtes die niet meer in de srcset staan, maar waarvan
 //        het adres blijft bestaan omdat er nog links naar zijn.
-async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, crops = {}, frame = { ratio: [4, 5], fill: 0.62 }, oudeMaten = {} }) {
+// kwaliteit: { bestandsnaam: 88 } voor een foto die meer nodig heeft dan de gewone 76 tot 80.
+async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, crops = {}, frame = { ratio: [4, 5], fill: 0.62 }, oudeMaten = {}, kwaliteit = {} }) {
 	let sharp;
 	try {
 		sharp = require('sharp');
@@ -122,7 +123,7 @@ async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, c
 		const cropOpt = crops[file] || null;
 		const needsOg = wantsOg.has(file);
 		const oud = oudeMaten[file] || null;
-		const stamp = [PIPELINE_VERSION, stat.size, Math.round(stat.mtimeMs), JSON.stringify(cropOpt), cropOpt ? JSON.stringify(frame) : ''].join(':') + (oud ? ':' + JSON.stringify(oud) : '');
+		const stamp = [PIPELINE_VERSION, stat.size, Math.round(stat.mtimeMs), JSON.stringify(cropOpt), cropOpt ? JSON.stringify(frame) : ''].join(':') + (oud ? ':' + JSON.stringify(oud) : '') + (kwaliteit[file] ? ':q' + kwaliteit[file] : '');
 		const prev = previous[file];
 
 		const outputs = prev ? prev.variants.concat(prev.crop ? prev.crop.variants : [], prev.oud || []) : [];
@@ -142,7 +143,7 @@ async function processImages({ srcDir, outDir, ogDir, ogFor = [], only = null, c
 			const outFile = slug + '-' + w + '.webp';
 			const info = await sharp(meta.data)
 				.resize({ width: w, withoutEnlargement: true })
-				.webp({ quality: w >= 1600 ? 76 : 80, effort: 5 })
+				.webp({ quality: kwaliteit[file] || (w >= 1600 ? 76 : 80), effort: 5 })
 				.toFile(path.join(outDir, outFile));
 			(oudHeel.indexOf(w) === -1 ? variants : oudeBestanden).push({ w: info.width, h: info.height, file: outFile });
 		}

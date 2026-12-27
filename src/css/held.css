@@ -2,7 +2,7 @@
    het JS-teken met de drie pijlers als bijschrift. Mobiel staat alles onder elkaar en komt het teken als laatste, zodat
    kop en knop boven de cookiemelding blijven. Daaronder de andere secties van de home: uitgelicht werk, de maker met
    per vak één bewijs, de logo's bij de FAQ en de contactband. */
-.held{position:relative;isolation:isolate;overflow:hidden;
+.held{position:relative;isolation:isolate;overflow:clip;
 	background:var(--dark)}
 .held-in{max-width:var(--max-width);margin:0 auto;padding:2rem var(--gutter) clamp(2rem, 5vh, 3rem);
 	display:grid;grid-template-columns:minmax(0, 1fr);grid-template-areas:'tekst' 'beeld';gap:var(--space-8)}
@@ -13,7 +13,7 @@
 .held-lead{margin:0;max-width:34rem;color:var(--fg-muted);font-size:var(--text-md);line-height:var(--leading);text-wrap:pretty}
 .held-acties{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);margin:var(--space-8) 0 0}
 .held-acties .btn.outline{border-color:var(--border-strong)}
-.held-acties .btn.outline:hover{border-color:var(--brand)}
+@media (hover:hover){.held-acties .btn.outline:hover{border-color:var(--brand)}}
 /* Letters op 200%: "3D-printen" breekt niet af en moet dus passen */
 @media (max-width:15em){.held h1{font-size:min(var(--kop-l), 13vw)}}
 
@@ -70,6 +70,18 @@
 	.held-deel[data-pillar="tastbaar"]{animation-delay:0.08s}
 	.held-deel[data-pillar="branding"]{animation-delay:0.16s}
 	@keyframes held-deel-in{from{--held-uit:60px;opacity:0}}
+	/* Op een telefoon staat het teken onder de vouw en was het al dicht voordat je er was. Daar schuiven de drie delen dus onder je
+	   duim in elkaar, een voor een, terwijl het teken in beeld komt. Is het helemaal in beeld, dan is het dicht: op een grote
+	   telefoon is dat meteen bij het laden. Kan de browser dit niet, dan blijft het zoals hierboven. */
+	@media (max-width:599px){
+		@supports (animation-timeline:view()){
+			.held-teken{view-timeline:--teken block;view-timeline-inset:0px} /* 0: anders telt de cookiemelding mee (scroll-padding) en staat het teken bij een eerste bezoek open */
+			.held-deel{transition:none;animation:held-dicht linear both;animation-timeline:--teken;animation-range:entry 30% entry 90%}
+			.held-deel[data-pillar="tastbaar"]{animation-delay:0s;animation-range-end:entry 95%}
+			.held-deel[data-pillar="branding"]{animation-delay:0s;animation-range-end:entry 100%}
+		}
+	}
+	@keyframes held-dicht{from{--held-uit:44px}to{--held-uit:7px}}
 }
 @property --held-uit{syntax:'<length>';inherits:true;initial-value:7px}
 @media (prefers-reduced-motion:reduce){
@@ -167,10 +179,11 @@
 .cta-band-mail a{color:var(--brand);text-underline-offset:3px}
 /* Het einde van een pagina: de contactband vol breed in de kleur van de pijler (data-surface), met bovenaan een trede
    onder 30°, zoals de onderrand van het pijlervlak. De kleur loopt via border-image (outset) door tot de rand van het
-   venster, zonder naad en zonder dat de pagina breder wordt; clip-path snijdt de trede eruit. */
-.cta-band[data-surface]{--trede:clamp(28px, 4vw, 48px);border:0;border-radius:0;background:var(--surface);border-image:linear-gradient(var(--surface), var(--surface)) fill 0 / 0 / 0 100vmax;
+   venster, zonder naad en zonder dat de pagina breder wordt; clip-path snijdt de trede eruit. De trede loopt bij het
+   binnenkomen van rechts naar zijn plek (trede-loopt, licht.css). */
+.cta-band[data-surface]{--trede:clamp(28px, 4vw, 48px);--tredeplek:26%;border:0;border-radius:0;background:var(--surface);border-image:linear-gradient(var(--surface), var(--surface)) fill 0 / 0 / 0 100vmax;
 	padding:calc(var(--trede) + clamp(2rem, 5vw, 3.5rem)) 0 clamp(2.5rem, 6vw, 4.5rem);
-	clip-path:polygon(-100vmax var(--trede), 26% var(--trede), calc(26% + var(--trede) * 1.732) 0, calc(100% + 100vmax) 0, calc(100% + 100vmax) 100%, -100vmax 100%)}
+	clip-path:polygon(-100vmax var(--trede), var(--tredeplek) var(--trede), calc(var(--tredeplek) + var(--trede) * 1.732) 0, calc(100% + 100vmax) 0, calc(100% + 100vmax) 100%, -100vmax 100%)}
 .cta-band[data-surface] h2{font-size:clamp(1.9rem, 4vw, 3rem)}
 .cta-band[data-surface] .cta-band-tekst p{color:var(--fg)}
 @media (max-width:900px){

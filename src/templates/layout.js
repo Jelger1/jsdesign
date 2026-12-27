@@ -103,7 +103,12 @@ function menuRegels(page, ctx, section) {
 // - kom je van een productkaart, dan heet de eerste foto van de galerij "productfoto"; ga je terug, dan de foto op de
 //   kaart van dat product die in beeld is. Zo'n overgang krijgt het type "product" (de pagina vervaagt dan, de foto
 //   groeit). De namen gaan na de overgang weer weg.
-const OVERGANG_AANKOMST = "(function(){if(!('CSSViewTransitionRule' in window))return;"
+// - kom je van een projecttegel met hetzelfde beeld, dan heeft transition.js het project klaargezet in sessionStorage (vt-project)
+//   en reist het beeld mee naar de casepagina (#case-cover), en met de terugknop weer terug naar de kaart van dat project (op het
+//   portfolio of bij "Meer werk" onder een andere case). Type "project": de pagina zelf veegt gewoon schuin binnen.
+// Kom je van buiten (Google, Instagram), dan is er geen overgang: de pagina hoeft dan niet op die foto te wachten (rel=expect).
+const OVERGANG_AANKOMST = "(function(){var w=document.querySelector('link[rel=expect]');if(w&&document.referrer.indexOf(location.origin+'/')!==0)w.remove();"
+	+ "if(!('CSSViewTransitionRule' in window))return;"
 	+ "var P=/\\/producten\\/([^/.]+)(?:\\.html)?$/;"
 	+ "function id(u){var m=P.exec(new URL(u,location.href).pathname);return m?m[1]:''}"
 	+ "function foto(b){return b?b.querySelector('img:not(.product-thumb-alt)'):null}"
@@ -112,11 +117,27 @@ const OVERGANG_AANKOMST = "(function(){if(!('CSSViewTransitionRule' in window))r
 	+ "noem(document.querySelector('.site-header'),'site-kop',vt);"
 	+ "var a=window.navigation&&navigation.activation;if(!a||!a.from)return;"
 	+ "if(a.navigationType==='traverse'&&a.entry&&a.entry.index<a.from.index&&vt.types)vt.types.add('terug');"
+	+ "var j='';try{j=sessionStorage.getItem('vt-project')||'';sessionStorage.removeItem('vt-project')}catch(e){}"
+	+ "if(j){var c=null,t=location.pathname.replace(/\\.html$/,'').slice(-j.length-1)==='/'+j?document.querySelectorAll('#case-cover'):document.querySelectorAll('[data-project=\"'+j+'\"] [data-projectbeeld]');"
+	+ "for(var n=0;n<t.length&&!c;n++){var q=t[n].getBoundingClientRect();if(q.width&&q.bottom>0&&q.top<innerHeight)c=t[n]}"
+	+ "if(vt.types)vt.types.add('project');noem(c,'productfoto',vt);return}"
 	+ "var van=id(a.from.url),hier=id(location.href),p=hier||van,f=null;if(!p||van===hier)return;if(vt.types)vt.types.add('product');"
 	+ "if(hier)f=foto(document.getElementById('pdp-foto'));"
 	+ "else{var k=document.querySelectorAll('.product-card[data-id=\"'+p+'\"],[data-productfoto=\"'+p+'\"]');"
 	+ "for(var i=0;i<k.length&&!f;i++){var g=foto(k[i]),r=g&&g.getBoundingClientRect();if(r&&r.width&&r.bottom>0&&r.top<innerHeight)f=g}}"
 	+ "noem(f,'productfoto',vt)})})();";
+
+// Terug met de knop van de browser (of vernieuwen): de browser zet je op je oude plek, en dat moet in een keer. Met het vloeiende
+// scrollen van de site (styles.css) vloog de pagina soms van boven naar beneden langs.
+const OUDE_PLEK = "(function(){var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],s=document.documentElement.style;"
+	+ "if(!n||n.type==='navigate')return;s.scrollBehavior='auto';"
+	+ "addEventListener('load',function(){setTimeout(function(){s.scrollBehavior=''},300)})})();";
+
+// Komt main.js niet binnen (slecht bereik), dan is er geen tekening naast "Zo werk ik" (verhaal.js): dan de gewone trap, anders
+// blijft op een breed scherm de helft leeg. Alleen main.js telt: een adblocker houdt vaak de scripts van Google en Meta tegen.
+const ZONDER_SCRIPT = "addEventListener('error',function(e){if(!/\\/js\\/main\\.js/.test(e.target.src||''))return;var d=document;"
+	+ "function z(){d.querySelectorAll('.verhaal').forEach(function(v){v.classList.remove('verhaal');v.firstElementChild.classList.remove('trap--verhaal')})}"
+	+ "if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',z);else z()},true);";
 
 // De nieuwsbriefmelding (site.json > nieuwsbriefMelding, gedrag in src/js/melding.js): een berichtje van Jelger dat
 // linksonder verschijnt als iemand een tijdje rondkijkt. Staat verborgen in de HTML, zodat het formulier gewoon werkt
@@ -281,17 +302,23 @@ function layout(page, ctx) {
 		+ '\t<link rel="icon" type="image/png" sizes="96x96" href="' + root + 'assets/brand/favicon-96.png">\n'
 		+ '\t<link rel="apple-touch-icon" href="' + root + 'assets/brand/apple-touch-icon.png">\n'
 		+ ctx.fonts.map(function (font) { return '\t<link rel="preload" as="font" type="font/woff2" href="' + root + 'assets/fonts/' + font + '" crossorigin>\n'; }).join('')
+		// Op een productpagina is de grote foto het eerste wat je zoekt: voor de stylesheet staat hij er op een trage telefoon ruim een
+		// halve seconde eerder. Elders wacht de tekst dan juist op de foto, dus daar komt hij erna.
+		+ (page.name === 'product' ? preload : '')
 		+ '\t<link rel="stylesheet" href="' + root + 'css/styles.css' + v + '">\n'
+		+ (page.name === 'product' ? '' : preload)
 		// Paginaovergang: kwam je hier via een link op de site (src/js/transition.js), dan begint de pagina achter het doek.
 		// pc-kwam blijft staan (pc-arriving niet): daarop wacht de aankomst van de tegel op de pijlerpagina's (pijler.css)
 		+ '\t<script>try{var pc=+sessionStorage.getItem(\'pc\');sessionStorage.removeItem(\'pc\');if(Date.now()-pc<5000&&!matchMedia(\'(prefers-reduced-motion: reduce)\').matches)document.documentElement.classList.add(\'pc-arriving\',\'pc-kwam\')}catch(e){}</script>\n'
-		+ '\t<script>' + OVERGANG_AANKOMST + '</script>\n'
-		// Op een productpagina wacht het eerste beeld op de galerij, zodat de foto van de kaart ernaartoe kan groeien
+		+ '\t<script>' + OUDE_PLEK + ZONDER_SCRIPT + '</script>\n'
+		// Op een product- en casepagina wacht het eerste beeld op de grote foto, zodat de foto van de kaart ernaartoe kan groeien. Voor
+		// het aankomstscript: dat haalt de regel weg als je van buiten komt.
 		+ (page.name === 'product' ? '\t<link rel="expect" href="#pdp-foto" blocking="render">\n' : '')
+		+ (page.name === 'case' ? '\t<link rel="expect" href="#case-cover" blocking="render">\n' : '')
+		+ '\t<script>' + OVERGANG_AANKOMST + '</script>\n'
 		// Pagina's alvast ophalen als iemand een link aanwijst, zodat doorklikken (en de overgang) snel is.
 		// Niet voor stappen met een eigen werking (afrekenen, bevestigen, gereageerd).
 		+ '\t<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"*afrekenen*"}},{"not":{"href_matches":"*bedankt*"}},{"not":{"href_matches":"*gereageerd*"}},{"not":{"href_matches":"*nieuwsbrief*"}}]},"eagerness":"moderate"}]}</script>\n'
-		+ preload
 		+ '\t' + h.jsonLd(graph) + '\n'
 		+ '\t<script type="module" src="' + root + 'js/main.js' + v + '"></script>\n'
 		+ '</head>\n'

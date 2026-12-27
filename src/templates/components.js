@@ -165,11 +165,11 @@ function keychainTeaser(custom, opts) {
 // prijs eronder. hierId: op de productpagina van een van de zes is die naam geen link.
 function familie(ctx, root, hierId) {
 	const f = ctx.shop.lampfamilie;
-	return '<section class="pdp-familie" aria-labelledby="familie-heading">\n'
+	return '<section class="pdp-familie" aria-labelledby="familie-heading" data-familie>\n'
 		+ '\t<h2 id="familie-heading">' + h.esc(f.kop) + '</h2>\n'
 		+ '\t<figure class="pdp-familie-beeld">' + h.img(ctx.images, f.beeld.file, { alt: f.beeld.alt, sizes: '(max-width: 1280px) 100vw, 1200px', root: root })
 		+ (f.beeld.weergave === '3d' ? '<span class="pdp-weergave">3D-weergave</span>' : '') + '</figure>\n'
-		+ '\t<p class="pdp-familie-cijfers" aria-hidden="true">' + f.leden.map(function (id, i) { return '<span>' + (i + 1) + '</span>'; }).join('') + '</p>\n'
+		+ '\t<p class="pdp-familie-cijfers" aria-hidden="true">' + f.leden.map(function (id, i) { return '<span style="--i:' + i + '">' + (i + 1) + '</span>'; }).join('') + '</p>\n'
 		+ '\t<ul class="pdp-familie-namen">\n'
 		+ f.leden.map(function (id, i) {
 			const p = ctx.byId[id];

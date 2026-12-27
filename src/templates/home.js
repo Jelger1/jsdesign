@@ -7,6 +7,7 @@ const c = require('./components');
 const { held } = require('./held');
 const skills = require('./skills');
 const { klantenBand } = require('./klanten');
+const { lichtmoment } = require('./licht');
 
 // Volgorde van het uitgelichte werk: het eerste project krijgt de grote tegel
 const UITGELICHT = ['rolduc', 'sanctus', 'wmc', 'wieetsjaf'];
@@ -50,7 +51,8 @@ function homePage(ctx, template) {
 		return c.vraag(item.q, logos + h.esc(item.a));
 	}).join('\n\t\t');
 
-	const design = ctx.products.filter(function (p) { return p.collection === 'design'; });
+	// De lamp uit het lichtmoment staat er vlak boven al groot, dus niet nog eens in de rij
+	const design = ctx.products.filter(function (p) { return p.collection === 'design' && p.id !== site.homeImages.licht.product; });
 	const hero = held(ctx);
 
 	const main = h.fill(template.replace(/^<!--[\s\S]*?-->\s*/, ''), {
@@ -58,6 +60,7 @@ function homePage(ctx, template) {
 		legenda: hero.legenda,
 		klanten: klantenBand(ctx.klanten),
 		werk: werk,
+		licht: lichtmoment(ctx),
 		'rail:design': c.productRail(design, ctx, { root: '' }),
 		// Eén maker, drie vakken: per pijler één bewering met bewijs (skills.json > bewijsHome), het label is de pijler
 		bewijs: skills.bewijsLijst(ctx.pillars.map(function (p) {

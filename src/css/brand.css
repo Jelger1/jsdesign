@@ -53,12 +53,14 @@ h3,h4,h5,h6{font-stretch:112%}
 /* Selectie in slate met sage tekst: de gewone raspberry valt op het branding-vlak weg */
 [data-surface]::selection,[data-surface] ::selection{background:var(--dark);color:var(--sage)}
 .btn--on-color,[data-surface] :is(.btn.primary, .btn-primary){background:var(--dark);border-color:var(--dark);color:var(--sage);box-shadow:0 0 0 0 var(--extrude-color)}
-.btn--on-color:hover,[data-surface] :is(.btn.primary, .btn-primary):hover{transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--extrude-color)}
+@media (hover:hover){.btn--on-color:hover,[data-surface] :is(.btn.primary, .btn-primary):hover{transform:translate(-3px, -3px);box-shadow:4px 4px 0 0 var(--extrude-color)}}
 .btn--on-color:active,[data-surface] :is(.btn.primary, .btn-primary):active{transform:translate(-1px, -1px);box-shadow:2px 2px 0 0 var(--extrude-color)}
 /* Outline: een slate rand (--border haalt hier maar 1,4:1), ook bij aanwijzen; de extrude in slate */
 [data-surface] .btn.outline,[data-surface] .btn.outline:hover{border-color:var(--border-strong);color:var(--fg)}
-[data-surface] .btn.outline:hover{box-shadow:4px 4px 0 0 var(--extrude-color)}
+@media (hover:hover){[data-surface] .btn.outline:hover{box-shadow:4px 4px 0 0 var(--extrude-color)}}
 [data-surface] .btn.outline:active{box-shadow:2px 2px 0 0 var(--extrude-color)}
+/* Op een aanraakscherm zakt hij in, zoals elke knop (styles.css). Donkerder kan een slate knop niet: het vlak schijnt er even door */
+@media (hover:none){.btn--on-color:active,[data-surface] :is(.btn.primary, .btn-primary, .btn.outline):active{transform:translateY(2px);box-shadow:none;filter:opacity(0.78)}}
 /* .btn-text wordt bij aanwijzen raspberry; op een vlak blijft hij slate, met een dikkere onderstreping */
 [data-surface] .btn-text:hover{color:var(--fg);text-decoration-thickness:2px}
 
@@ -69,21 +71,35 @@ h3,h4,h5,h6{font-stretch:112%}
    - de header blijft staan, zodat je weet waar je bent;
    - de nieuwe pagina schuift in 0,45 s over de oude, met een rand onder 30° (de lijn van het teken). Terug met de knop
      van de browser gaat de andere kant op (type "terug", transition.js);
-   - de foto van een product groeit van de kaart naar de productpagina en terug ("productfoto", transition.js).
+   - langs die rand loopt een streep mee en de oude pagina wordt donkerder (reel van li.on.ai, 27 december 2026): tussen
+     twee donkere pagina's zag je de rand bijna niet;
+   - de foto van een product groeit van de kaart naar de productpagina en terug ("productfoto", transition.js); het beeld van een
+     project reist mee van het portfolio naar de casepagina.
    Bewust kort: de bezoeker wacht niet op de site. */
 @view-transition{navigation:auto}
 /* De namen (site-kop, productfoto) zet transition.js alleen tijdens de overgang: een view-transition-name maakt van de
    header een "backdrop root", en dan vervagen de uitklapmenu's en het menu niet meer wat erachter ligt. */
-::view-transition-group(site-kop){animation-duration:0s}
-::view-transition-old(root){animation:none}
-::view-transition-new(root){animation:vt-veeg 0.45s cubic-bezier(0.22, 1, 0.36, 1) both}
+/* z-index: een foto die groeit, schuift onder de header door */
+::view-transition-group(site-kop){animation-duration:0s;z-index:3}
+/* De streep is de achtergrond van de overgang zelf: de oude pagina houdt --vt-streep eerder op dan de nieuwe begint, en in die
+   kier zie je hem. Raspberry, en aqua op weg naar een pagina die zelf met raspberry begint (Branding). */
+:root{--vt-streep:clamp(3px, 0.35vw, 6px);--vt-curve:cubic-bezier(0.35, 0.5, 0.15, 1)} /* niet te steil in het begin, anders is de streep al voorbij */
+::view-transition-group(root){background:var(--raspberry)}
+:root:has(body[data-pillar="branding"])::view-transition-group(root){background:var(--pillar-digitaal)}
+::view-transition-old(root){animation:vt-wijk 0.45s var(--vt-curve) both, vt-donker 0.45s var(--vt-curve) both}
+::view-transition-new(root){animation:vt-veeg 0.45s var(--vt-curve) both}
+:active-view-transition-type(terug)::view-transition-old(root){animation-name:vt-wijk-terug, vt-donker}
 :active-view-transition-type(terug)::view-transition-new(root){animation-name:vt-veeg-terug}
 @keyframes vt-veeg{from{clip-path:polygon(0 calc(100% + 58vw), 100% 100%, 100% 100%, 0 100%)}to{clip-path:polygon(0 0, 100% -58vw, 100% 100%, 0 100%)}}
 @keyframes vt-veeg-terug{from{clip-path:polygon(0 0, 100% 0, 100% -58vw, 0 0)}to{clip-path:polygon(0 0, 100% 0, 100% 100%, 0 calc(100% + 58vw))}}
+@keyframes vt-wijk{from{clip-path:polygon(0 0, 100% 0, 100% calc(100% - var(--vt-streep)), 0 calc(100% + 58vw - var(--vt-streep)))}to{clip-path:polygon(0 0, 100% 0, 100% calc(-58vw - var(--vt-streep)), 0 calc(-1 * var(--vt-streep)))}}
+@keyframes vt-wijk-terug{from{clip-path:polygon(0 var(--vt-streep), 100% calc(-58vw + var(--vt-streep)), 100% 100%, 0 100%)}to{clip-path:polygon(0 calc(100% + 58vw + var(--vt-streep)), 100% calc(100% + var(--vt-streep)), 100% 100%, 0 100%)}}
+@keyframes vt-donker{to{filter:brightness(0.35)}}
 /* Naar of van een product (type "product"): dan is de foto de beweging. De pagina zelf vervaagt rustig in plaats van te
    vegen, en de foto groeit in 0,5 s met een zachte uitloop. De foto van de kaart blijft staan terwijl hij groeit; de grote
    foto komt er pas in het laatste stuk overheen (als die nog laadt, zie je dus geen leeg vak). transition.js haalt die
    grote foto al op zodra je een kaart aanwijst. */
+:active-view-transition-type(product)::view-transition-old(root){animation:none}
 :active-view-transition-type(product)::view-transition-new(root){animation:vt-kom 0.32s ease-out both}
 @keyframes vt-kom{from{opacity:0}}
 ::view-transition-group(productfoto){animation-duration:0.5s;animation-timing-function:cubic-bezier(0.32, 0.72, 0, 1);z-index:2}
@@ -95,6 +111,11 @@ h3,h4,h5,h6{font-stretch:112%}
 ::view-transition-old(productfoto):only-child{animation:vt-weg 0.25s ease-out both}
 ::view-transition-new(productfoto):only-child{animation:vt-kom 0.32s ease-out both}
 @keyframes vt-weg{to{opacity:0}}
+/* Naar of van een project (type "project"): de pagina veegt gewoon schuin binnen en het beeld reist er los overheen naar zijn nieuwe
+   plek. Het heeft zelf ronde hoeken en een schaduw (die van .case-cover) en moet die onderweg houden. Het muislabel, de tekenrand
+   en het pijltje blijven achter bij de kaart (.is-reis, transition.js). */
+:active-view-transition-type(project)::view-transition-group(productfoto){border-radius:var(--radius-lg);overflow:clip;box-shadow:0 24px 60px rgba(8,10,13,0.35)}
+.is-reis :is(.kijk, .rand, .werk-open){visibility:hidden !important;transition:none !important}
 @media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}
 
 /* Het doek: alleen nog waar View Transitions niet werken (bv. Firefox), en korter dan eerst (was ruim 2 s, nu 1 s).
@@ -152,8 +173,8 @@ h3,h4,h5,h6{font-stretch:112%}
 }
 
 /* ---------------------------------------------------------------------------------------------- koppen en beelden
-   Uit de reel. Koppen: woord voor woord scherp (blur 6 px naar 0 in 0,8 s, 0,1 s na elkaar), zonder te verschuiven; een
-   geland woord staat stil. De woorden staan in de HTML (src/templates/koppen.js). De h1 speelt bij het laden, na de
+   Uit de reel. Koppen: woord voor woord scherp (blur 6 px naar 0 in 0,35 tot 0,4 s, vlak na elkaar), zonder te verschuiven;
+   een geland woord staat stil. Kort (27 december 2026): je wilt de kop lezen, niet op hem wachten. De woorden staan in de HTML (src/templates/koppen.js). De h1 speelt bij het laden, na de
    paginaovergang (.pc-kwam) pas als de banden weggaan; sectiekoppen onder de vouw zodra ze in beeld komen (onthul.js).
    Beelden: laag voor laag geprint, van onder naar boven in 14 stappen, met een printkop in de pijlerkleur. */
 @keyframes woord-in{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
@@ -161,10 +182,11 @@ h3,h4,h5,h6{font-stretch:112%}
 @keyframes printkop-loopt{from{top:100%}to{top:0}}
 @keyframes printkop-weg{to{opacity:0}}
 @media (prefers-reduced-motion:no-preference){
-	h1.kop-woorden .w{animation:woord-in 0.8s var(--ease-out) calc(var(--kop-start, 0.1s) + var(--i) * 0.1s) backwards}
+	h1.kop-woorden .w{animation:woord-in var(--woord, 0.4s) var(--ease-out) calc(var(--kop-start, 0.05s) + var(--i) * var(--woord-na, 0.05s)) backwards}
 	.pc-kwam h1.kop-woorden{--kop-start:0.35s}
 	h2.kop-wacht .w{opacity:0;filter:blur(6px)}
-	h2.kop-speelt .w{animation:woord-in 0.8s var(--ease-out) calc(var(--i) * 0.1s) backwards}
+	h2.kop-speelt .w{animation:woord-in var(--woord, 0.35s) var(--ease-out) calc(min(var(--i), 4) * var(--woord-na, 0.04s)) backwards}
+	@media (max-width:599px){.kop-woorden{--woord:0.3s;--woord-na:0.03s}}
 
 	.print-wacht img{clip-path:inset(100% 0 0 0)}
 	:where(.print-wacht,.print-loopt){position:relative}

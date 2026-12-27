@@ -205,13 +205,15 @@ function pillarPage(pillar, ctx, tastbaarTemplate) {
 	// de trede en de schuine lijn die zich bij het bouwen trekken (pijler.css > .trap, src/js/trap.js)
 	const aanpak = '<section id="aanpak" class="section container pijler-aanpak" aria-labelledby="aanpak-titel">\n'
 		+ sectieKop('Zo werk ik', 'aanpak-titel')
-		+ '\t<ol class="trap" style="--treden:' + pagina.aanpak.length + '">\n'
+		// .verhaal: op een breed scherm staat er een tekening naast (verhaal.js); de plek ervoor is er vanaf het begin, zodat je met
+		// de terugknop weer uitkomt waar je was
+		+ '\t<div class="verhaal"><ol class="trap trap--verhaal" style="--treden:' + pagina.aanpak.length + '">\n'
 		+ pagina.aanpak.map(function (s, i) {
 			return '\t\t<li style="--i:' + i + '"><span class="trap-nr" aria-hidden="true">' + (i + 1) + '</span>'
 				+ '<span class="trap-lijn" aria-hidden="true"></span><span class="trap-schuin" aria-hidden="true"></span>'
 				+ '<h3>' + h.esc(s.stap) + '</h3><p>' + h.esc(s.tekst) + '</p></li>';
 		}).join('\n') + '\n'
-		+ '\t</ol>\n'
+		+ '\t</ol></div>\n'
 		// Tastbaar: hoe een bestelling uit de webshop gaat (korter, zonder ontwerp en proefprint)
 		+ (pagina.aanpakNoot ? '\t<p class="trap-noot">' + h.esc(pagina.aanpakNoot) + '</p>\n' : '')
 		+ '</section>\n';

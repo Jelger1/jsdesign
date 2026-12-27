@@ -42,7 +42,7 @@ if (!BASE.startsWith('/')) {
 }
 const SALE_TYPES = ['cart', 'external', 'request', 'soon'];
 // Volgorde is van belang: later wint van eerder. Alles wordt samengevoegd tot één css/styles.css.
-const CSS_FILES = ['fonts.css', 'tokens.css', 'reset.css', 'styles.css', 'components.css', 'bon.css', 'product.css', 'shop.css', 'checkout.css', 'home.css', 'held.css', 'klanten.css', 'pages.css', 'pijler.css', 'over.css', 'portfolio.css', 'case.css', 'wijzer.css', 'keychain.css', 'kijk.css', 'header.css', 'footer.css', 'chat.css', 'brand.css'];
+const CSS_FILES = ['fonts.css', 'tokens.css', 'reset.css', 'styles.css', 'components.css', 'bon.css', 'product.css', 'shop.css', 'checkout.css', 'home.css', 'held.css', 'licht.css', 'klanten.css', 'pages.css', 'pijler.css', 'over.css', 'portfolio.css', 'case.css', 'wijzer.css', 'keychain.css', 'kijk.css', 'header.css', 'footer.css', 'chat.css', 'brand.css'];
 
 // Lettertypen die elke pagina vooraf laadt: de koppen (Saira) en de lopende tekst (DM Sans). De rest staat in fonts.css.
 const PRELOAD_FONTS = ['saira-latin.woff2', 'dm-sans-latin.woff2'];
@@ -933,7 +933,7 @@ async function build() {
 		.concat(alleProducten.map(h.deelbeeld)) // een deelbeeld mag een eigen, brede foto zijn
 		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)) // breed beeld op een categoriepagina
 		.concat(alleProducten.filter(function (p) { return p.video; }).map(function (p) { return p.video.poster; })) // voorbeeldbeeld van de video
-		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
+		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file, site.homeImages.licht.aan, site.homeImages.licht.uit)
 		.concat(projects.filter(function (p) { return p.image; }).map(function (p) { return p.image; }))
 		.concat(projects.flatMap(kaartBeelden)) // de beelden die speciaal voor de tegels en kaarten zijn gemaakt
 		.concat(cases.flatMap(caseImages)) // cover en beelden van elke casepagina
@@ -946,7 +946,9 @@ async function build() {
 		only: used,
 		crops: crops,
 		frame: site.productFrame,
-		oudeMaten: OUDE_BEELDMATEN
+		oudeMaten: OUDE_BEELDMATEN,
+		// De muur achter de brandende lamp loopt heel geleidelijk van kleur: op gewone kwaliteit zie je er blokjes in
+		kwaliteit: { [site.homeImages.licht.aan]: 88, [site.homeImages.licht.uit]: 84 }
 	});
 	const images = imageResult.manifest;
 
@@ -1037,6 +1039,11 @@ async function build() {
 		fs.cpSync(path.join(ROOT, 'assets/klanten'), path.join(DIST, 'assets/klanten'), { recursive: true });
 	}
 
+	// De losse delen van de lampen voor "Zo zit hij in elkaar" (socials/lampen-collectie/tools/lagen-naar-site.cjs)
+	if (fs.existsSync(path.join(ROOT, 'assets/opbouw'))) {
+		fs.cpSync(path.join(ROOT, 'assets/opbouw'), path.join(DIST, 'assets/opbouw'), { recursive: true });
+	}
+
 	// Video's worden niet door de build gecomprimeerd (daar is ffmpeg voor nodig): "npm run video" maakt de
 	// webversie in assets/video/, hier gaat alleen de kopie naar dist/
 	const videoDir = path.join(ROOT, 'assets/video');
@@ -1063,6 +1070,7 @@ async function build() {
 		klanten: klanten, // de logoband op de home
 		// Onderzoek websites Parkstad (alleen totalen; ruwe data privé in search-work/onderzoek-parkstad)
 		onderzoek: fs.existsSync(path.join(ROOT, 'data/onderzoek-parkstad.json')) ? readJson('data/onderzoek-parkstad.json') : null,
+		opbouw: fs.existsSync(path.join(ROOT, 'data/opbouw.json')) ? readJson('data/opbouw.json') : {},
 		handleidingen: handleidingen,
 		legacy: JSON.parse(read('data/legacy.json')),
 		version: version, year: new Date().getFullYear(), mode: MODE, base: BASE,

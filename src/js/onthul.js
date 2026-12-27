@@ -101,6 +101,7 @@ function gedecodeerd(img) {
 
 // Ook voor het beeld naast de muis bij een bewijs (voorbeeld.js)
 export function print(vak) {
+	if (!vak.classList.contains('print-wacht')) return; // al heel getoond: je klikte erop voor het aan de beurt was (transition.js)
 	const kop = document.createElement('span');
 	kop.className = 'printkop';
 	kop.setAttribute('aria-hidden', 'true');
