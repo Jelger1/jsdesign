@@ -168,7 +168,7 @@
 			{ "label": "Fitting", "value": "E14, LED-lamp inbegrepen" },
 			{ "label": "Snoer", "value": "4 meter, wit, met schakelaar" },
 			{ "label": "Printtijd", "value": "Ruim 4,5 uur" },
-			{ "label": "Kleur", "value": "Vier combinaties, of je eigen kleuren" }
+			{ "label": "Kleur", "value": "Drie combinaties, of je eigen kleuren" }
 		],
 		"variants": [
 			{ "id": "led", "label": "Met LED-lamp, warmwit", "price": 39.95 },
@@ -176,22 +176,22 @@
 		],
 		"images": [
 			{ "file": "Helio-Lamp-Oranje-2.jpg", "subject": [45, 23, 80, 52], "alt": "Brandende oranje Helio Lamp op een zwarte piano" },
-			{ "file": "Helio-Lamp-Knop.jpg", "subject": [35, 25, 82, 65], "alt": "Brandende gele Helio Lamp op een piano, een hand bedient de schakelaar" },
-			{ "file": "helio-lamp-kleuren.jpg", "subject": [3, 23, 97, 77], "weergave": "3d", "alt": "3D-weergave van drie Helio Lampen naast elkaar, aan: zonnebloemgeel met oranje voet, matwit met kobaltblauwe voet en helemaal felroze" },
+			{ "file": "Helio-Lamp-Knop.jpg", "subject": [35, 25, 82, 65], "alt": "Brandende oranje Helio Lamp op een piano, een hand bedient de schakelaar" },
+			{ "file": "helio-lamp-drie-kleuren.jpg", "subject": [3, 23, 97, 77], "weergave": "3d", "alt": "3D-weergave van drie Helio Lampen naast elkaar, aan, in drie kleurcombinaties: helemaal oranje; matwit met kobaltblauwe voet; helemaal felroze" },
 			{ "file": "Helio-Lamp-Roze-2.jpg", "subject": [26, 28, 65, 62], "alt": "Brandende roze Helio Lamp die de muur warm rood kleurt" },
 			{ "file": "helio-lamp-sfeer-dag.jpg", "subject": [7, 23, 63, 77], "alt": "3D-weergave van de Helio Lamp met matwitte kap en kobaltblauwe voet op een dressoir bij daglicht, uit" },
-			{ "file": "helio-lamp-detail.jpg", "subject": [0, 0, 100, 97], "weergave": "3d", "alt": "Close-up van de gedraaide ribbels en de overgang van kap naar voet van de brandende Helio Lamp (3D-weergave)" },
+			{ "file": "helio-lamp-detail-oranje.jpg", "subject": [0, 0, 100, 97], "weergave": "3d", "alt": "Close-up van de gedraaide ribbels en de overgang van kap naar voet van de brandende oranje Helio Lamp (3D-weergave)" },
 			{ "file": "Helio-Lamp-Roze.jpg", "subject": [27, 28, 64, 59], "alt": "Roze Helio Lamp op een donker dressoir bij daglicht" }
 		],
 		"lichtBegin": "uit",
-		"deelbeeld": "Helio-Lamp-Knop.jpg",
+		"deelbeeld": "helio-lamp-oranje-breed.jpg",
 		"kaart": [
 			{ "file": "Helio-Lamp-Oranje.jpg", "uitsnede": true, "alt": "Oranje Helio Lamp op een zwarte piano bij daglicht, uit" },
 			{ "file": "Helio-Lamp-Oranje-2.jpg", "uitsnede": true, "alt": "Dezelfde oranje Helio Lamp op de piano, aan" }
 		],
 		"seo": {
 			"title": "Helio Lamp – 3D-geprinte designtafellamp",
-			"description": "De Helio Lamp: een 3D-geprinte tafellamp van eigen ontwerp, 22 cm hoog, compleet met LED-lamp (E14) en snoer. In vier kleuren. €39,95."
+			"description": "De Helio Lamp: een 3D-geprinte tafellamp van eigen ontwerp, 22 cm hoog, compleet met LED-lamp (E14) en snoer. In drie kleuren. €39,95."
 		},
 		"related": ["mijnwerkerslamp", "orbits-lamp", "kami-vase"],
 		"kleuren": [
@@ -210,24 +210,6 @@
 					"file": "Helio-Lamp-Oranje.jpg",
 					"subject": [45, 23, 80, 52],
 					"alt": "Oranje Helio Lamp op een zwarte piano bij daglicht"
-				}
-			},
-			{
-				"id": "zonnebloemgeel-oranje",
-				"naam": "Zonnebloemgeel met oranje voet",
-				"tekst": "Kap zonnebloemgeel, voet oranje",
-				"kap": "#fec600",
-				"voet": "#ff6a13",
-				"aan": {
-					"file": "Helio-Lamp-Knop.jpg",
-					"subject": [35, 25, 82, 65],
-					"alt": "Brandende gele Helio Lamp op een piano, een hand bedient de schakelaar"
-				},
-				"uit": {
-					"file": "helio-lamp-uit-zonnebloemgeel-oranje.jpg",
-					"subject": [9, 11, 91, 89],
-					"weergave": "3d",
-					"alt": "3D-weergave van de Helio Lamp met zonnebloemgele kap en oranje voet, uit, bij daglicht"
 				}
 			},
 			{
@@ -270,7 +252,7 @@
 		"opbouw": {
 			"kop": "Zo zit hij in elkaar",
 			"beeld": {
-				"file": "helio-lamp-opbouw.jpg",
+				"file": "helio-lamp-opbouw-oranje.jpg",
 				"subject": [22, 5, 78, 95],
 				"weergave": "3d",
 				"alt": "3D-weergave van de losse onderdelen van de Helio Lamp boven elkaar: de kap, de fitting met LED-lamp, de bovenkant en de onderkant van de voet"

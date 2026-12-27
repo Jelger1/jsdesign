@@ -202,7 +202,7 @@ function validate(products, reviews, site) {
 		}
 		if (p.kleuren && p.kleuren.length && p.images[0].file !== p.kleuren[0].aan.file) errors.push(where + ': de eerste foto moet de foto "aan" van de eerste kleur zijn (daar wisselt de kleurkeuze)');
 		if (p.lichtBegin !== undefined && !(p.lichtBegin === 'uit' && p.kleuren && p.kleuren.length)) errors.push(where + ': "lichtBegin" kan alleen "uit" zijn, en alleen bij een lamp met "kleuren"');
-		if (p.deelbeeld && !(p.images || []).some(function (image) { return image.file === p.deelbeeld; })) errors.push(where + ': "deelbeeld" (de foto bij een gedeelde link) moet een van de foto\'s in "images" zijn');
+		if (p.deelbeeld && !fs.existsSync(path.join(ROOT, 'assets', p.deelbeeld))) errors.push(where + ': "deelbeeld" (de foto bij een gedeelde link) ontbreekt in assets/');
 		if (p.opbouw && !(p.opbouw.beeld && fs.existsSync(path.join(ROOT, 'assets', p.opbouw.beeld.file)))) errors.push(where + ': opbouw.beeld ontbreekt in assets/');
 		// Eigen kaartbeeld (winkelkaarten): de eerste foto, en de tweede die bij hover invloeit
 		if (p.kaart) {
@@ -612,7 +612,9 @@ const OUDE_BEELDMATEN = {
 
 // Deelbeelden (assets/og) die eerder bij een pagina hoorden: een gedeelde link of een verstuurde mail vraagt ze nog op
 const OUDE_DEELBEELDEN = ['swirl-lamp-aan-felroze.jpg', 'kolk-lamp-aan-turquoise-grijs.jpg', 'meander-lamp-aan-zonnebloemgeel.jpg',
-	'trekzak-lamp-aan-groen.jpg', 'paddenstoel-lamp-aan-matwit-steenkoolzwart.jpg', 'helio-lamp-sfeer-avond.jpg'];
+	'trekzak-lamp-aan-groen.jpg', 'paddenstoel-lamp-aan-matwit-steenkoolzwart.jpg', 'helio-lamp-sfeer-avond.jpg', 'Helio-Lamp-Knop.jpg'];
+// Foto's in al verstuurde mails (assets/mail) die nu niet meer de eerste foto of een kleur van een product zijn
+const OUDE_MAILBEELDEN = ['Helio-Lamp-Knop.jpg'];
 
 function catalogData(products, images) {
 	const catalog = {};
@@ -761,7 +763,7 @@ async function buildMailImages(products, images) {
 	}].concat(Array.from(new Set(products.flatMap(function (p) {
 		// Van een lamp ook de foto van elke kleur: verstuurde mails wijzen naar de foto die toen de eerste was
 		return [p.images[0].file].concat((p.kleuren || []).flatMap(function (k) { return [k.aan.file, k.uit.file]; }));
-	}))).map(function (file) {
+	}).concat(OUDE_MAILBEELDEN))).map(function (file) {
 		return {
 			src: path.join(DIST, h.imgPath(images, file, 400, '', true)), out: mailNaam(file, images),
 			make: function () { return sharp(this.src).resize(120, 150, { fit: 'cover' }).flatten({ background: '#ffffff' }).jpeg({ quality: 82, mozjpeg: true }); }
@@ -928,6 +930,7 @@ async function build() {
 		.concat(alleProducten.filter(function (p) { return p.opbouw; }).map(function (p) { return p.opbouw.beeld.file; }))
 		.concat(alleProducten.flatMap(function (p) { return (p.kaart || []).map(function (b) { return b.file; }); }))
 		.concat(shop.lampfamilie ? [shop.lampfamilie.beeld.file] : [])
+		.concat(alleProducten.map(h.deelbeeld)) // een deelbeeld mag een eigen, brede foto zijn
 		.concat((site.categoryPages || []).map(function (cat) { return cat.beeld && cat.beeld.file; }).filter(Boolean)) // breed beeld op een categoriepagina
 		.concat(alleProducten.filter(function (p) { return p.video; }).map(function (p) { return p.video.poster; })) // voorbeeldbeeld van de video
 		.concat(site.defaultOgImage, site.homeImages.hero.file, site.homeImages.about.file)
