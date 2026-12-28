@@ -154,13 +154,13 @@
 		"description": [
 			"De Helio was mijn eerste lamp. Ik had een vel vol schetsen van ronde vormen liggen, maar pas toen ik de ribbels ging draaien, kwam er leven in. Een bol met rechte ribbels blijft een bol. Draai je ze een stukje, dan lijkt hij te bewegen terwijl hij stilstaat.",
 			"De naam kwam toen ik hem voor het eerst aanzette. Het licht kleurde de hele hoek van de kamer, als een kleine zon.",
-			"De printsnelheid en de laagdikte heb ik speciaal op deze lamp afgestemd. Het printen duurt daardoor bijna acht uur, in laagjes van 0,16 millimeter. Maar dan heb je ook gladde ribbels en een stevige lamp.",
+			"De printsnelheid en de laagdikte heb ik speciaal op deze lamp afgestemd. Alleen het printen duurt daardoor al bijna acht uur, in laagjes van 0,16 millimeter. Maar dan heb je ook gladde ribbels en een stevige lamp.",
 			"Na de Helio wilde ik meer lampen maken, in andere vormen en op aanvraag ook groter of kleiner. Daarvoor bouwde ik mijn eigen ontwerpprogramma. De andere lampen van deze familie zijn daarin ontstaan."
 		],
 		"highlights": [
 			"Volledig eigen ontwerp",
 			"Compleet met LED-lamp en snoer van 4 meter",
-			"Op aanvraag groter of kleiner"
+			"Kap en voet in één stuk geprint"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "22 cm" },
@@ -552,7 +552,7 @@
 		],
 		"highlights": [
 			"Ook uit een reliëf met schaduwlijnen",
-			"Warmwit LED-licht, werkt op usb",
+			"Compleet met LED-licht, usb-kabel en lader",
 			"Op aanvraag groter of kleiner"
 		],
 		"specs": [
@@ -561,7 +561,7 @@
 			{ "label": "Licht", "value": "LED-schijf met warmwit licht, op usb" },
 			{ "label": "Dimbaar", "value": "Nee, hij is aan of uit" },
 			{ "label": "Kabel", "value": "Usb-kabel van 1,5 meter, met schakelaar" },
-			{ "label": "Usb-lader", "value": "Niet inbegrepen" },
+			{ "label": "Usb-lader", "value": "Inbegrepen" },
 			{ "label": "Printtijd", "value": "Ruim 6 uur" },
 			{ "label": "Kleur", "value": "Drie combinaties, of je eigen kleuren" }
 		],
@@ -660,7 +660,7 @@
 			"noot": "De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Meander Lamp?", "a": "In de voet zit een platte LED-schijf met warmwit licht. De usb-kabel is 1,5 meter lang en heeft een schakelaar. De stekker gaat in een usb-lader, zoals die van je telefoon. Die lader zit er niet bij." },
+			{ "q": "Wat zit er bij de Meander Lamp?", "a": "De lamp komt compleet. In de voet zit een platte LED-schijf met warmwit licht. De usb-kabel is 1,5 meter lang en heeft een schakelaar. De usb-lader zit erbij, dus je steekt hem zo in het stopcontact." },
 			{ "q": "Waar is de Meander Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten ruim 6 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Meander Lamp warm?", "a": "Nauwelijks, want het licht komt van een kleine LED-schijf in de voet." },
 			{ "q": "Kan ik de Meander Lamp dimmen of een andere kleur licht geven?", "a": "Nee, hij geeft altijd warmwit licht. Met de schakelaar in de kabel zet je hem aan of uit. Wil je dimmen of kleuren kiezen met je telefoon? Dat kan bij de Helio Lamp en de Trekzak Lamp, als je de wifi-lamp erbij kiest." },
@@ -821,7 +821,7 @@
 		],
 		"highlights": [
 			"Zacht licht, zonder fel punt",
-			"Warmwit LED-licht, werkt op usb",
+			"Compleet met LED-licht, usb-kabel en lader",
 			"Op aanvraag groter of kleiner"
 		],
 		"specs": [
@@ -830,7 +830,7 @@
 			{ "label": "Licht", "value": "LED-schijf met warmwit licht, op usb" },
 			{ "label": "Dimbaar", "value": "Nee, hij is aan of uit" },
 			{ "label": "Kabel", "value": "Usb-kabel van 1,5 meter, met schakelaar" },
-			{ "label": "Usb-lader", "value": "Niet inbegrepen" },
+			{ "label": "Usb-lader", "value": "Inbegrepen" },
 			{ "label": "Printtijd", "value": "Bijna 8 uur" },
 			{ "label": "Kleur", "value": "Drie combinaties, of je eigen kleuren" }
 		],
@@ -929,7 +929,7 @@
 			"noot": "De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Paddenstoel Lamp?", "a": "In de voet zit een platte LED-schijf met warmwit licht. De usb-kabel is 1,5 meter lang en heeft een schakelaar. De stekker gaat in een usb-lader, zoals die van je telefoon. Die lader zit er niet bij." },
+			{ "q": "Wat zit er bij de Paddenstoel Lamp?", "a": "De lamp komt compleet. In de voet zit een platte LED-schijf met warmwit licht. De usb-kabel is 1,5 meter lang en heeft een schakelaar. De usb-lader zit erbij, dus je steekt hem zo in het stopcontact." },
 			{ "q": "Waar is de Paddenstoel Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Paddenstoel Lamp warm?", "a": "Nauwelijks, want het licht komt van een kleine LED-schijf in de voet." },
 			{ "q": "Kan ik de Paddenstoel Lamp dimmen of een andere kleur licht geven?", "a": "Nee, hij geeft altijd warmwit licht. Met de schakelaar in de kabel zet je hem aan of uit. Wil je dimmen of kleuren kiezen met je telefoon? Dat kan bij de Helio Lamp en de Trekzak Lamp, als je de wifi-lamp erbij kiest." },
@@ -955,11 +955,11 @@
 			"Ik ben al jaren fan van retro design, en vooral van de space age: lampen en meubels uit de jaren zestig die eruitzagen alsof ze zo uit een ruimteschip kwamen. Inmiddels ontwerp ik zelf lampen, en ik maak alleen lampen die ik zelf echt gaaf vind.",
 			"De Orbits bestaat uit vier gestapelde schotels, als een kleine vloot die net geland is. Hij staat op een driepoot die aan een maanlander doet denken.",
 			"Aan gloeit de kap van warm oranje bovenin naar geel onderin, waar het licht zit. Het oppervlak is mat met een fijne korrel, dus je kijkt niet in een fel lampje maar naar een zachte gloed. Zet hem 's avonds aan en de kamer wordt meteen gezelliger.",
-			"In de voet zit een platte LED-schijf met warmwit licht die op usb werkt. De kap draai je met schroefdraad vast op de driepoot. Met 30 centimeter past hij op een nachtkastje, bureau of dressoir. Liever een andere kleur, bijvoorbeeld een witte kap op een zwarte driepoot? Kies dan \"Eigen kleur\" en typ wat je wilt."
+			"In de voet zit een platte LED-schijf met warmwit licht die op usb werkt, en de usb-lader zit erbij. De kap draai je met schroefdraad vast op de driepoot. Met 30 centimeter past hij op een nachtkastje, bureau of dressoir. Liever een andere kleur, bijvoorbeeld een witte kap op een zwarte driepoot? Kies dan \"Eigen kleur\" en typ wat je wilt."
 		],
 		"highlights": [
 			"Eigen ontwerp, geïnspireerd op de space age",
-			"Warm, gezellig licht op usb",
+			"Warm, gezellig licht op usb, met lader erbij",
 			"Een eigen kleur kan ook"
 		],
 		"specs": [
@@ -967,6 +967,7 @@
 			{ "label": "Breedte", "value": "11 cm, de driepoot 14 cm" },
 			{ "label": "Licht", "value": "LED-schijf met warmwit licht, op usb" },
 			{ "label": "Dimbaar", "value": "Nee, vast warmwit licht" },
+			{ "label": "Usb-lader", "value": "Inbegrepen" },
 			{ "label": "Voet", "value": "Driepoot, de kap draait erop vast" },
 			{ "label": "Kleur", "value": "Oranje met houtkleurige driepoot, of een eigen kleur" }
 		],

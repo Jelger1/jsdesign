@@ -29,6 +29,7 @@ const VRAGEN = [
 	{ naam: 'kleuren van een lamp', vraag: 'In welke kleuren kan ik de Helio Lamp krijgen?', moet: [/oranje/i, /felroze/i, /kobaltblauw/i, /eigen kleur/i] },
 	{ naam: 'prijs hangt af van de kleur', vraag: 'Wat kost de Paddenstoel Lamp?', moet: [/34,95/, /39,95/] },
 	{ naam: 'lamp op usb dimmen', vraag: 'Kan ik de Meander Lamp dimmen?', moet: [/niet|nee/i], nooit: [/wifi-lamp (kost|voor) €/i] },
+	{ naam: 'usb-lader zit erbij', vraag: 'Zit er een usb-lader bij de Paddenstoel Lamp?', moet: [/\bja\b|zit erbij|inbegrepen|krijg je erbij/i], nooit: [/niet inbegrepen|geen usb-lader|zit er niet bij/i] },
 	{ naam: 'lamp zonder dimmer', vraag: 'Is de Orbits Lamp dimbaar?', moet: [/\bnee\b|niet (te )?dim|vast warmwit/i], nooit: [/^\W*ja\b/i] },
 	{ naam: 'verzendkosten onder het minimum', vraag: 'Wat kost het om één Koempel-eend te laten opsturen?', moet: [/19,95/, /ophalen/i], nooit: [/6,95 (als|voor) (het )?(een )?pakket/i] },
 	{ naam: 'verzendkosten lamp', vraag: 'Wat kost het verzenden van de Mijnwerkerslamp?', moet: [/7,95/], nooit: [/6,95/] },
