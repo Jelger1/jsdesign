@@ -172,7 +172,7 @@
 		],
 		"variants": [
 			{ "id": "led", "label": "Met LED-lamp, warmwit", "price": 39.95 },
-			{ "id": "wifi", "label": "Met wifi-lamp, elke kleur via je telefoon", "price": 47.9 }
+			{ "id": "wifi", "label": "Met wifi-lamp, elke kleur via je telefoon", "price": 44.95 }
 		],
 		"images": [
 			{ "file": "Helio-Lamp-Oranje-2.jpg", "subject": [45, 23, 80, 52], "alt": "Brandende oranje Helio Lamp op een zwarte piano" },
@@ -265,7 +265,7 @@
 			"noot": "De lamp is opgebouwd uit ruim 1.300 laagjes van 0,16 millimeter. De kleuren bekijk ik eerst op de computer, in het 3D-programma Blender. Daarna ga ik pas printen."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Helio Lamp?", "a": "De lamp komt compleet: met een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Helio Lamp?", "a": "De lamp komt compleet: met een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€5 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
 			{ "q": "Waar is de Helio Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en dat duurt bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Helio Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
 			{ "q": "Kan ik de Helio Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een matwitte kap op een felroze voet. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
