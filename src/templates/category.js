@@ -92,7 +92,7 @@ function categoryPage(page, ctx) {
 			? '<div class="container winkel-samenstellen">\n' + l.balk(ctx, page.slug) + marktMelding(site, page.samenstellen.groep) + samensteller(page.samenstellen, ctx) + '</div>\n'
 			: l.lijst(products, ctx, { hier: page.slug, naam: page.label }))
 		+ '<div class="container winkel-uitleg">\n'
-		// De zes lampen van één familie naast elkaar, in de juiste verhouding (ook op hun productpagina's)
+		// De lampen van één familie naast elkaar, in de juiste verhouding (ook op hun productpagina's)
 		+ (page.familie ? c.familie(ctx, '') : '')
 		+ introSectie(page)
 		+ beeldSectie(page, ctx)

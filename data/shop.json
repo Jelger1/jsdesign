@@ -420,20 +420,18 @@
 			"kort": "Tafellampen, geprint in de kleur die jij kiest. Het licht zit erbij.",
 			"introKop": "Over deze lampen",
 			"familie": true,
-			"intro": "Een 3D-geprinte lamp van JelgersDesign is een tafellamp van eigen ontwerp die na je bestelling wordt geprint, in de kleuren die jij kiest. Je kiest uit acht modellen vanaf €34,95. Zes daarvan horen bij één familie, met dezelfde fitting en hetzelfde snoer.",
+			"intro": "Een 3D-geprinte lamp van JelgersDesign is een tafellamp van eigen ontwerp die na je bestelling wordt geprint, in de kleuren die jij kiest. Je kiest uit zes modellen vanaf €34,95. Vier daarvan horen bij één familie.",
 			"seoTitle": "3D-geprinte lamp kopen uit Limburg",
-			"seoDescription": "3D-geprinte lampen van eigen ontwerp uit Kerkrade: Helio, Swirl, Kolk, Meander, Trekzak, Paddenstoel, Mijnwerkerslamp en Orbits. Vanaf €34,95.",
+			"seoDescription": "3D-geprinte lampen van eigen ontwerp uit Kerkrade: Helio, Meander, Trekzak, Paddenstoel, Mijnwerkerslamp en Orbits. Vanaf €34,95.",
 			"compare": false,
 			"sections": [
 				{
 					"heading": "Welke lamp past bij jou?",
 					"list": [
 						"**Helio Lamp** – 22 cm hoog en 19 cm breed, een bol met gedraaide ribbels op een gedraaid voetje.",
-						"**Swirl Lamp** – 25 cm hoog en 18 cm breed, vijf gedraaide bladen met fijne ribbels. De hoogste van de familie.",
-						"**Kolk Lamp** – 23 cm hoog en 22,5 cm breed, een grote bol op een sokkel die meedraait.",
-						"**Meander Lamp** – 21,5 cm hoog en breed, met 34 groeven die heen en weer slingeren.",
+						"**Meander Lamp** – 21,5 cm hoog en breed, met 34 groeven die heen en weer slingeren. Warm licht op usb.",
 						"**Trekzak Lamp** – 23,5 cm hoog, 16,5 cm breed en maar 12 cm diep, met een geplooide kap. Past op een smalle vensterbank.",
-						"**Paddenstoel Lamp** – 22 cm hoog en 18,5 cm breed, een brede hoed op een geschulpte voet.",
+						"**Paddenstoel Lamp** – 22 cm hoog en 18,5 cm breed, een brede hoed op een geschulpte voet. Warm licht op usb.",
 						"**Mijnwerkerslamp** – 30 cm hoog en 11 cm breed, in de vorm van een mijnlamp. Met wifi-lamp (E14) die je met je telefoon in elke kleur zet, en een snoer van 4 meter.",
 						"**Orbits Lamp** – 30 cm hoog, vier gestapelde schotels op een driepoot. Retro space age, met warm licht op usb."
 					],
@@ -444,7 +442,7 @@
 				{
 					"heading": "Wat zit erbij?",
 					"text": [
-						"Bij de zes lampen van de familie zit een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met schakelaar. Voor €7,95 extra wordt dat een wifi-lamp, die je met je telefoon op elke kleur en sterkte zet. Bij de Mijnwerkerslamp zit de wifi-lamp er altijd bij. In de Orbits Lamp zit een platte LED-schijf in warmwit licht die op usb werkt."
+						"Bij de Helio en de Trekzak Lamp zit een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met schakelaar. Voor €7,95 extra wordt dat een wifi-lamp, die je met je telefoon op elke kleur en sterkte zet. Bij de Mijnwerkerslamp zit de wifi-lamp er altijd bij. In de Meander, de Paddenstoel en de Orbits Lamp zit een platte LED-schijf met warmwit licht, die op usb werkt. Bij de Meander en de Paddenstoel zit geen usb-lader."
 					]
 				},
 				{
@@ -470,15 +468,15 @@
 			"faq": [
 				{
 					"q": "Zit er een LED-lamp bij?",
-					"a": "Bij de Helio, Swirl, Kolk, Meander, Trekzak en Paddenstoel Lamp zit een LED-lamp (E14) in warmwit licht; voor €7,95 extra kies je een wifi-lamp. Bij de Mijnwerkerslamp zit de wifi-lamp er altijd bij."
+					"a": "Ja, het licht zit er altijd bij. Bij de Helio en de Trekzak Lamp is dat een warmwitte LED-lamp (E14); voor €7,95 extra kies je een wifi-lamp. Bij de Mijnwerkerslamp zit de wifi-lamp er altijd bij. In de Meander, de Paddenstoel en de Orbits Lamp zit een platte LED-schijf met warmwit licht, op usb."
 				},
 				{
 					"q": "Welke fitting hebben de lampen?",
-					"a": "De zes lampen van de familie en de Mijnwerkerslamp werken met een E14-fitting. Gebruik er alleen LED-lampen in. De Orbits Lamp heeft geen fitting: daarin zit een platte LED-schijf die op usb werkt."
+					"a": "De Helio, de Trekzak en de Mijnwerkerslamp hebben een E14-fitting. Gebruik er alleen LED-lampen in. De Meander, de Paddenstoel en de Orbits Lamp hebben geen fitting: daarin zit een platte LED-schijf die op usb werkt."
 				},
 				{
 					"q": "Zijn de lampen dimbaar?",
-					"a": "Met een wifi-lamp stel je de sterkte en de kleur in met je telefoon: bij de Mijnwerkerslamp zit hij erbij, bij de zes lampen van de familie kost hij €7,95 extra. De Orbits Lamp geeft vast warmwit licht, met een LED-schijf op usb."
+					"a": "Met een wifi-lamp stel je de sterkte en de kleur in met je telefoon: bij de Mijnwerkerslamp zit hij erbij, bij de Helio en de Trekzak Lamp kost hij €7,95 extra. De Meander, de Paddenstoel en de Orbits Lamp kun je niet dimmen: die geven altijd warmwit licht."
 				},
 				{
 					"q": "Kan ik zelf de kleur kiezen?",
@@ -754,12 +752,10 @@
 		"beeld": {
 			"file": "lampen-op-rij.jpg",
 			"weergave": "3d",
-			"alt": "3D-weergave van de zes lampen naast elkaar, aan, in de juiste verhouding: Helio, Swirl, Kolk, Meander, Trekzak en Paddenstoel"
+			"alt": "3D-weergave van de vier lampen naast elkaar, aan, in de juiste verhouding: Helio, Meander, Trekzak en Paddenstoel"
 		},
 		"leden": [
 			"helio-lamp",
-			"swirl-lamp",
-			"kolk-lamp",
 			"meander-lamp",
 			"trekzak-lamp",
 			"paddenstoel-lamp"

@@ -1,4 +1,4 @@
-// De zes lampen op een rij (components.js > familie, product.css): op lampen.html en onder elke lamp. Komt de foto in beeld, dan
+// De lampfamilie op een rij (components.js > familie, product.css): op lampen.html en onder elke lamp. Komt de foto in beeld, dan
 // gaan ze één voor één aan, van links naar rechts, in minder dan een seconde. Eén keer: wie terugkomt met de terugknop, of wie de
 // foto bij het laden al in beeld heeft, ziet ze gewoon branden. Zonder JavaScript en bij minder beweging branden ze ook.
 import { onderBedekt, prefersReducedMotion } from './util.js';

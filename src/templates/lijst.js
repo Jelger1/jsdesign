@@ -9,6 +9,7 @@ const KAART_SIZES = '(max-width: 599px) calc(50vw - 22px), (max-width: 899px) ca
 const SORTEER_VANAF = 9; // met minder producten zie je de prijzen zo
 const DIRECT = 5; // zoveel foto's laden meteen (de eerste rij op een groot scherm)
 const RUIM = 4; // tot zoveel producten: grotere foto's (vier naast elkaar in plaats van vijf)
+const ZES = 6; // precies zoveel: alle zes op één rij, anders staat er een alleen op de tweede (shop.js doet dat ook na een filter)
 
 // "3D-geprinte *designvazen*": het deel tussen sterretjes is in de webshopkop gewone tekst
 function platteKop(tekst) { return String(tekst).replace(/\*/g, ''); }
@@ -152,13 +153,14 @@ function lijst(products, ctx, opts) {
 	const opRij = opVolgorde(products, ctx.site);
 	const blokken = (opts.uitgelicht ? winkel.uitgelicht || [] : []).filter(function (u) { return opRij.some(function (p) { return p.id === u.id; }); });
 	const stukken = [];
+	const direct = opRij.length === ZES ? ZES : DIRECT;
 	let kaarten = 0; // zichtbare kaarten tot nu toe: na zoveel komt een blok
 	const zetBlokken = function () {
 		blokken.filter(function (u) { return u.na === kaarten; }).forEach(function (u) { stukken.push(vak(u, ctx)); });
 	};
 	opRij.forEach(function (p, i) {
 		const dubbel = blokken.some(function (u) { return u.id === p.id; });
-		stukken.push(c.productCard(p, ctx, { index: i, heading: 'h2', dubbel: dubbel, sizes: KAART_SIZES, eager: kaarten < 2 ? true : (kaarten < DIRECT ? 'direct' : false) }));
+		stukken.push(c.productCard(p, ctx, { index: i, heading: 'h2', dubbel: dubbel, sizes: KAART_SIZES, eager: kaarten < 2 ? true : (kaarten < direct ? 'direct' : false) }));
 		if (dubbel) return;
 		kaarten++;
 		zetBlokken();
@@ -170,7 +172,7 @@ function lijst(products, ctx, opts) {
 		+ '\t<div class="winkel-balk">' + knoppen(ctx, opts.hier) + (products.length >= SORTEER_VANAF ? sorteer() : '') + '</div>\n'
 		+ '\t<p class="sr-only" role="status" data-status></p>\n'
 		+ (opts.uitgelicht ? '\t<p class="winkel-actief" data-active hidden><span data-active-tekst></span> <a href="webshop.html" data-knop="">Toon alles</a></p>\n' : '')
-		+ '\t<div class="grid grid-products winkel-raster' + (products.length <= RUIM ? ' winkel-raster--ruim' : '') + '" id="product-grid">\n' + stukken.join('\n') + '\n\t</div>\n'
+		+ '\t<div class="grid grid-products winkel-raster' + (products.length <= RUIM ? ' winkel-raster--ruim' : '') + (stukken.length === ZES ? ' winkel-raster--zes' : '') + '" id="product-grid">\n' + stukken.join('\n') + '\n\t</div>\n'
 		// Op een telefoon staat de chat hier, in plaats van als knop over de producten heen (chat.css)
 		+ '\t<p class="winkel-vraag" data-chat-regel hidden>Twijfel je over een kleur of maat? <button type="button" class="btn-text" data-chat-open>Vraag het Jelly-bot</button></p>\n'
 		+ (opts.uitgelicht ? '\t<div class="shop-empty" data-empty hidden><p><strong>Geen producten gevonden</strong></p><p><a class="btn outline" href="webshop.html" data-knop="">Toon alles</a></p></div>\n' : '')

@@ -162,7 +162,7 @@ function keychainTeaser(custom, opts) {
 }
 
 // De lampfamilie (shop.json > lampfamilie): één beeld met alle leden naast elkaar op ware grootte, met naam, hoogte en
-// prijs eronder. hierId: op de productpagina van een van de zes is die naam geen link.
+// laagste prijs eronder. hierId: op de productpagina van een van de lampen is die naam geen link.
 function familie(ctx, root, hierId) {
 	const f = ctx.shop.lampfamilie;
 	return '<section class="pdp-familie" aria-labelledby="familie-heading" data-familie>\n'
@@ -174,7 +174,7 @@ function familie(ctx, root, hierId) {
 		+ f.leden.map(function (id, i) {
 			const p = ctx.byId[id];
 			const hoogte = (p.specs.find(function (s) { return s.label === 'Hoogte'; }) || {}).value || '';
-			const naam = '<span class="pdp-familie-naam"><span class="pdp-familie-nr" aria-hidden="true">' + (i + 1) + '</span>' + h.esc(p.name) + '</span><span class="pdp-familie-maat">' + h.esc(hoogte) + ' · ' + h.euro(p.variants[0].price) + '</span>';
+			const naam = '<span class="pdp-familie-naam"><span class="pdp-familie-nr" aria-hidden="true">' + (i + 1) + '</span>' + h.esc(p.name) + '</span><span class="pdp-familie-maat">' + h.esc(hoogte) + ' · ' + h.priceLabel(p).replace('Vanaf', 'vanaf') + '</span>';
 			return '\t\t<li>' + (id === hierId ? '<span aria-current="page">' + naam + '</span>' : '<a href="' + h.productUrl(p, root) + '">' + naam + '</a>') + '</li>';
 		}).join('\n') + '\n'
 		+ '\t</ul>\n'

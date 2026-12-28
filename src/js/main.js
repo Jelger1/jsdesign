@@ -50,7 +50,7 @@ initNieuwsbrief(); // aanmelden onderaan elke pagina, op de bedanktpagina en in 
 initMelding(); // de nieuwsbriefmelding linksonder, na een tijdje rondkijken (site.json > nieuwsbriefMelding)
 
 initRails(); // productrails: op de home en de pijlerpagina Tastbaar; doet elders niets
-initFamilie(); // de zes lampen op een rij (lampen.html en de lampen zelf): gaan aan als je er bent; doet elders niets
+initFamilie(); // de lampfamilie op een rij (lampen.html en de lampen zelf): gaan aan als je er bent; doet elders niets
 initKaartLicht(); // lampkaarten: licht aan/uit op een aanraakscherm; doet niets zonder lampkaart
 initForms(); // contactformulier: op de contactpagina; doet elders niets
 initHerroep(); // bestelling herroepen: op herroepen.html; doet elders niets

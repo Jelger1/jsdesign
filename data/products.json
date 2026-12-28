@@ -155,7 +155,7 @@
 			"De Helio was mijn eerste lamp. Ik had een vel vol schetsen van ronde vormen liggen, maar pas toen ik de ribbels ging draaien, kwam er leven in. Een bol met rechte ribbels blijft een bol. Draai je ze een stukje, dan lijkt hij te bewegen terwijl hij stilstaat.",
 			"De naam kwam toen ik hem voor het eerst aanzette. Het licht kleurde de hele hoek van de kamer, als een kleine zon.",
 			"De printsnelheid en de laagdikte heb ik speciaal op deze lamp afgestemd. Het printen duurt daardoor bijna acht uur, in laagjes van 0,16 millimeter. Maar dan heb je ook gladde ribbels en een stevige lamp.",
-			"Na de Helio wilde ik meer lampen maken, in andere vormen en op aanvraag ook groter of kleiner. Daarvoor bouwde ik mijn eigen ontwerpprogramma. De vijf andere lampen van deze familie zijn daarin ontstaan."
+			"Na de Helio wilde ik meer lampen maken, in andere vormen en op aanvraag ook groter of kleiner. Daarvoor bouwde ik mijn eigen ontwerpprogramma. De andere lampen van deze familie zijn daarin ontstaan."
 		],
 		"highlights": [
 			"Volledig eigen ontwerp",
@@ -265,7 +265,7 @@
 			"noot": "De lamp is opgebouwd uit ruim 1.300 laagjes van 0,16 millimeter. De kleuren bekijk ik eerst op de computer, in het 3D-programma Blender. Daarna ga ik pas printen."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Helio Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Helio Lamp?", "a": "De lamp komt compleet: met een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
 			{ "q": "Waar is de Helio Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en dat duurt bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Helio Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
 			{ "q": "Kan ik de Helio Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een matwitte kap op een felroze voet. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
@@ -273,6 +273,7 @@
 	},
 	{
 		"id": "swirl-lamp",
+		"seizoen": "even-niet",
 		"handleiding": "wifi-lamp",
 		"name": "Swirl Lamp",
 		"type": "lamp",
@@ -391,7 +392,7 @@
 			"noot": "Er zit geen schroef of lijm in. De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Swirl Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Swirl Lamp?", "a": "De lamp komt compleet: met een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
 			{ "q": "Waar is de Swirl Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten bijna 5 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Swirl Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
 			{ "q": "Kan ik de Swirl Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld helemaal oranje. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
@@ -404,6 +405,7 @@
 	},
 	{
 		"id": "kolk-lamp",
+		"seizoen": "even-niet",
 		"handleiding": "wifi-lamp",
 		"name": "Kolk Lamp",
 		"type": "lamp",
@@ -523,7 +525,7 @@
 			"noot": "Er zit geen schroef of lijm in. De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Kolk Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Kolk Lamp?", "a": "De lamp komt compleet: met een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
 			{ "q": "Waar is de Kolk Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Kolk Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
 			{ "q": "Kan ik de Kolk Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld helemaal turquoise. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
@@ -536,14 +538,13 @@
 	},
 	{
 		"id": "meander-lamp",
-		"handleiding": "wifi-lamp",
 		"name": "Meander Lamp",
 		"type": "lamp",
 		"collection": "design",
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "34 groeven die heen en weer slingeren, van de sokkel tot de bovenrand.",
-		"kern": { "kaart": "21,5 cm, LED-lamp erbij", "pagina": ["21,5 cm hoog, 21,5 cm breed", "LED-lamp erbij", "snoer van 4 m met schakelaar"] },
+		"kern": { "kaart": "21,5 cm, werkt op usb", "pagina": ["21,5 cm hoog, 21,5 cm breed", "warmwit licht", "werkt op usb"] },
 		"description": [
 			"Op het strand bij eb laat de zee ribbels in het zand achter. Ze zijn allemaal anders en vormen toch één patroon. Daar begonnen mijn schetsen voor deze lamp mee.",
 			"Ik noemde hem Meander, naar de kronkelende beweging van die ribbels. Rond de bol slingeren 34 diepe groeven heen en weer, van de sokkel tot de bovenrand. Ik begon met meer groeven, maar die liepen in elkaar over en het werd een waas. Bij 34 staat elke golf apart.",
@@ -551,25 +552,28 @@
 		],
 		"highlights": [
 			"Ook uit een reliëf met schaduwlijnen",
-			"Compleet met LED-lamp en snoer van 4 meter",
+			"Warmwit LED-licht, werkt op usb",
 			"Op aanvraag groter of kleiner"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "21,5 cm" },
 			{ "label": "Breedte", "value": "21,5 cm" },
-			{ "label": "Fitting", "value": "E14, LED-lamp inbegrepen" },
-			{ "label": "Snoer", "value": "4 meter, wit, met schakelaar" },
+			{ "label": "Licht", "value": "LED-schijf met warmwit licht, op usb" },
+			{ "label": "Dimbaar", "value": "Nee, hij is aan of uit" },
+			{ "label": "Kabel", "value": "Usb-kabel van 1,5 meter, met schakelaar" },
+			{ "label": "Usb-lader", "value": "Niet inbegrepen" },
 			{ "label": "Printtijd", "value": "Ruim 6 uur" },
 			{ "label": "Kleur", "value": "Drie combinaties, of je eigen kleuren" }
 		],
 		"variants": [
-			{ "id": "led", "label": "Met LED-lamp, warmwit", "price": 44.95 },
-			{ "id": "wifi", "label": "Met wifi-lamp, elke kleur via je telefoon", "price": 52.9 }
+			{ "id": "led", "label": "Kap en voet in één kleur", "price": 34.95 },
+			{ "id": "led-tweekleurig", "label": "Voet in een andere kleur", "price": 39.95 }
 		],
 		"kleuren": [
 			{
 				"id": "oranje",
 				"naam": "Helemaal oranje",
+				"variant": "led",
 				"tekst": "Helemaal oranje",
 				"kap": "#ff6a13",
 				"voet": "#ff6a13",
@@ -589,6 +593,7 @@
 			{
 				"id": "zonnebloemgeel",
 				"naam": "Helemaal zonnebloemgeel",
+				"variant": "led",
 				"tekst": "Helemaal zonnebloemgeel",
 				"kap": "#fec600",
 				"voet": "#fec600",
@@ -608,6 +613,7 @@
 			{
 				"id": "matwit-felroze",
 				"naam": "Matwit met felroze voet",
+				"variant": "led-tweekleurig",
 				"tekst": "Kap matwit, voet felroze",
 				"kap": "#eee8dc",
 				"voet": "#f5547c",
@@ -641,27 +647,28 @@
 			"kop": "Zo zit hij in elkaar",
 			"beeld": {
 				"file": "meander-lamp-opbouw.jpg",
-				"subject": [20, 5, 80, 95],
+				"subject": [17, 5, 83, 95],
 				"weergave": "3d",
-				"alt": "3D-weergave van de losse onderdelen van de Meander Lamp boven elkaar: de kap, de fitting met LED-lamp, de bovenkant en de onderkant van de voet"
+				"alt": "3D-weergave van de losse onderdelen van de Meander Lamp boven elkaar: de kap, de LED-schijf met usb-kabel, de bovenkant en de onderkant van de voet"
 			},
 			"stappen": [
 				{ "deel": "De kap", "tekst": "Eén dunne wand, geprint als één doorlopende spiraal van onder naar boven. Zo dun dat het licht erdoorheen schijnt." },
-				{ "deel": "De fitting", "tekst": "Klikt met twee nokjes vast in de voet. Er past een E14 LED-lamp in." },
+				{ "deel": "De LED-schijf", "tekst": "Zit vast in een kuipje in de sokkel en schijnt van onder in de kap. De usb-kabel gaat ernaast door een gat naar beneden." },
 				{ "deel": "De sokkel", "tekst": "Heeft dezelfde vorm als de kap, dus de groeven lopen door tot op tafel. Een rand van 6 mm valt in de kap." },
-				{ "deel": "De onderkant van de sokkel", "tekst": "Klikt met paspinnen op de bovenkant. Het snoer loopt eronder door een goot naar buiten, zodat de lamp vlak staat." }
+				{ "deel": "De onderkant van de sokkel", "tekst": "Klikt met paspinnen op de bovenkant. De kabel loopt eronder door een goot naar buiten, zodat de lamp vlak staat." }
 			],
-			"noot": "Er zit geen schroef of lijm in. De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
+			"noot": "De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Meander Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Meander Lamp?", "a": "In de voet zit een platte LED-schijf met warmwit licht. De usb-kabel is 1,5 meter lang en heeft een schakelaar. De stekker gaat in een usb-lader, zoals die van je telefoon. Die lader zit er niet bij." },
 			{ "q": "Waar is de Meander Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten ruim 6 uur. Ik begin pas na je bestelling, in jouw kleuren." },
-			{ "q": "Wordt de kap van de Meander Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
-			{ "q": "Kan ik de Meander Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een matwitte kap op een kobaltblauwe voet. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
+			{ "q": "Wordt de kap van de Meander Lamp warm?", "a": "Nauwelijks, want het licht komt van een kleine LED-schijf in de voet." },
+			{ "q": "Kan ik de Meander Lamp dimmen of een andere kleur licht geven?", "a": "Nee, hij geeft altijd warmwit licht. Met de schakelaar in de kabel zet je hem aan of uit. Wil je dimmen of kleuren kiezen met je telefoon? Dat kan bij de Helio Lamp en de Trekzak Lamp, als je de wifi-lamp erbij kiest." },
+			{ "q": "Kan ik de Meander Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een matwitte kap op een kobaltblauwe voet. Kap en voet in één kleur kost €34,95, een voet in een andere kleur €39,95. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
 		],
 		"seo": {
 			"title": "Meander Lamp – golvende 3D-geprinte lamp",
-			"description": "De Meander Lamp: 34 groeven die heen en weer slingeren, 21,5 cm hoog. Eigen ontwerp uit Kerkrade, met LED-lamp en snoer. €44,95."
+			"description": "De Meander Lamp: 34 groeven die heen en weer slingeren, 21,5 cm hoog. Eigen ontwerp uit Kerkrade, met warm LED-licht op usb. Vanaf €34,95."
 		},
 		"related": ["mijnwerkerslamp", "orbits-lamp", "kami-vase"]
 	},
@@ -787,7 +794,7 @@
 			"noot": "Er zit geen schroef of lijm in. De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Trekzak Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Trekzak Lamp?", "a": "De lamp komt compleet: met een warmwitte LED-lamp (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
 			{ "q": "Waar is de Trekzak Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
 			{ "q": "Wordt de kap van de Trekzak Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
 			{ "q": "Kan ik de Trekzak Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld helemaal oranje. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
@@ -800,40 +807,42 @@
 	},
 	{
 		"id": "paddenstoel-lamp",
-		"handleiding": "wifi-lamp",
 		"name": "Paddenstoel Lamp",
 		"type": "lamp",
 		"collection": "design",
 		"material": "Bioplastic op plantaardige basis",
 		"sale": "cart",
 		"tagline": "Een brede hoed met een golvende wand, op een lage geschulpte voet.",
-		"kern": { "kaart": "22 cm, LED-lamp erbij", "pagina": ["22 cm hoog, 18,5 cm breed", "LED-lamp erbij", "snoer van 4 m met schakelaar"] },
+		"kern": { "kaart": "22 cm, werkt op usb", "pagina": ["22 cm hoog, 18,5 cm breed", "warmwit licht", "werkt op usb"] },
 		"description": [
 			"In de herfst liep ik door de Anstelvallei, en langs het pad stond ineens een hele groep paddenstoelen. Brede hoeden met fijne plooien eronder, op korte, stevige stelen. Thuis heb ik ze uit mijn hoofd geschetst.",
 			"Hij had ook Trom of Koepel kunnen heten. Toen hij af was, zag ik er toch vooral die paddenstoel in: een brede hoed met een golvende wand, op een lage voet met een geschulpte rand.",
-			"Die golvende wand verdeelt het licht gelijkmatig, zonder fel punt. Matwit met een steenkoolzwarte voet is de rustigste combinatie; helemaal in het geel wordt hij een stuk vrolijker."
+			"Het licht komt uit de voet en schijnt langs die golvende wand omhoog, zonder fel punt. Matwit met een steenkoolzwarte voet is de rustigste combinatie; helemaal in het geel wordt hij een stuk vrolijker."
 		],
 		"highlights": [
-			"Gelijkmatig licht, zonder fel punt",
-			"Compleet met LED-lamp en snoer van 4 meter",
+			"Zacht licht, zonder fel punt",
+			"Warmwit LED-licht, werkt op usb",
 			"Op aanvraag groter of kleiner"
 		],
 		"specs": [
 			{ "label": "Hoogte", "value": "22 cm" },
 			{ "label": "Breedte", "value": "18,5 cm" },
-			{ "label": "Fitting", "value": "E14, LED-lamp inbegrepen" },
-			{ "label": "Snoer", "value": "4 meter, wit, met schakelaar" },
+			{ "label": "Licht", "value": "LED-schijf met warmwit licht, op usb" },
+			{ "label": "Dimbaar", "value": "Nee, hij is aan of uit" },
+			{ "label": "Kabel", "value": "Usb-kabel van 1,5 meter, met schakelaar" },
+			{ "label": "Usb-lader", "value": "Niet inbegrepen" },
 			{ "label": "Printtijd", "value": "Bijna 8 uur" },
 			{ "label": "Kleur", "value": "Drie combinaties, of je eigen kleuren" }
 		],
 		"variants": [
-			{ "id": "led", "label": "Met LED-lamp, warmwit", "price": 49.95 },
-			{ "id": "wifi", "label": "Met wifi-lamp, elke kleur via je telefoon", "price": 57.9 }
+			{ "id": "led", "label": "Kap en voet in één kleur", "price": 34.95 },
+			{ "id": "led-tweekleurig", "label": "Voet in een andere kleur", "price": 39.95 }
 		],
 		"kleuren": [
 			{
 				"id": "zonnebloemgeel",
 				"naam": "Helemaal zonnebloemgeel",
+				"variant": "led",
 				"tekst": "Helemaal zonnebloemgeel",
 				"kap": "#fec600",
 				"voet": "#fec600",
@@ -853,6 +862,7 @@
 			{
 				"id": "matwit-steenkoolzwart",
 				"naam": "Matwit met steenkoolzwarte voet",
+				"variant": "led-tweekleurig",
 				"tekst": "Kap matwit, voet steenkoolzwart",
 				"kap": "#eee8dc",
 				"voet": "#2c2c2f",
@@ -872,6 +882,7 @@
 			{
 				"id": "matwit-felroze",
 				"naam": "Matwit met felroze voet",
+				"variant": "led-tweekleurig",
 				"tekst": "Kap matwit, voet felroze",
 				"kap": "#eee8dc",
 				"voet": "#f5547c",
@@ -905,27 +916,28 @@
 			"kop": "Zo zit hij in elkaar",
 			"beeld": {
 				"file": "paddenstoel-lamp-opbouw.jpg",
-				"subject": [23, 5, 77, 95],
+				"subject": [21, 5, 79, 95],
 				"weergave": "3d",
-				"alt": "3D-weergave van de losse onderdelen van de Paddenstoel Lamp boven elkaar: de kap, de fitting met LED-lamp, de bovenkant en de onderkant van de voet"
+				"alt": "3D-weergave van de losse onderdelen van de Paddenstoel Lamp boven elkaar: de kap, de LED-schijf met usb-kabel, de bovenkant en de onderkant van de voet"
 			},
 			"stappen": [
 				{ "deel": "De kap", "tekst": "Eén dunne wand, geprint als één doorlopende spiraal van onder naar boven. Zo dun dat het licht erdoorheen schijnt." },
-				{ "deel": "De fitting", "tekst": "Klikt met twee nokjes vast in de voet. Er past een E14 LED-lamp in." },
+				{ "deel": "De LED-schijf", "tekst": "Zit vast in een kuipje in de voet en schijnt van onder in de kap. De usb-kabel gaat ernaast door een gat naar beneden." },
 				{ "deel": "De bovenkant van de voet", "tekst": "De kap valt met 0,3 mm speling over een ring. Zo staat hij altijd recht en in het midden." },
-				{ "deel": "De onderkant van de voet", "tekst": "Klikt met paspinnen op de bovenkant. Het snoer loopt eronder door een goot naar buiten, zodat de lamp vlak staat." }
+				{ "deel": "De onderkant van de voet", "tekst": "Klikt met paspinnen op de bovenkant. De kabel loopt eronder door een goot naar buiten, zodat de lamp vlak staat." }
 			],
-			"noot": "Er zit geen schroef of lijm in. De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
+			"noot": "De vorm werk ik uit in 3D, in een ontwerpprogramma dat ik zelf bouwde, en de kleuren bekijk ik in Blender voordat ik print."
 		},
 		"faq": [
-			{ "q": "Wat zit er bij de Paddenstoel Lamp?", "a": "De lamp komt compleet: met een LED-lamp in warmwit licht (E14) en een wit snoer van 4 meter met een schakelaar erin. Kies je de wifi-lamp (€7,95 extra), dan zet je hem met je telefoon op elke kleur en sterkte." },
+			{ "q": "Wat zit er bij de Paddenstoel Lamp?", "a": "In de voet zit een platte LED-schijf met warmwit licht. De usb-kabel is 1,5 meter lang en heeft een schakelaar. De stekker gaat in een usb-lader, zoals die van je telefoon. Die lader zit er niet bij." },
 			{ "q": "Waar is de Paddenstoel Lamp van gemaakt?", "a": "Van bioplastic op plantaardige basis, gemaakt van grondstoffen zoals maïs of suikerriet in plaats van aardolie. Ik print hem laag voor laag, en kap en voet samen kosten bijna 8 uur. Ik begin pas na je bestelling, in jouw kleuren." },
-			{ "q": "Wordt de kap van de Paddenstoel Lamp warm?", "a": "Nauwelijks, want er zit een LED-lamp in. Draai er later ook alleen een LED-lamp in: een gloeilamp of halogeenlamp wordt te warm voor de geprinte kap." },
-			{ "q": "Kan ik de Paddenstoel Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een oranje kap op een steenkoolzwarte voet. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
+			{ "q": "Wordt de kap van de Paddenstoel Lamp warm?", "a": "Nauwelijks, want het licht komt van een kleine LED-schijf in de voet." },
+			{ "q": "Kan ik de Paddenstoel Lamp dimmen of een andere kleur licht geven?", "a": "Nee, hij geeft altijd warmwit licht. Met de schakelaar in de kabel zet je hem aan of uit. Wil je dimmen of kleuren kiezen met je telefoon? Dat kan bij de Helio Lamp en de Trekzak Lamp, als je de wifi-lamp erbij kiest." },
+			{ "q": "Kan ik de Paddenstoel Lamp in andere kleuren krijgen?", "a": "Ja. Kies bij het bestellen \"Eigen kleuren\" en typ wat je wilt, bijvoorbeeld een oranje kap op een steenkoolzwarte voet. Kap en voet in één kleur kost €34,95, een voet in een andere kleur €39,95. Ik print hem pas na je bestelling en stem de kleuren eerst met je af." }
 		],
 		"seo": {
 			"title": "Paddenstoel Lamp – 3D-geprinte tafellamp",
-			"description": "De Paddenstoel Lamp: een brede hoed met golvende wand op een geschulpte voet, 22 cm hoog. Eigen ontwerp uit Kerkrade, met LED-lamp en snoer. €49,95."
+			"description": "De Paddenstoel Lamp: een brede hoed met golvende wand op een geschulpte voet, 22 cm hoog. Eigen ontwerp uit Kerkrade, met warm LED-licht op usb. Vanaf €34,95."
 		},
 		"related": ["mijnwerkerslamp", "orbits-lamp", "kami-vase"]
 	},
@@ -943,7 +955,7 @@
 			"Ik ben al jaren fan van retro design, en vooral van de space age: lampen en meubels uit de jaren zestig die eruitzagen alsof ze zo uit een ruimteschip kwamen. Inmiddels ontwerp ik zelf lampen, en ik maak alleen lampen die ik zelf echt gaaf vind.",
 			"De Orbits bestaat uit vier gestapelde schotels, als een kleine vloot die net geland is. Hij staat op een driepoot die aan een maanlander doet denken.",
 			"Aan gloeit de kap van warm oranje bovenin naar geel onderin, waar het licht zit. Het oppervlak is mat met een fijne korrel, dus je kijkt niet in een fel lampje maar naar een zachte gloed. Zet hem 's avonds aan en de kamer wordt meteen gezelliger.",
-			"In de voet zit een platte LED-schijf in warmwit licht die op usb werkt. De kap draai je met schroefdraad vast op de driepoot. Met 30 centimeter past hij op een nachtkastje, bureau of dressoir. Liever een andere kleur, bijvoorbeeld een witte kap op een zwarte driepoot? Kies dan \"Eigen kleur\" en typ wat je wilt."
+			"In de voet zit een platte LED-schijf met warmwit licht die op usb werkt. De kap draai je met schroefdraad vast op de driepoot. Met 30 centimeter past hij op een nachtkastje, bureau of dressoir. Liever een andere kleur, bijvoorbeeld een witte kap op een zwarte driepoot? Kies dan \"Eigen kleur\" en typ wat je wilt."
 		],
 		"highlights": [
 			"Eigen ontwerp, geïnspireerd op de space age",
@@ -953,7 +965,7 @@
 		"specs": [
 			{ "label": "Hoogte", "value": "30 cm" },
 			{ "label": "Breedte", "value": "11 cm, de driepoot 14 cm" },
-			{ "label": "Licht", "value": "LED-schijf in warmwit licht, op usb" },
+			{ "label": "Licht", "value": "LED-schijf met warmwit licht, op usb" },
 			{ "label": "Dimbaar", "value": "Nee, vast warmwit licht" },
 			{ "label": "Voet", "value": "Driepoot, de kap draait erop vast" },
 			{ "label": "Kleur", "value": "Oranje met houtkleurige driepoot, of een eigen kleur" }

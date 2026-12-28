@@ -129,9 +129,13 @@ function terugRegel(p) {
 function productKennis(p) {
 	const vast = p.kleuren || (p.wish && p.wish.vast) || [];
 	const eigen = h.eigenKeuze(p);
-	const kleuren = vast.map(function (k) { return k.naam; }).concat(/kleur/.test(eigen) ? [eigen + ' (in overleg)'] : []);
+	// Hangt de prijs af van de kleur (kleuren > variant), dan staat die erbij
+	const prijsBij = function (k) { return k.variant ? ': ' + h.euro(p.variants.find(function (v) { return v.id === k.variant; }).price) : ''; };
+	const kleuren = vast.map(function (k) { return k.naam + prijsBij(k); }).concat(/kleur/.test(eigen) ? [eigen + ' (in overleg)'] : []);
 	const specs = {};
-	p.specs.forEach(function (s) { specs[s.label] = s.value; });
+	// "Drie combinaties, of je eigen kleuren" nam Jelly-bot letterlijk over, zonder de kleuren te noemen (proef van 27-12-2026). Bij een
+	// lamp met vaste kleuren staan de namen in "kleuren".
+	p.specs.forEach(function (s) { if (!(p.kleuren && s.label === 'Kleur')) specs[s.label] = s.value; });
 	return {
 		kort: p.kern.pagina.join(', '),
 		specificaties: p.specs.length ? specs : undefined,

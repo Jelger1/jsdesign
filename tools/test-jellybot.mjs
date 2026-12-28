@@ -98,7 +98,7 @@ test('prompt: de datum van vandaag staat achteraan, en er zijn regels voor verze
 	const p = L.bouwPrompt(KENNIS, { site: SITE, datum: '25 december 2026', vandaag: L.vandaag(new Date('2026-12-25T23:30:00Z')), pagina: SITE + '/contact.html' });
 	assert.match(p, /Vandaag is het zaterdag 26 december 2026\./, 'de Nederlandse dag, niet die in UTC');
 	assert.ok(p.indexOf('Vandaag is het') > p.indexOf(JSON.stringify(KENNIS)), 'na de kennisbank: het begin blijft voor elke vraag gelijk');
-	['- Verzenden:', '- Betalen:', '- Terugsturen:', '- Nieuwe 3D-ontwerpen:', '- Levertijd:'].forEach(function (regel) { assert.ok(p.includes(regel), regel); });
+	['- Kleuren:', '- Verzenden:', '- Betalen:', '- Terugsturen:', '- Nieuwe 3D-ontwerpen:', '- Levertijd:'].forEach(function (regel) { assert.ok(p.includes(regel), regel); });
 	assert.doesNotMatch(L.bouwPrompt(KENNIS, { site: SITE, datum: 'x' }), /Vandaag is het/);
 });
 
@@ -141,6 +141,16 @@ test('kennisbank: per product of het terug kan, de maten en de kleuren', { skip:
 	assert.equal(van('helio-lamp').specificaties.Hoogte, '22 cm');
 	assert.ok(van('helio-lamp').kleuren.length > 3, 'de vaste kleuren en "eigen kleuren"');
 	assert.equal(van('dr-joep').uitvoeringen.length, 2);
+	// De kleuren bij naam, en als de prijs ervan afhangt ook die (proef van 27-12-2026: de bot noemde ze niet)
+	const lampen = JSON.parse(readFileSync(new URL('../data/products.json', import.meta.url), 'utf8')).filter(function (p) { return p.kleuren && van(p.id); });
+	assert.ok(lampen.length >= 2);
+	lampen.forEach(function (p) {
+		assert.equal(van(p.id).specificaties.Kleur, undefined, p.id + ': "drie combinaties" zegt niet welke');
+		p.kleuren.forEach(function (k) {
+			const v = k.variant && p.variants.find(function (x) { return x.id === k.variant; });
+			assert.ok(van(p.id).kleuren.includes(k.naam + (v ? ': ' + h.euro(v.price) : '')), p.id + ': ' + k.naam);
+		});
+	});
 	assert.match(van('custom-lightbox').prijs, /^vanaf €/);
 });
 

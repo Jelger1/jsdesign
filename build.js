@@ -189,6 +189,16 @@ function validate(products, reviews, site) {
 				else if (!b.alt) warnings.push(where + ': kleur "' + k.id + '": alt-tekst ontbreekt bij ' + b.file);
 			});
 		});
+		// Hangt de prijs af van de kleur ("variant" bij elke kleur, zoals bij de Meander Lamp)? De eerste uitvoering is voor kap en voet
+		// in één kleur, een andere voor een voet in een andere kleur. Bij elke uitvoering hoort een kleur: de link en de foto in de feed.
+		if ((p.kleuren || []).some(function (k) { return k.variant !== undefined; })) {
+			p.kleuren.forEach(function (k, i) {
+				if (!p.variants.some(function (v) { return v.id === k.variant; })) errors.push(where + ': kleur "' + k.id + '": variant "' + k.variant + '" bestaat niet');
+				else if ((k.kap === k.voet) !== (k.variant === p.variants[0].id)) errors.push(where + ': kleur "' + k.id + '": de eerste variant is voor kap en voet in één kleur, een andere voor een voet in een andere kleur');
+				if (i === 0 && k.variant !== p.variants[0].id) errors.push(where + ': de eerste kleur hoort bij de eerste variant (die prijs staat op de pagina)');
+			});
+			p.variants.forEach(function (v) { if (!p.kleuren.some(function (k) { return k.variant === v.id; })) errors.push(where + ': variant "' + v.id + '" heeft geen kleur'); });
+		}
 		// Standaardkleuren naast een eigen kleur (wish > vast): de eerste is de kleur van de eerste foto
 		if (p.wish && p.wish.vast) {
 			if (p.kleuren) errors.push(where + ': kies "kleuren" of "wish > vast", niet allebei');
@@ -649,6 +659,11 @@ function buildCatalog(products, images, site) {
 		if (p.kleuren && p.kleuren.length) {
 			catalog[p.id].kleurFotos = {};
 			p.kleuren.forEach(function (k) { catalog[p.id].kleurFotos[k.tekst] = h.imgPath(images, k.uit.file, 400, '', true); });
+			// Hangt de prijs af van de kleur, dan ook welke uitvoering bij welke kleur hoort (regels.js > variantBij)
+			if (p.kleuren[0].variant) {
+				catalog[p.id].kleurVariant = {};
+				p.kleuren.forEach(function (k) { catalog[p.id].kleurVariant[k.tekst] = k.variant; });
+			}
 		}
 		// Hetzelfde voor de standaardkleur naast een eigen kleur (wish > vast): die is niet op maat gemaakt (regels.js)
 		if (p.wish && p.wish.vast) {
@@ -822,6 +837,9 @@ function buildFeed(products, images, site, shop) {
 	products.filter(function (p) { return p.sale === 'cart'; }).forEach(function (p) {
 		p.variants.forEach(function (v) {
 			const multi = p.variants.length > 1;
+			// Hoort de uitvoering bij een kleur (kleuren > variant), dan met de foto van die kleur voorop
+			const kleur = (p.kleuren || []).find(function (k) { return k.variant === v.id; });
+			const fotos = kleur ? [kleur.aan].concat(p.images.filter(function (image) { return image.file !== kleur.aan.file; })) : p.images;
 			items.push('\t\t<item>\n'
 				+ '\t\t\t<g:id>' + x(p.id + (multi ? '-' + v.id : '')) + '</g:id>\n'
 				+ (multi ? '\t\t\t<g:item_group_id>' + x(p.id) + '</g:item_group_id>\n' : '')
@@ -829,8 +847,8 @@ function buildFeed(products, images, site, shop) {
 				+ '\t\t\t<g:description>' + x(p.description.join(' ')) + '</g:description>\n'
 				// De link kiest de uitvoering alvast (src/js/product.js), zodat de prijs op de pagina die van de advertentie is
 				+ '\t\t\t<g:link>' + x(site.url + '/' + h.productUrl(p) + (v === p.variants[0] ? '' : '?variant=' + v.id)) + '</g:link>\n'
-				+ '\t\t\t<g:image_link>' + x(site.url + '/' + h.imgPath(images, p.images[0].file, 1200, '', true)) + '</g:image_link>\n'
-				+ p.images.slice(1, 10).map(function (image) { return '\t\t\t<g:additional_image_link>' + x(site.url + '/' + h.imgPath(images, image.file, 1200, '', true)) + '</g:additional_image_link>\n'; }).join('')
+				+ '\t\t\t<g:image_link>' + x(site.url + '/' + h.imgPath(images, fotos[0].file, 1200, '', true)) + '</g:image_link>\n'
+				+ fotos.slice(1, 10).map(function (image) { return '\t\t\t<g:additional_image_link>' + x(site.url + '/' + h.imgPath(images, image.file, 1200, '', true)) + '</g:additional_image_link>\n'; }).join('')
 				+ '\t\t\t<g:price>' + v.price.toFixed(2) + ' EUR</g:price>\n'
 				+ '\t\t\t<g:availability>in_stock</g:availability>\n'
 				+ '\t\t\t<g:condition>new</g:condition>\n'

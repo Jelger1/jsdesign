@@ -8,6 +8,25 @@ export function vasteKleur(product, tekst) {
 	return Boolean(product.kleurFotos) && Object.prototype.hasOwnProperty.call(product.kleurFotos, tekst);
 }
 
+// Bij sommige lampen hangt de prijs af van de kleur: een voet in een andere kleur dan de kap kost meer (products.json > kleuren >
+// variant). Bij een vaste kleur hoort dus altijd dezelfde uitvoering, wat er ook in het adres of in een bewaarde wagen stond. Bij een
+// eigen kleur kiest de klant haar zelf.
+export function variantBij(product, variant, tekst) {
+	const bij = (product && product.kleurVariant) || {};
+	return Object.prototype.hasOwnProperty.call(bij, tekst) ? bij[tekst] : variant;
+}
+
+// Noemt de klant bij een eigen kleur een aparte voet ("kap crème, voet groen", "wit met zwarte sokkel")? "Kap en voet groen" en
+// "groen, ook de voet" zijn één kleur. Zeker is het nooit, dus dit helpt alleen bij het typen; de klant kan altijd zelf een tegel kiezen.
+const VOET = '(?:voet(?:je)?|sokkel)';
+const EN = '\\s*(?:en|&|\\+|\\/)\\s*(?:de\\s+)?';
+const APART = new RegExp('\\b' + VOET + '\\b', 'i');
+const SAMEN = new RegExp('\\bkap' + EN + VOET + '\\b|\\b' + VOET + EN + 'kap\\b|\\b(?:zelfde|allebei|beide|zowel|ook)\\b', 'i');
+export function andereVoet(tekst) {
+	const t = String(tekst || '');
+	return APART.test(t) && !SAMEN.test(t);
+}
+
 // Persoonlijke tekst bij een regel: verplicht bij "personalize" (de tekst op de sleutelhanger) en optioneel bij
 // producten met een wensveld, zoals een kleurwens. Bij de rest wordt tekst genegeerd.
 // Hoort de tekst bij één uitvoering (tekstBij, zoals "Met eigen tekst"), dan telt hij alleen daar: anders krijg je je

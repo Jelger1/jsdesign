@@ -170,11 +170,18 @@ function buyBox(product, ctx, root) {
 		+ '\t\t<div class="request-success" data-request-success hidden tabindex="-1"><strong>Genoteerd!</strong><p>Je hoort van mij zodra de ' + name + ' weer beschikbaar is.</p></div>';
 }
 
+// Bij sommige lampen hangt de prijs af van de kleur: een voet in een andere kleur dan de kap kost meer (products.json > kleuren >
+// variant). Klik je een kleur aan, dan volgt de uitvoering vanzelf (src/js/product.js). Alleen bij "Eigen" kies je haar zelf.
+function prijsPerKleur(product) {
+	return Boolean(product.kleuren && product.kleuren.length && product.kleuren[0].variant);
+}
+
 // De keuzes op volgorde. Bij een lamp eerst de kleur (daar verandert de foto van), bij een model eerst de maat. Het veld
 // voor een eigen kleur staat meteen onder de kleuren, een eigen tekst onder de uitvoering waar hij bij hoort.
 function keuzes(product, ctx, root) {
 	const kleur = kleurKeuze(product, ctx, root);
 	if (!kleur) return variantKeuze(product) + wensVeld(product);
+	if (prijsPerKleur(product)) return kleur + variantKeuze(product) + wensVeld(product);
 	return product.kleuren ? kleur + wensVeld(product) + variantKeuze(product) : variantKeuze(product) + kleur + wensVeld(product);
 }
 
@@ -193,13 +200,16 @@ function isMaat(product) {
 // De uitvoeringen als tegels naast elkaar: wat het is, wat dat betekent (het deel na de komma in het label) en de prijs
 function variantKeuze(product) {
 	if (product.variants.length < 2) return '\t\t\t<input type="hidden" name="variant" value="' + h.esc(product.variants[0].id) + '">\n';
-	return '\t\t\t<fieldset class="keuze" data-keuze>\n\t\t\t\t<legend>' + (isMaat(product) ? 'Kies je maat' : (product.type === 'lamp' ? 'Kies je lamp' : 'Kies je uitvoering')) + '</legend>\n'
+	const perKleur = prijsPerKleur(product); // dan staan de tegels er alleen bij een eigen kleur
+	return '\t\t\t<fieldset class="keuze" ' + (perKleur ? 'data-bij-eigen hidden' : 'data-keuze') + '>\n\t\t\t\t<legend>'
+		+ (perKleur ? 'Eén of twee kleuren?' : (isMaat(product) ? 'Kies je maat' : (product.type === 'lamp' ? 'Kies je lamp' : 'Kies je uitvoering'))) + '</legend>\n'
 		+ '\t\t\t\t<div class="tegels">\n'
 		+ product.variants.map(function (variant, i) {
 			const knip = variant.label.indexOf(', ');
 			const naam = knip === -1 ? variant.label : variant.label.slice(0, knip);
 			const bij = knip === -1 ? '' : variant.label.slice(knip + 2);
-			return '\t\t\t\t\t<label class="tegel"><input type="radio" name="variant" value="' + h.esc(variant.id) + '" data-price="' + variant.price + '"' + (i === 0 ? ' checked' : '') + '>'
+			return '\t\t\t\t\t<label class="tegel"><input type="radio" name="variant" value="' + h.esc(variant.id) + '" data-price="' + variant.price + '"' + (i === 0 ? ' checked' : '')
+				+ (perKleur ? (i === 0 ? ' data-vraag="Welke kleur wil je?" data-voorbeeld="Bijv. mosgroen"' : ' data-vraag="Welke kleuren wil je?" data-voorbeeld="Bijv. kap crème, voet groen"') : '') + '>'
 				+ '<span class="tegel-naam">' + h.esc(naam) + '</span>' + (bij ? ' <span class="tegel-bij">' + h.esc(bij) + '</span>' : '')
 				+ ' <span class="tegel-prijs">' + h.euro(variant.price) + '</span></label>';
 		}).join('\n') + '\n\t\t\t\t</div>\n\t\t\t</fieldset>\n';
@@ -212,7 +222,8 @@ function variantKeuze(product) {
 // geen tekst mee (regels.js).
 function wensVeld(product) {
 	const kleur = Boolean(product.kleuren && product.kleuren.length) || Boolean(product.wish && product.wish.vast);
-	const wens = product.wish || (kleur ? { label: 'Welke kleuren wil je?', placeholder: 'Bijv. kap crème, voet groen', hint: 'Ik stem je kleuren met je af voordat ik ga printen.' } : null);
+	const wens = product.wish || (kleur ? Object.assign(prijsPerKleur(product) ? { label: 'Welke kleur wil je?', placeholder: 'Bijv. mosgroen' } : { label: 'Welke kleuren wil je?', placeholder: 'Bijv. kap crème, voet groen' },
+		{ hint: 'Ik stem je kleuren met je af voordat ik ga printen.' }) : null);
 	if (!wens) return '';
 	const tekstBij = wens.variant || '';
 	return '\t\t\t<div class="pdp-wish"' + (kleur ? ' data-kleur-wens hidden' : (tekstBij ? ' data-tekst-bij="' + h.esc(tekstBij) + '"' + (product.variants[0].id === tekstBij ? '' : ' hidden') : '')) + '>\n'
@@ -243,7 +254,7 @@ function kleurKeuze(product, ctx, root) {
 	const eigen = eigenKeuze(product).replace(/^een /, '');
 	const eigenNaam = eigen.charAt(0).toUpperCase() + eigen.slice(1);
 	function invoer(k, i) {
-		return '<input type="radio" name="kleur" value="' + h.esc(k.id) + '" data-tekst="' + h.esc(k.tekst) + '" data-naam="' + h.esc(k.naam) + '"'
+		return '<input type="radio" name="kleur" value="' + h.esc(k.id) + '" data-tekst="' + h.esc(k.tekst) + '" data-naam="' + h.esc(k.naam) + '"' + (k.variant ? ' data-variant="' + h.esc(k.variant) + '"' : '')
 			+ (k.aan ? ' data-aan="' + beeld(k.aan) + '" data-uit="' + beeld(k.uit) + '"' : '') + (i === 0 ? ' checked' : '') + '>';
 	}
 	const invoerEigen = '<input type="radio" name="kleur" value="eigen" data-naam="' + h.esc(eigenNaam) + '">';
@@ -261,6 +272,8 @@ function kleurKeuze(product, ctx, root) {
 		+ '\t\t\t\t\t<label class="staal staal--eigen">' + invoerEigen + '<span class="staal-tekst">Eigen</span><span class="sr-only"> kleuren</span></label>\n'
 		+ '\t\t\t\t</div>\n'
 		+ (beginUit(product) ? '\t\t\t\t<p class="pdp-wish-hint">Met de lamp aan wordt de kleur lichter en warmer.</p>\n' : '')
+		// Waarom de prijs verandert als je een andere kleur aanklikt. Bij "Eigen" staat hetzelfde op de tegels.
+		+ (prijsPerKleur(product) ? '\t\t\t\t<p class="pdp-wish-hint" data-bij-vast>Eén kleur ' + h.euro(product.variants[0].price) + ', voet in een andere kleur ' + h.euro(product.variants[1].price) + '.</p>\n' : '')
 		+ '\t\t\t</fieldset>\n';
 }
 
@@ -276,7 +289,8 @@ function staal(vlakken, lamp) {
 }
 
 // Zo zit hij in elkaar (optioneel, "opbouw" in products.json): explosietekening met de onderdelen op volgorde. Staan de losse
-// delen van de lamp klaar (data/opbouw.json), dan komt hij uit elkaar terwijl je scrolt (src/js/opbouw.js).
+// delen van de lamp klaar (data/opbouw.json), dan blijft het beeld staan en gaat de lamp uit elkaar terwijl je doorscrolt
+// (src/js/opbouw.js). De baan is het stuk pagina waarover het beeld blijft staan.
 function opbouwSection(product, ctx, root) {
 	const o = product.opbouw;
 	if (!o) return '';
@@ -288,20 +302,24 @@ function opbouwSection(product, ctx, root) {
 		const boven = deel === 'fitting' && kap ? Math.max(p[1], kap[1] + kap[3]) : p[1];
 		return '<span class="opbouw-nr opbouw-nr--' + deel + '"><b style="left:' + Math.round(p[0] + p[2]) + '%;top:' + Math.round((boven + p[1] + p[3]) / 2) + '%">' + (i + 1) + '</b></span>';
 	}).join('') + '</span>' : '';
-	return '<section class="container pdp-opbouw" aria-labelledby="opbouw-heading">\n'
-		+ '\t<h2 id="opbouw-heading">' + h.esc(o.kop) + '</h2>\n'
-		+ '\t<figure class="pdp-opbouw-beeld"' + (los ? ' data-opbouw="' + h.esc(JSON.stringify(Object.assign({ map: root + 'assets/opbouw/' + product.id + '-' }, los))) + '"' : '') + '>' + h.img(ctx.images, o.beeld.file, { alt: o.beeld.alt, sizes: '(max-width: 900px) 100vw, 460px', root: root })
+	return '<section class="container pdp-opbouw' + (los ? ' pdp-opbouw--los' : '') + '" aria-labelledby="opbouw-heading">\n'
+		+ '\t<div class="pdp-opbouw-uitleg">\n'
+		+ '\t\t<h2 id="opbouw-heading">' + h.esc(o.kop) + '</h2>\n'
+		+ '\t\t<div class="pdp-opbouw-tekst">\n'
+		+ '\t\t\t<ol class="pdp-opbouw-lijst">\n'
+		+ o.stappen.map(function (st) { return '\t\t\t\t<li><strong>' + h.esc(st.deel) + '</strong> ' + h.esc(st.tekst) + '</li>'; }).join('\n') + '\n'
+		+ '\t\t\t</ol>\n'
+		+ (o.noot ? '\t\t\t<p class="pdp-opbouw-noot">' + h.esc(o.noot) + '</p>\n' : '')
+		+ '\t\t</div>\n'
+		+ '\t</div>\n'
+		+ '\t<div class="pdp-opbouw-baan">\n'
+		+ '\t\t<figure class="pdp-opbouw-beeld"' + (los ? ' data-opbouw="' + h.esc(JSON.stringify(Object.assign({ map: root + 'assets/opbouw/' + product.id + '-' }, los))) + '"' : '') + '>' + h.img(ctx.images, o.beeld.file, { alt: o.beeld.alt, sizes: '(max-width: 900px) 100vw, 460px', root: root })
 		+ cijfers + (is3d(o.beeld) ? '<span class="pdp-weergave">3D-weergave</span>' : '') + '</figure>\n'
-		+ '\t<div class="pdp-opbouw-tekst">\n'
-		+ '\t\t<ol class="pdp-opbouw-lijst">\n'
-		+ o.stappen.map(function (st) { return '\t\t\t<li><strong>' + h.esc(st.deel) + '</strong> ' + h.esc(st.tekst) + '</li>'; }).join('\n') + '\n'
-		+ '\t\t</ol>\n'
-		+ (o.noot ? '\t\t<p class="pdp-opbouw-noot">' + h.esc(o.noot) + '</p>\n' : '')
 		+ '\t</div>\n'
 		+ '</section>\n';
 }
 
-// De familie waar een lamp bij hoort (shop.json > lampfamilie): alle zes naast elkaar, in de juiste verhouding
+// De familie waar een lamp bij hoort (shop.json > lampfamilie): allemaal naast elkaar, in de juiste verhouding
 function familieSection(product, ctx, root) {
 	const f = ctx.shop && ctx.shop.lampfamilie;
 	if (!f || f.leden.indexOf(product.id) === -1) return '';

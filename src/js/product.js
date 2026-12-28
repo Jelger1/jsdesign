@@ -2,7 +2,7 @@
 import { addAndShow, teWijzigen } from './cart-ui.js';
 import { openLightbox } from './lightbox.js';
 import catalog from './catalog.js';
-import { NOG_AFSTEMMEN, vasteKleur, feedId } from './regels.js';
+import { andereVoet, NOG_AFSTEMMEN, vasteKleur, feedId } from './regels.js';
 import { euro, prefersReducedMotion, track as trackEvent } from './util.js';
 
 const GLIJ = prefersReducedMotion ? 'auto' : 'smooth';
@@ -78,9 +78,25 @@ function kiesUitAdres(form) {
 		const veld = Array.from(form.querySelectorAll('input[type="radio"][name="' + naam + '"]')).find(function (r) { return r.value === waarde || r.dataset.tekst === waarde; });
 		if (veld) { veld.checked = true; gekozen = true; }
 	}
+	const uitvoering = vraag.get('uitvoering') || vraag.get('variant');
 	kies('kleur', vraag.get('kleur'));
-	kies('variant', vraag.get('uitvoering') || vraag.get('variant'));
+	kies('variant', uitvoering);
+	// Volgt de uitvoering de kleur (volgKleur) en noemt het adres geen kleur, dan de eerste kleur met die uitvoering: zo is de prijs
+	// op de pagina die van de advertentie
+	if (uitvoering && !vraag.get('kleur')) {
+		const kleur = Array.from(form.querySelectorAll('input[name="kleur"]')).find(function (r) { return r.dataset.variant === uitvoering; });
+		if (kleur) kleur.checked = true;
+	}
 	return gekozen;
+}
+
+// Bij sommige lampen hangt de prijs af van de kleur (data-variant): dan hoort bij de gekozen kleur vanzelf de goede uitvoering.
+// Bij een eigen kleur kies je haar zelf, op de tegels die dan verschijnen (initBuyForm > eigenTegel).
+function volgKleur(form) {
+	const kleur = gekozenKleur(form);
+	const bij = kleur && kleur.dataset.variant;
+	const veld = bij && Array.from(form.querySelectorAll('input[name="variant"]')).find(function (r) { return r.value === bij; });
+	if (veld) veld.checked = true;
 }
 
 // "Wijzig" in de winkelwagen: de kleur en de uitvoering staan in het adres (kiesUitAdres), wat je zelf typte komt uit de wagen
@@ -97,6 +113,8 @@ function initKleuren(form) {
 	if (!form.querySelector('input[name="kleur"]')) return;
 	const naam = form.querySelector('[data-kleur-naam]');
 	const wens = form.querySelector('[data-kleur-wens]');
+	const bijEigen = form.querySelector('[data-bij-eigen]'); // één of twee kleuren, met hun prijs
+	const bijVast = form.querySelector('[data-bij-vast]');
 	const dia = document.querySelector('[data-kleur-dia]');
 	const img = dia && dia.querySelector('img');
 	const zoom = dia && dia.querySelector('[data-zoom]');
@@ -156,6 +174,10 @@ function initKleuren(form) {
 		if (naam && keuze) naam.textContent = keuze.dataset.naam;
 		// Alleen tonen, niet de focus verplaatsen: wie met de pijltjes door de kleuren gaat, moet terug kunnen
 		if (wens && keuze) wens.hidden = keuze.value !== 'eigen';
+		if (bijEigen && keuze) {
+			bijEigen.hidden = keuze.value !== 'eigen';
+			bijVast.hidden = !bijEigen.hidden;
+		}
 		toonFoto();
 	}
 
@@ -242,14 +264,52 @@ function initBuyForm(form, alGekozen, regel) {
 		return eigen;
 	}
 
+	// Hangt de prijs af van de kleur (volgKleur), dan kiest de klant alleen bij een eigen kleur zelf een tegel: één kleur of een andere
+	// voet. Bekijkt hij tussendoor een vaste kleur, dan staat zijn eigen keuze daarna nog. Typt hij een aparte voet ("kap crème, voet
+	// groen"), dan gaat die tegel vanzelf aan, en weer uit als hij het weghaalt.
+	const tegels = Array.from(form.querySelectorAll('[data-bij-eigen] input[name="variant"]'));
+	let eigenTegel = tegels[0];
+	let vanzelf = false;
+	let metVoet = false;
+	function onthoudTegel() {
+		if (!tegels.length) return;
+		if (gekozenKleur(form).value === 'eigen') eigenTegel = tegels.find(function (t) { return t.checked; }) || eigenTegel;
+		metVoet = andereVoet(form.elements.wish.value);
+	}
+	if (tegels.length) {
+		form.addEventListener('change', function (event) {
+			if (event.target.name === 'variant') {
+				eigenTegel = event.target;
+				vanzelf = false;
+			}
+			if (event.target.name === 'kleur' && event.target.value === 'eigen') eigenTegel.checked = true;
+		});
+		form.elements.wish.addEventListener('input', function () {
+			const nu = andereVoet(form.elements.wish.value);
+			if (nu === metVoet) return;
+			metVoet = nu;
+			if (nu ? eigenTegel !== tegels[0] : !vanzelf) return;
+			vanzelf = nu;
+			eigenTegel = tegels[nu ? 1 : 0];
+			eigenTegel.checked = true;
+			syncKeuze();
+		});
+	}
+
 	// Prijs, bon, tekstveld en koopbalk volgen de keuze. Ook na de terugknop, want dan zet de browser je keuze pas later terug.
 	function syncKeuze() {
+		volgKleur(form);
 		const variant = selectedVariant();
 		const checked = form.querySelector('input[name="variant"]:checked');
 		if (checked) {
 			const label = euro(checked.dataset.price);
 			if (priceEl.textContent !== label) priceEl.textContent = label;
 			if (stickyPrice) stickyPrice.textContent = label;
+			// Eén kleur of twee: de vraag boven het tekstveld past zich aan
+			if (checked.dataset.vraag) {
+				form.querySelector('label[for="pdp-wish"]').textContent = checked.dataset.vraag;
+				form.elements.wish.placeholder = checked.dataset.voorbeeld;
+			}
 		}
 		bonnen.forEach(function (bon) { bon.hidden = bon.dataset.bonVariant !== variant; });
 		if (tekstVak) {
@@ -258,15 +318,19 @@ function initBuyForm(form, alGekozen, regel) {
 		}
 		if (stickyKeuze) {
 			const kleur = gekozenKleur(form);
-			const tegel = checked && checked.closest('.tegel');
+			const tegel = checked && !checked.closest('[hidden]') && checked.closest('.tegel');
 			stickyKeuze.textContent = [kleur ? kleur.dataset.naam : '', tegel ? tegel.querySelector('.tegel-naam').textContent : ''].filter(Boolean).join(' · ');
 		}
 	}
 	form.addEventListener('change', function (event) {
 		if (event.target.name === 'variant' || event.target.name === 'kleur') syncKeuze();
 	});
-	syncKeuze();
-	window.addEventListener('pageshow', syncKeuze);
+	function beginKeuze() {
+		onthoudTegel();
+		syncKeuze();
+	}
+	beginKeuze();
+	window.addEventListener('pageshow', beginKeuze);
 
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();

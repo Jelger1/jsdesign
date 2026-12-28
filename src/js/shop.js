@@ -23,6 +23,7 @@ function init(sectie) {
 	const kop = document.querySelector('[data-shop-heading]');
 	const eersteKop = kop ? kop.textContent : '';
 	const eersteTitel = document.title;
+	const zes = raster.classList.contains('winkel-raster--zes'); // zoals de build hem maakte
 	let volgorde = begin;
 	let stand = lees();
 
@@ -82,6 +83,7 @@ function init(sectie) {
 		if (nieuw.some(function (el, i) { return el !== volgorde[i]; })) raster.append.apply(raster, nieuw);
 		volgorde = nieuw;
 		raster.hidden = zichtbaar === 0;
+		raster.classList.toggle('winkel-raster--zes', standaard ? zes : zichtbaar === 6); // zes op één rij (lijst.js)
 		if (leeg) leeg.hidden = zichtbaar !== 0;
 		if (beweeg && !prefersReducedMotion && raster.animate) raster.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
 

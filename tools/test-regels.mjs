@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { schoneTekst, fotoVan, toonTekst, isOpMaat, betaalUitleg, setVoorstel, verzendKosten, feedId } from '../src/js/regels.js';
+import { schoneTekst, fotoVan, toonTekst, isOpMaat, variantBij, andereVoet, betaalUitleg, setVoorstel, verzendKosten, feedId } from '../src/js/regels.js';
 
 const lijst = { wish: true, tekstBij: 'eigen-tekst', image: 'lijst.jpg' };
 const lamp = { wish: true, image: 'geel.jpg', kleurFotos: { 'Kap geel, voet oranje': 'geel.jpg', 'Helemaal felroze': 'roze.jpg' } };
@@ -19,6 +19,22 @@ test('eigen tekst: alleen bij de uitvoering waar hij bij hoort, met die prijs', 
 	assert.equal(schoneTekst(eend, 'standaard', 'zwart'), '');
 	assert.equal(schoneTekst(undefined, 'standaard', 'x'), '');
 	assert.equal(schoneTekst(vaas, 'standaard', 'x'.repeat(80)).length, 60);
+});
+
+// Meander en Paddenstoel (eigenaar, 28-12-2026): kap en voet in één kleur of een voet in een andere kleur, elk met een eigen prijs
+test('uitvoering: bij een vaste kleur hoort altijd dezelfde, bij een eigen kleur kiest de klant', function () {
+	const perKleur = { wish: true, kleurVariant: { 'Helemaal oranje': 'led', 'Kap matwit, voet felroze': 'led-tweekleurig' } };
+	assert.equal(variantBij(perKleur, 'led', 'Kap matwit, voet felroze'), 'led-tweekleurig');
+	assert.equal(variantBij(perKleur, 'led-tweekleurig', 'Helemaal oranje'), 'led');
+	assert.equal(variantBij(perKleur, 'led-tweekleurig', 'Eigen: kap wit, voet groen'), 'led-tweekleurig');
+	assert.equal(variantBij(perKleur, 'led', 'constructor'), 'led');
+	assert.equal(variantBij(lamp, 'wifi', 'Helemaal felroze'), 'wifi', 'een lamp zonder prijs per kleur blijft zoals gekozen');
+	assert.equal(variantBij(undefined, 'led', ''), 'led');
+});
+
+test('eigen kleur: een aparte voet in de tekst hoort bij twee kleuren, kap en voet samen bij één', function () {
+	['kap crème, voet groen', 'Wit met groene voet', 'voet zwart, kap wit', 'kap groen en voet wit', 'mosgroen, voetje oranje', 'kap wit, sokkel zwart'].forEach(function (t) { assert.equal(andereVoet(t), true, t); });
+	['mosgroen', 'kap en voet mosgroen', 'Voet en kap wit', 'kap/voet zwart', 'kap + de voet wit', 'kap en voetje oranje', 'groen, voet zelfde kleur', 'groen, ook de voet', 'zowel kap als voet zwart', 'kap en sokkel wit', '', undefined, 'voetbalgroen'].forEach(function (t) { assert.equal(andereVoet(t), false, String(t)); });
 });
 
 test('foto: een lamp in een vaste kleur krijgt de foto van die kleur', function () {
@@ -105,7 +121,7 @@ const PAD = new URL('../dist/js/catalog.js', import.meta.url);
 test('catalogus: elke lampkleur heeft zijn eigen foto', { skip: !existsSync(PAD) && 'geen dist/' }, async function () {
 	const catalog = (await import(PAD.href)).default;
 	const lampen = Object.keys(catalog).filter(function (id) { return catalog[id].kleurFotos && Object.keys(catalog[id].kleurFotos).length > 1; });
-	assert.ok(lampen.length >= 6, lampen.join(', '));
+	assert.ok(lampen.length >= 2, lampen.join(', '));
 	lampen.forEach(function (id) {
 		const fotos = Object.values(catalog[id].kleurFotos);
 		assert.equal(new Set(fotos).size, fotos.length, id + ': twee kleuren met dezelfde foto');
@@ -114,6 +130,38 @@ test('catalogus: elke lampkleur heeft zijn eigen foto', { skip: !existsSync(PAD)
 		fotos.forEach(function (f) { assert.ok(existsSync(new URL('../dist/' + f, import.meta.url)), f); });
 	});
 	assert.equal(catalog['abdij-rolduc-3d-plattegrond'].tekstBij, 'eigen-tekst');
+});
+
+// De winkelwagen zelf (src/js/cart.js, met de catalogus uit dist/) en een bewaarde wagen van voor de nieuwe prijzen: de uitvoering
+// volgt de kleur, wat er niet meer is valt eruit, en in de wagen staat niet twee keer hetzelfde
+async function laadWagen() {
+	const bron = readFileSync(new URL('../src/js/cart.js', import.meta.url), 'utf8').replace(/from '\.\/(\w+)\.js'/g, function (m, naam) {
+		return "from '" + (naam === 'catalog' ? PAD : new URL('../src/js/' + naam + '.js', import.meta.url)).href + "'";
+	});
+	return import('data:text/javascript;base64,' + Buffer.from(bron).toString('base64'));
+}
+test('winkelwagen: de prijs volgt de kleur, ook bij wat er al in lag', { skip: !existsSync(PAD) && 'geen dist/' }, async function (t) {
+	const catalog = (await import(PAD.href)).default;
+	const id = Object.keys(catalog).find(function (x) { return catalog[x].kleurVariant; });
+	if (!id) return t.skip('geen lamp met een prijs per kleur');
+	const p = catalog[id], v = p.variants, kleur = function (variant) { return Object.keys(p.kleurVariant).find(function (k) { return p.kleurVariant[k] === variant; }); };
+	assert.ok(v[0].price < v[1].price);
+	const bewaard = [{ id: id, variant: v[0].id, qty: 1, text: kleur(v[1].id) }, { id: id, variant: v[1].id, qty: 2, text: kleur(v[1].id) },
+		{ id: id, variant: 'wifi', qty: 1, text: kleur(v[0].id) }, { id: id, variant: v[1].id, qty: 1, text: 'Eigen: kap wit, voet groen' }];
+	globalThis.window = globalThis.window || { addEventListener: function () {} };
+	globalThis.localStorage = { getItem: function () { return JSON.stringify(bewaard); }, setItem: function () {} };
+	const cart = await laadWagen();
+	let regels = cart.getLines();
+	assert.deepEqual(regels.map(function (r) { return [r.variant, r.qty, r.price]; }), [[v[1].id, 3, v[1].price], [v[1].id, 1, v[1].price]], 'twee gelijke regels samen, de wifi-lamp eruit');
+	assert.equal(cart.mist(), true);
+	assert.equal(regels[0].label, kleur(v[1].id));
+	assert.equal(regels[1].label, v[1].label + ' · Eigen kleur: kap wit, voet groen');
+	assert.ok(!/uitvoering=/.test(regels[0].url) && /uitvoering=.*kleur=eigen/.test(regels[1].url), regels[1].url);
+	const key = cart.add(id, v[1].id, 1, kleur(v[0].id));
+	regels = cart.getLines();
+	assert.equal(regels.find(function (r) { return r.key === key; }).price, v[0].price, 'kap en voet in één kleur kost nooit de prijs van twee kleuren');
+	const nieuw = cart.wissel(key, v[0].id, kleur(v[1].id));
+	assert.equal(cart.getLines().find(function (r) { return r.key === nieuw; }).price, v[1].price);
 });
 
 // De vaste kleur naast "Eigen kleur" is een standaardproduct: die mag je bij het ophalen betalen en terugsturen

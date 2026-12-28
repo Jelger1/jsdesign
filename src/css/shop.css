@@ -77,7 +77,10 @@
 .winkel-raster{grid-template-columns:repeat(2, minmax(0, 1fr));grid-auto-flow:row dense;gap:1.6rem 0.75rem;margin-top:0.5rem}
 @media (min-width:600px){.winkel-raster{grid-template-columns:repeat(3, minmax(0, 1fr));gap:2.25rem 1.25rem;margin-top:0.75rem}}
 @media (min-width:900px){.winkel-raster{grid-template-columns:repeat(4, minmax(0, 1fr))}}
-@media (min-width:1200px){.winkel-raster:not(.winkel-raster--ruim){grid-template-columns:repeat(5, minmax(0, 1fr))}}
+@media (min-width:1200px){
+	.winkel-raster:not(.winkel-raster--ruim){grid-template-columns:repeat(5, minmax(0, 1fr))}
+	.winkel-raster.winkel-raster--zes{grid-template-columns:repeat(6, minmax(0, 1fr))}
+}
 .shop-empty{padding:4rem 1rem;border:1px dashed var(--border-strong);border-radius:var(--radius);text-align:center;color:var(--fg-muted)}
 .shop-empty p{margin:0 0 0.9rem}
 .shop-empty strong{color:var(--fg);font-size:1.1rem}

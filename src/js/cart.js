@@ -2,7 +2,7 @@
 // naam en prijs komen altijd vers uit de catalogus (catalog.js wordt door de build gegenereerd).
 import catalog from './catalog.js';
 import { bundel } from './bundel.js';
-import { schoneTekst, fotoVan, isOpMaat, toonTekst, vasteKleur, setVoorstel, feedId } from './regels.js';
+import { schoneTekst, fotoVan, isOpMaat, toonTekst, vasteKleur, variantBij, setVoorstel, feedId } from './regels.js';
 
 const STORAGE_KEY = 'js3d-cart-v1';
 const MAX_QTY = 99;
@@ -41,8 +41,9 @@ function load() {
 		nietMeerTeKoop = saved.some(function (item) { return Boolean(item && item.id) && !findVariant(item.id, item.variant); });
 		const regels = [];
 		saved.filter(isValid).forEach(function (item) {
-			const regel = { id: item.id, variant: item.variant, qty: Math.min(MAX_QTY, Math.floor(item.qty)), text: cleanText(item.id, item.variant, item.text) };
-			// Valt een tekst weg die er niet bij hoort, dan kunnen twee bewaarde regels gelijk zijn: tel ze op
+			const tekst = cleanText(item.id, item.variant, item.text);
+			const regel = { id: item.id, variant: variantBij(catalog[item.id], item.variant, tekst), qty: Math.min(MAX_QTY, Math.floor(item.qty)), text: tekst };
+			// Valt een tekst weg die er niet bij hoort, of hoort er bij de kleur een andere uitvoering, dan kunnen twee bewaarde regels gelijk zijn: tel ze op
 			const dubbel = regels.find(function (r) { return keyOf(r) === keyOf(regel); });
 			if (dubbel) dubbel.qty = Math.min(MAX_QTY, dubbel.qty + regel.qty);
 			else regels.push(regel);
@@ -78,7 +79,8 @@ function findByKey(key) {
 
 // Geeft de sleutel van de regel terug, of null als toevoegen niet kan
 export function add(id, variantId, qty, text) {
-	const item = { id: id, variant: variantId, qty: Math.min(MAX_QTY, qty || 1), text: cleanText(id, variantId, text) };
+	const tekst = cleanText(id, variantId, text);
+	const item = { id: id, variant: variantBij(catalog[id], variantId, tekst), qty: Math.min(MAX_QTY, qty || 1), text: tekst };
 	if (!isValid(item)) return null;
 	const existing = findByKey(keyOf(item));
 	if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + item.qty);
@@ -152,7 +154,8 @@ export function ruilVoorSet(v) {
 export function wissel(key, variantId, tekst) {
 	const regel = findByKey(key);
 	if (!regel) return null;
-	const nieuw = { id: regel.id, variant: variantId, qty: regel.qty, text: cleanText(regel.id, variantId, tekst === undefined ? regel.text : tekst) };
+	const schoon = cleanText(regel.id, variantId, tekst === undefined ? regel.text : tekst);
+	const nieuw = { id: regel.id, variant: variantBij(catalog[regel.id], variantId, schoon), qty: regel.qty, text: schoon };
 	if (!isValid(nieuw)) return null;
 	const dubbel = findByKey(keyOf(nieuw));
 	if (dubbel && dubbel !== regel) {
@@ -198,7 +201,8 @@ export function mistGezien() {
 function adresVan(product, item) {
 	const vraag = new URLSearchParams();
 	const vast = vasteKleur(product, item.text);
-	if (item.variant !== product.variants[0].id) vraag.set('uitvoering', item.variant);
+	const volgt = vast && product.kleurVariant; // dan zegt de kleur al welke uitvoering het is
+	if (item.variant !== product.variants[0].id && !volgt) vraag.set('uitvoering', item.variant);
 	if (vast && Object.keys(product.kleurFotos)[0] !== item.text) vraag.set('kleur', item.text);
 	if (!vast && product.kleurFotos && item.text) vraag.set('kleur', 'eigen');
 	const tekst = vraag.toString();
@@ -219,7 +223,9 @@ function lineOf(item) {
 	const product = catalog[item.id];
 	const variant = product.variants.find(function (v) { return v.id === item.variant; });
 	const keuze = Boolean(product.bundel && product.bundel.keuze);
-	const details = [variant.label, toonTekst(product, item.text)].filter(Boolean).join(' · ');
+	// "Helemaal oranje" zegt al dat kap en voet één kleur hebben: dan staat de uitvoering er niet nog eens bij
+	const uitvoering = product.kleurVariant && vasteKleur(product, item.text) ? '' : variant.label;
+	const details = [uitvoering, toonTekst(product, item.text)].filter(Boolean).join(' · ');
 	return {
 		key: keyOf(item),
 		id: item.id,
